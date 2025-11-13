@@ -43,6 +43,27 @@ class LoginController extends Controller
  
         // Attempt to authenticate and log in the user.
         if (Auth::attempt($credentials, $request->filled('remember'))) {
+            $user = Auth::user();
+            
+            // Check if user is blocked or deleted
+            if ($user->status === 'blocked') {
+                Auth::logout();
+                return back()->withErrors([
+                    'email' => 'Your account has been blocked. Please contact support.',
+                ])->onlyInput('email');
+            }
+            
+            if ($user->status === 'deleted') {
+                Auth::logout();
+                return back()->withErrors([
+                    'email' => 'This account no longer exists.',
+                ])->onlyInput('email');
+            }
+            
+            // Update last login timestamp
+            $user->last_login = now();
+            $user->save();
+            
             // Regenerate the session ID to prevent session fixation attacks.
             $request->session()->regenerate();
  

@@ -38,20 +38,30 @@ class RegisterController extends Controller
         // Validate registration input.
         $request->validate([
             'name' => 'required|string|max:250',
+            'username' => 'required|string|max:250|unique:users|regex:/^[a-zA-Z0-9_]+$/',
             'email' => 'required|email|max:250|unique:users',
             'password' => 'required|min:8|confirmed'
         ]);
 
-        // Create the new user.
+        // Create the new user with News Hive structure
         User::create([
             'name' => $request->name,
+            'username' => $request->username,
             'email' => $request->email,
-            'password' => Hash::make($request->password)
+            'password' => Hash::make($request->password),
+            'status' => 'active',
+            'is_google_auth' => false,
+            'reputation' => 50, // Default reputation
+            'created_at' => now(),
         ]);
 
         // Attempt login for the newly registered user.
+        // Can use either email or username for login
         $credentials = $request->only('email', 'password');
         Auth::attempt($credentials);
+
+        // Update last_login timestamp
+        Auth::user()->update(['last_login' => now()]);
 
         // Regenerate session for security (protection against session fixation).
         $request->session()->regenerate();

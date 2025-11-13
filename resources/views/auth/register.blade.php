@@ -18,6 +18,21 @@
       <span id="name-error" class="error" role="alert">{{ $message }}</span>
     @enderror
 
+    <label for="username">Username</label>
+    <input
+        id="username"
+        type="text"
+        name="username"
+        value="{{ old('username') }}"
+        required
+        autocomplete="username"
+        pattern="[a-zA-Z0-9_]+"
+        title="Username can only contain letters, numbers, and underscores"
+    >
+    @error('username')
+      <span id="username-error" class="error" role="alert">{{ $message }}</span>
+    @enderror
+
     <label for="email">E-Mail Address</label>
     <input
         id="email"

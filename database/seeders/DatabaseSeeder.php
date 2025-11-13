@@ -8,8 +8,8 @@ use Illuminate\Support\Facades\DB;
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Runs database/thingy-seed.sql as-is.
-     * The SQL reads current_setting('app.schema', true) and defaults to 'thingy'.
+     * Runs database/news-hive-seed.sql
+     * The SQL reads current_setting('app.schema', true) and defaults to 'news-hive'.
      */
     public function run(): void
     {
@@ -17,19 +17,21 @@ class DatabaseSeeder extends Seeder
         $schema = env('DB_SCHEMA');
 
         // Load the raw SQL file
-        $path = base_path('database/thingy-seed.sql');
+        $path = base_path('database/news-hive-seed.sql');
         $sql = file_get_contents($path);
 
+        // Get a direct PDO connection to avoid Laravel's transaction wrapping
+        $pdo = DB::connection()->getPdo();
+
         // If DB_SCHEMA is set, expose it to the SQL script
-        // (the script reads it via current_setting('app.schema', true))
         if ($schema !== null) {
-            DB::statement("SELECT set_config('app.schema', ?, false)", [$schema]);
+            $pdo->exec("SELECT set_config('app.schema', '{$schema}', false)");
         }
 
-        // Run the SQL script
-        DB::unprepared($sql);
+        // Run the SQL script directly without automatic transaction wrapping because the SQL file contains its own transaction blocks
+        $pdo->exec($sql);
 
         // Show a message in the Artisan console
-        $this->command?->info('Database seeded using schema: ' . ($schema ?? 'thingy (default)'));
+        $this->command?->info('Database seeded using schema: ' . ($schema ?? 'News Hive (default)'));
     }
 }
