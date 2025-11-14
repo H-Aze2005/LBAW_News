@@ -3,24 +3,30 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-
+use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 
 class LoginController extends Controller
 {
+    /**
+     * Where to redirect users after login.
+     *
+     * @var string
+     */
+    protected $redirectTo = '/';
 
     /**
      * Show the login form.
      *
      * If the user is already authenticated, redirect them
-     * to the cards dashboard instead of showing the form.
+     * to the home page instead of showing the form.
      */
     public function showLoginForm()
     {
         if (Auth::check()) {
-            return redirect()->route('cards.index');
+            return redirect()->route('home');
         } else {
             return view('auth.login');
         }
@@ -33,7 +39,7 @@ class LoginController extends Controller
      * credentials, and logs the user in if successful.
      * The session is regenerated to protect against session fixation.
      */
-    public function authenticate(Request $request): RedirectResponse
+    public function login(Request $request): RedirectResponse
     {
         // Validate the request data.
         $credentials = $request->validate([
@@ -67,13 +73,29 @@ class LoginController extends Controller
             // Regenerate the session ID to prevent session fixation attacks.
             $request->session()->regenerate();
  
-            // Redirect the user to their intended destination (default: /cards).
-            return redirect()->intended(route('cards.index'));
+            // Redirect the user to their intended destination (default: home).
+            return redirect()->intended(route('home'));
         }
  
         // Authentication failed: return back with an error message.
         return back()->withErrors([
             'email' => 'The provided credentials do not match our records.',
         ])->onlyInput('email');
+    }
+
+    /**
+     * Log the user out of the application.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function logout(Request $request): RedirectResponse
+    {
+        Auth::logout();
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('home');
     }
 }
