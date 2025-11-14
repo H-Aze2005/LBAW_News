@@ -5,7 +5,8 @@
     "scripts": {
         "build": "vite build",
         "dev": "vite",
-        "start": "docker compose up -d && sleep 10 && php artisan db:seed && php artisan serve"
+        "seed": "php artisan db:seed",
+        "start": "docker compose up -d && sleep 10 && php artisan serve"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.0.0",
