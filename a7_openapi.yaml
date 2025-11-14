@@ -1,0 +1,76 @@
+openapi: '3.0.0'
+info:
+ version: '1.0'
+ title: 'NewsHive'
+ description: 'Connecting communities through news, giving voices to local stories and hosting meaningful conversations on topics that impact people’s lives.'
+
+servers:
+ - url: ''
+   description: ''
+
+externalDocs:
+ description: 'NewsHive Documentation'
+ url: 'https://gitlab.up.pt/lbaw/lbaw2526/lbaw25121/-/wikis/eap'
+
+tags:
+- name: 'M01: Authentication'
+- name: 'M02: Users and Profiles'
+- name: 'M03: News and Comments'
+- name: 'M04: Categories and Tags'
+- name: 'M05: Administration and static pages'
+
+paths:
+  /login:
+    get:
+      operationId: 'R101'
+      summary: 'R101 - Login Page'
+      description: 'Get Login Form. ACCESS: public'
+      tags:
+      - 'M01: Authentication'
+      responses:
+        '200':
+          description: 'Login form retrieved successfully'
+    post:
+      operationId: 'R102'
+      summary: 'R102 - User Login Action'
+      description: 'Authenticate User Action. ACCESS: public'
+      tags:
+      - 'M01: Authentication'
+
+      requestBody:
+        description: 'User login credentials'
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  description: 'The email of the user'
+                password:
+                  type: string
+                  description: 'The password of the user'
+                required:
+                  - email
+                  - password
+      responses:
+        '302':
+          description: 'User authenticated successfully, redirecting to homepage'          
+          Headers:
+            Location:
+              schema:
+                type: string
+              example: 
+                description: 'Successful login, redirecting to homepage'
+                value: '/homepage'
+
+        '401':
+          description: 'Authentication failed, invalid credentials'
+          Headers:
+            Location:
+              schema:
+                type: string
+              example: 
+                description: 'Error logging in, redirecting to login page'
+                value: '/login'
