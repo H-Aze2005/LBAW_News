@@ -1,48 +1,63 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-
-use App\Http\Controllers\CardController;
-use App\Http\Controllers\ItemController;
+use App\Http\Controllers\ArticleController;
+use App\Http\Controllers\CommentController;
+use App\Http\Controllers\TagController;
+use App\Http\Controllers\ReactionController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\UserController;
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
-use App\Http\Controllers\Auth\LogoutController;
 
-// Home
-Route::redirect('/', '/login');
+// Home Page
+Route::get('/', [ArticleController::class, 'home'])->name('home');
 
-// Cards (authentication required)
-Route::middleware('auth')->controller(CardController::class)->group(function () {
-    Route::get('/cards', 'index')->name('cards.index');
-    Route::get('/cards/{card}', 'show')->name('cards.show');
-});
+// Articles
+Route::get('/articles', [ArticleController::class, 'index'])->name('articles.index');
+Route::get('/articles/search', [ArticleController::class, 'search'])->name('articles.search');
+Route::resource('articles', ArticleController::class)->except(['index']);
 
+// Comments
+Route::post('/articles/{article}/comments', [CommentController::class, 'store'])->name('comments.store')->middleware('auth');
+Route::put('/comments/{comment}', [CommentController::class, 'update'])->name('comments.update')->middleware('auth');
+Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy')->middleware('auth');
 
-// API (authentication required)
-Route::middleware('auth')->controller(CardController::class)->group(function () {
-    Route::post('/api/cards', 'store');              // create card
-    Route::delete('/api/cards/{card}', 'destroy');   // delete card
-});
+// Tags
+Route::get('/tags', [TagController::class, 'index'])->name('tags.index');
+Route::get('/tags/{tag}', [TagController::class, 'show'])->name('tags.show');
+Route::post('/tags/propose', [TagController::class, 'propose'])->name('tags.propose')->middleware('auth');
+Route::post('/tags/{tag}/follow', [TagController::class, 'follow'])->name('tags.follow')->middleware('auth');
+Route::delete('/tags/{tag}/follow', [TagController::class, 'unfollow'])->name('tags.unfollow')->middleware('auth');
 
-Route::middleware('auth')->controller(ItemController::class)->group(function () {
-    Route::post('/api/cards/{card}/items', 'store'); // add item to card
-    Route::patch('/api/items/{item}', 'update');     // update item
-    Route::delete('/api/items/{item}', 'destroy');   // delete item
-});
+// Reactions
+Route::post('/articles/{article}/reactions', [ReactionController::class, 'store'])->name('reactions.store')->middleware('auth');
+Route::delete('/articles/{article}/reactions', [ReactionController::class, 'destroy'])->name('reactions.destroy')->middleware('auth');
 
+// Notifications
+Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index')->middleware('auth');
+Route::post('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read')->middleware('auth');
+Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.readAll')->middleware('auth');
+
+// Reports
+Route::post('/reports', [ReportController::class, 'store'])->name('reports.store')->middleware('auth');
+Route::get('/admin/reports', [ReportController::class, 'index'])->name('admin.reports')->middleware('auth');
+Route::put('/admin/reports/{report}', [ReportController::class, 'update'])->name('admin.reports.update')->middleware('auth');
+
+// Users
+Route::get('/users/{user}', [UserController::class, 'show'])->name('users.show');
+Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit')->middleware('auth');
+Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update')->middleware('auth');
+Route::post('/users/{user}/follow', [UserController::class, 'follow'])->name('users.follow')->middleware('auth');
+Route::delete('/users/{user}/follow', [UserController::class, 'unfollow'])->name('users.unfollow')->middleware('auth');
+Route::get('/users/{user}/followers', [UserController::class, 'followers'])->name('users.followers');
+Route::get('/users/{user}/following', [UserController::class, 'following'])->name('users.following');
 
 // Authentication
-Route::controller(LoginController::class)->group(function () {
-    Route::get('/login', 'showLoginForm')->name('login');
-    Route::post('/login', 'authenticate');
-});
-
-Route::controller(LogoutController::class)->group(function () {
-    Route::get('/logout', 'logout')->name('logout');
-});
-
-Route::controller(RegisterController::class)->group(function () {
-    Route::get('/register', 'showRegistrationForm')->name('register');
-    Route::post('/register', 'register');
-});
+Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login')->middleware('guest');
+Route::post('/login', [LoginController::class, 'login'])->middleware('guest');
+Route::post('/logout', [LoginController::class, 'logout'])->name('logout')->middleware('auth');
+Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register')->middleware('guest');
+Route::post('/register', [RegisterController::class, 'register'])->middleware('guest');

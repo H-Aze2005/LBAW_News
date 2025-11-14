@@ -19,10 +19,17 @@
     <body>
         <main>
             <header>
-                <h1><a href="{{ route('cards.index') }}">Thingy!</a></h1>
+                <h1><a href="{{ route('home') }}">NewsHive!</a></h1>
 
                 @auth
-                    <a class="button" href="{{ url('/logout') }}"> Logout </a> <span>{{ Auth::user()->name }}</span>
+                    <span>{{ Auth::user()->name }}</span>
+                    <form method="POST" action="{{ route('logout') }}" style="display: inline;">
+                        @csrf
+                        <button type="submit" class="button">Logout</button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}" class="button">Login</a>
+                    <a href="{{ route('register') }}" class="button">Register</a>
                 @endauth
             </header>
 
