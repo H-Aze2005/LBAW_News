@@ -6,7 +6,7 @@
         <h1>{{ $user->name }}</h1>
         <p>{{ $user->bio }}</p>
     </header>
-
+    
     <section class="user-details">
         <ul>
             <li><strong>Username:</strong> {{ $user->username }}</li>
@@ -16,6 +16,15 @@
             <li><strong>Followers:</strong> {{ $user->followers->count() }}</li>
             <li><strong>Articles Published:</strong> {{ $user->articles->count() }}</li>
             <li><strong>Reputation:</strong> {{ $user->reputation}}</li>
+            
+            @if(auth()->check() && auth()->id() !== $user->id)
+                @if ($isFollowing)
+                    <li><a href="" class="button">Unfollow</a></li>
+                @else
+                    <li><a href="" class="button">Follow</a></li>
+                @endif
+            @endif
+
         </ul>
     </section>
 

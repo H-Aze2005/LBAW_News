@@ -20,8 +20,9 @@
         <main>
             <header>
                 <h1><a href="{{ route('home') }}">NewsHive!</a></h1>
-
+                
                 @auth
+                    
                     <span><a href="{{route('users.show', Auth::user()->id)}}">{{ Auth::user()->name }}</a></span>
 
                     <form method="POST" action="{{ route('logout') }}" style="display: inline;">

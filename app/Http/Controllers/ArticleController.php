@@ -26,7 +26,7 @@ class ArticleController extends Controller
             ->orderBy('publish_date', 'desc')
             ->paginate(15);
         
-        return view('pages.article', compact('articles'));
+        return view('pages.article.show', compact('articles'));
     }
 
     public function show($id)
