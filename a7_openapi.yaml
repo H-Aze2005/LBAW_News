@@ -288,5 +288,55 @@ paths:
           description: "News article retrieved successfully"
         "404":
           description: "News article not found"
+          
+  /news/{id}/comment:
+    post:
+      operationId: "R302"
+      summary: "R302 - Post Comment on News Article"
+      description: "Post a new comment on a news article. ACCESS: authenticated users"
+      tags:
+        - "M03: News and Comments"
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "The ID of the news article to comment on"
+          schema:
+            type: integer
+
+      requestBody:
+        description: "Comment details"
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                content:
+                  type: string
+                  description: "The content of the comment"
+              required:
+                - content
+
+      responses:
+        "302":
+          description: "Comment posted successfully, redirecting to news article page"
+          headers:
+            Location:
+              schema:
+                type: string
+              example:
+                description: "Successful comment, redirecting to news article page"
+                value: "/news/{id}"
+
+        "401":
+          description: "Unauthorized, user must be logged in to post comments"
+
+        "404":
+          description: "News article not found"
   
+
+
+
 
