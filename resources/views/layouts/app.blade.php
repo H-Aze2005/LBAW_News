@@ -30,6 +30,7 @@
                 @else
                     <a href="{{ route('login') }}" class="button">Login</a>
                     <a href="{{ route('register') }}" class="button">Register</a>
+                    <a href="{{ route('main.features') }}" class="button">Main Features</a>
                 @endauth
             </header>
 
