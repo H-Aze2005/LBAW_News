@@ -2,29 +2,18 @@
 
 @section('content')
 <div class="home-page">
-    <section class="hero">
-        <div class="hero-content">
-            <h1>Welcome to NewsHive</h1>
-            <p>Your trusted collaborative news platform</p>
-        </div>
-    </section>
-
-    <section class="featured-articles">
+    <section class="mx-4 sm:mx-6 lg:mx-8">
         {{-- Header --}}
-        <div class="mb-6">
-            <h2 class="mb-4">
-                {{ ($type ?? 'recent') === 'top' ? 'Top News' : 'Recent News' }}
-            </h2>
-
+        <div class="mb-6 mt-6">
             {{-- Tag Filter --}}
             <div class="flex gap-2 overflow-x-auto pb-2">
                 <a href="{{ route('home', ['type' => $type ?? 'recent']) }}" 
-                   class="btn {{ !request('tag') ? 'btn-primary' : 'btn-outline' }}">
+                   class="px-4 py-2 rounded-xl text-sm font-medium {{ !request('tag') ? 'bg-black text-white' : 'bg-gray-200 text-black' }}">
                     All
                 </a>
                 @foreach($allTags ?? [] as $tag)
                     <a href="{{ route('home', ['type' => $type ?? 'recent', 'tag' => $tag]) }}" 
-                       class="btn {{ request('tag') === $tag ? 'btn-primary' : 'btn-outline' }}">
+                       class="px-4 py-2 rounded-xl text-sm font-medium {{ request('tag') === $tag ? 'bg-black text-white' : 'bg-gray-200 text-black' }}">
                         {{ $tag }}
                     </a>
                 @endforeach
