@@ -10,6 +10,8 @@
         </div>
     </section>
 
+    
+
     <section class="featured-articles">
         <h2>Latest Articles</h2>
         
@@ -22,11 +24,11 @@
 
                     <div class="article-content">
                         <h3>
-                            {{ $article->title }}
+                            <a href="{{ route('articles.show', $article->id) }}" class="button"> {{ $article->title }} </a>
                         </h3>
 
                         <p class="article-summary">{{ Str::limit($article->summary ?? $article->content, 150) }}</p>
-
+    
                         <div class="article-meta">
                             <span class="author">
                                 By {{ $article->author->name }}
