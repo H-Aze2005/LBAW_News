@@ -288,7 +288,7 @@ paths:
           description: "News article retrieved successfully"
         "404":
           description: "News article not found"
-          
+       
   /news/{id}/comment:
     post:
       operationId: "R302"
@@ -335,6 +335,149 @@ paths:
 
         "404":
           description: "News article not found"
+  
+  /categories:
+    get:
+      operationId: "R401"
+      summary: "R401 - View Categories"
+      description: "Get list of approved topic proposals (categories). ACCESS: public"
+      tags:
+        - "M04: Categories and Tags"
+      responses:
+        "200":
+          description: "Categories retrieved successfully"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                      description: "ID of the category"
+                    title:
+                      type: string
+                      description: "Title of the category"
+                    description:
+                      type: string
+                      description: "Description of the category"
+                    requires_trust_score:
+                      type: boolean
+                      description: "Whether the category requires a trust score"
+                    created_by:
+                      type: integer
+                      description: "ID of the user who proposed the category"
+                  required:
+                    - id
+                    - title
+                    - description
+                    - requires_trust_score
+                    - created_by
+
+
+  /tags:
+    get:
+      operationId: "R402"
+      summary: "R402 - View Tags"
+      description: "Get list of tags. ACCESS: public"
+      tags:
+        - "M04: Categories and Tags"
+      responses:
+        "200":
+          description: "Tags retrieved successfully"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                      description: "ID of the tag"
+                    name:
+                      type: string
+                      description: "Name of the tag"
+                    description:
+                      type: string
+                      description: "Description of the tag"
+                    created_by:
+                      type: integer
+                      description: "ID of the user who created the tag"
+                    requires_trust_score:
+                      type: boolean
+                      description: "Whether this tag requires a trust score"
+                  required:
+                    - id
+                    - name
+                    - description
+                    - created_by
+                    - requires_trust_score
+
+
+  /admin/users:
+    get:
+      operationId: "R501"
+      summary: "R501 - View All Users"
+      description: "Get list of all users. ACCESS: admin users"
+      tags:
+        - "M05: Administration and static pages"
+      parameters:
+        - name: limit
+          in: query
+          description: "Maximum number of users to return"
+          schema:
+            type: integer
+            default: 50
+        - name: offset
+          in: query
+          description: "Number of users to skip for pagination"
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: "User list retrieved successfully"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    name:
+                      type: string
+                    username:
+                      type: string
+                    email:
+                      type: string
+                    status:
+                      type: string
+                      enum: [active, blocked, deleted]
+                    reputation:
+                      type: integer
+                    is_google_auth:
+                      type: boolean
+        "403":
+          description: "Forbidden, user not authorized to access this resource"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Forbidden, user not authorized"
+
+
+
+
+  
+
+      
   
 
 
