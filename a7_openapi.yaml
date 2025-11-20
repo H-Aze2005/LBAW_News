@@ -13,7 +13,7 @@ externalDocs:
   url: "https://gitlab.up.pt/lbaw/lbaw2526/lbaw25121/-/wikis/eap"
 
 tags:
-  - name: "M01: Authentication"
+  - name: "M01: Authentication and Home"
   - name: "M02: Users and Profiles"
   - name: "M03: News and Comments"
   - name: "M04: Categories and Tags"
@@ -154,3 +154,139 @@ paths:
               example:
                 description: "Error registering, redirecting to registration page"
                 value: "/register"
+
+  /homepage:
+    get:
+      operationId: "R106"
+      summary: "R106 - Homepage"
+      description: "Get Homepage. ACCESS: public"
+      tags:
+        - "M01: Authentication and Home"
+      responses:
+        "200":
+          description: "Homepage retrieved successfully"
+        "302":
+          description: "Redirect to login page for unauthenticated users"
+          headers:
+            Location:
+              schema:
+                type: string
+              example:
+                description: "Unauthenticated access, redirecting to login page"
+                value: "/login"
+
+  /user/{id}:
+    get:
+      operationId: "R201"
+      summary: "R201 - View User Profile"
+      description: "Get User Profile Page. ACCESS: public"
+      tags:
+        - "M02: Users and Profiles"
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "The ID of the user whose profile is to be retrieved"
+          schema:
+            type: integer
+
+      responses:
+        "200":
+          description: "User profile retrieved successfully"
+        "404":
+          description: "User not found"
+  
+
+  /user/{id}/edit:
+    get:
+      operationId: "R202"
+      summary: "R202 - Edit User Profile Page"
+      description: "Get Edit User Profile Form. ACCESS: authenticated users"
+      tags:
+        - "M02: Users and Profiles"
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "The ID of the user whose profile is to be edited"
+          schema:
+            type: integer
+
+      responses:
+        "200":
+          description: "Edit user profile form retrieved successfully"
+        "403":
+          description: "Forbidden, user not authorized to edit this profile"
+        "404":
+          description: "User not found"
+
+    post:
+      operationId: "R203"
+      summary: "R203 - Update User Profile Action"
+      description: "Update User Profile Action. ACCESS: authenticated users"
+      tags:
+        - "M02: Users and Profiles"
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "The ID of the user whose profile is to be updated"
+          schema:
+            type: integer
+
+      requestBody:
+        description: "Updated user profile details"
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                  description: "The updated username of the user"
+                email:
+                  type: string
+                  description: "The updated email of the user"
+              required:
+                - username
+                - email
+
+      responses:
+        "302":
+          description: "User profile updated successfully, redirecting to profile page"
+          headers:
+            Location:
+              schema:
+                type: string
+              example:
+                description: "Successful update, redirecting to profile page"
+                value: "/user/{id}"
+
+
+  /news/{id}:
+    get:
+      operationId: "R301"
+      summary: "R301 - View News Article"
+      description: "Get News Article Page. ACCESS: public"
+      tags:
+        - "M03: News and Comments"
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "The ID of the news article to be retrieved"
+          schema:
+            type: integer
+
+      responses:
+        "200":
+          description: "News article retrieved successfully"
+        "404":
+          description: "News article not found"
+  
+
