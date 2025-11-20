@@ -7,7 +7,7 @@
     <header class="article-header">
         <h1>{{ $article->title }}</h1>
         <div class="article-meta">
-            <span class="author">By {{ $article->author->name }}</span>
+            <span class="author">By <a href="{{route('users.show', $article->author->id)}}">{{$article->author->name }}</a></span>
             <span class="date">{{ $article->publish_date->format('F j, Y') }}</span>
         </div>
         @if($article->cover_img_id)
@@ -16,7 +16,8 @@
     </header>
 
     <section class="article-content">
-        {!! nl2br(e($article->content)) !!}
+        {{ nl2br(e($article->content))}}
     </section>
 </article>
+
 @endsection

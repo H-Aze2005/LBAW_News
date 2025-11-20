@@ -36,7 +36,7 @@ class ArticleController extends Controller
         // Increment view count
         $article->increment('view_count');
         
-        return view('pages.article', compact('article'));
+        return view('pages.article.show', compact('article'));
     }
 
     public function create()
