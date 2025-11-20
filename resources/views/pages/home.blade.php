@@ -1,4 +1,3 @@
-{{-- filepath: /home/mariafjesus/Documents/LEIC/LBAW/lbaw25121/resources/views/pages/home.blade.php --}}
 @extends('layouts.app')
 
 @section('content')
@@ -11,31 +10,36 @@
     </section>
 
     <section class="featured-articles">
-        <h2>Latest Articles</h2>
-        
-        <div class="articles-grid">
-            @foreach($latestArticles ?? [] as $article)
-                <article class="article-card">
-                    @if($article->cover_img_id)
-                        <img src="{{ $article->coverImage->file_path }}" alt="{{ $article->coverImage->alt_text }}">
-                    @endif
+        {{-- Header --}}
+        <div class="mb-6">
+            <h2 class="mb-4">
+                {{ ($type ?? 'recent') === 'top' ? 'Top News' : 'Recent News' }}
+            </h2>
 
-                    <div class="article-content">
-                        <h3>
-                            {{ $article->title }}
-                        </h3>
+            {{-- Tag Filter --}}
+            <div class="flex gap-2 overflow-x-auto pb-2">
+                <a href="{{ route('home', ['type' => $type ?? 'recent']) }}" 
+                   class="btn {{ !request('tag') ? 'btn-primary' : 'btn-outline' }}">
+                    All
+                </a>
+                @foreach($allTags ?? [] as $tag)
+                    <a href="{{ route('home', ['type' => $type ?? 'recent', 'tag' => $tag]) }}" 
+                       class="btn {{ request('tag') === $tag ? 'btn-primary' : 'btn-outline' }}">
+                        {{ $tag }}
+                    </a>
+                @endforeach
+            </div>
+        </div>
 
-                        <p class="article-summary">{{ Str::limit($article->summary ?? $article->content, 150) }}</p>
-
-                        <div class="article-meta">
-                            <span class="author">
-                                By {{ $article->author->name }}
-                            </span>
-                            <span class="date">{{ $article->publish_date->diffForHumans() }}</span>
-                        </div>
-                    </div>
-                </article>
-            @endforeach
+        {{-- News List --}}
+        <div class="space-y-4">
+            @forelse($filteredArticles ?? [] as $article)
+                <x-news-card :article="$article" />
+            @empty
+                <div class="text-center py-12 text-gray-500">
+                    <p>No news articles found for this tag.</p>
+                </div>
+            @endforelse
         </div>
     </section>
 </div>
