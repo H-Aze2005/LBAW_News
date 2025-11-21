@@ -25,13 +25,17 @@
                 @endif
             @endif
 
+            @if (auth()->check() && auth()->id() === $user->id)
+                <li><a href=""class="button">Create Article</a></li>
+            @endif
+            
         </ul>
     </section>
 
     @if($user->articles->isNotEmpty())
         <section class="user-articles">
-            <h2>Published Articles</h2>
             <ul>
+            <h2>Published Articles</h2>
                 @foreach ($user->articles as $article)
                     <li>
                         <a href="{{ route('articles.show', $article->id) }}" class="button">
