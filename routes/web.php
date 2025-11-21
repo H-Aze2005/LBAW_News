@@ -10,12 +10,16 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\NewsCardController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\SearchController;
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 
 // Home Page
 Route::get('/', [HomeController::class, 'index'])->name('home');
+
+// Search Page
+Route::get('/search', [SearchController::class, 'index'])->name('search.index');
 
 // Articles
 Route::get('/articles', [ArticleController::class, 'index'])->name('articles.index');

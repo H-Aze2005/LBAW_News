@@ -72,7 +72,7 @@
                     <div class="hidden md:flex items-center space-x-4">
                         <!-- Search Bar -->
                         <div class="relative">
-                            <form action="{{ route('home') }}" method="GET">
+                            <form action="{{ route('search.index') }}" method="GET">
                                 <input type="text" 
                                     name="q"
                                     placeholder="Search news, tags, or users..." 
