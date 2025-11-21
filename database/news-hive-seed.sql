@@ -335,8 +335,8 @@ BEGIN
     INSERT INTO notification(user_id, title, message, type)
     VALUES (
       NEW.id,
-      'Conta suspensa',
-      'A sua conta foi suspensa por violar as regras da comunidade.',
+      'Blocked account',
+      'Your account was blocked for violations of our community rules.',
       'report-feedback'
     );
   END IF;
@@ -415,13 +415,19 @@ EXECUTE FUNCTION trg_increase_reputation_on_reaction();
 /*trigger dar handle de um novo follower*/
 CREATE OR REPLACE FUNCTION trg_notify_user_on_follow()
 RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+  follower_name TEXT;
 BEGIN
+  -- Get the follower's name
+  SELECT name INTO follower_name
+  FROM users
+  WHERE id = NEW.follower_id;
 
   INSERT INTO notification(user_id, title, message, type, is_read, created_at)
   VALUES (
     NEW.followed_id,
-    'Novo seguidor!',
-    'O utilizador ' || NEW.follower_id || ' começou a seguir-te.',
+    'New follower!',
+    follower_name || ' started following you.',
     'follow',
     FALSE,
     now()
