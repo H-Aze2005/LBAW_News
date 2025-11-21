@@ -243,3 +243,9 @@ document.addEventListener('DOMContentLoaded', () => {
 // Also re-run normalization when restoring from bfcache (back/forward navigation)
 window.addEventListener('pageshow', normalizeCheckboxesToServer);
   
+
+// Mobile menu toggle
+document.getElementById('mobile-menu-button').addEventListener('click', function() {
+    const menu = document.getElementById('mobile-menu');
+    menu.classList.toggle('hidden');
+});

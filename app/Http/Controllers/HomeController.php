@@ -1,0 +1,60 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\Article;
+use App\Models\Tag;
+
+class HomeController extends Controller
+{
+    public function index(Request $request)
+    {
+        $type = $request->get('type', 'recent');
+        $selectedTag = $request->get('tag'); // Get the selected tag from the request
+
+        try {
+            // Get all tag names from the database
+            $allTags = Tag::orderBy('name')->pluck('name')->toArray();
+
+            // Get articles (filter by tag if provided)
+            $query = Article::with(['author', 'coverImage', 'tags'])
+                ->where('status', 'published');
+
+            if ($selectedTag) {
+                $query->whereHas('tags', function ($q) use ($selectedTag) {
+                    $q->where('name', $selectedTag);
+                });
+            }
+
+            // Apply sorting
+            if ($type === 'top') {
+                $filteredArticles = $query->withCount([
+                    'reactions as upvotes' => function ($q) {
+                        $q->where('type', 'upvote');
+                    },
+                    'reactions as downvotes' => function ($q) {
+                        $q->where('type', 'downvote');
+                    }
+                ])
+                ->get()
+                ->sortByDesc(function ($article) {
+                    return $article->upvotes - $article->downvotes;
+                });
+            } else {
+                $filteredArticles = $query->orderBy('publish_date', 'DESC')->get();
+            }
+
+            return view('pages.home', compact('type', 'allTags', 'filteredArticles'));
+        } catch (\Exception $e) {
+            \Log::error('Error loading home page: ' . $e->getMessage());
+
+            return view('pages.home', [
+                'type' => $type,
+                'allTags' => [],
+                'filteredArticles' => collect(),
+                'error' => 'Database connection error. Please try again later.'
+            ]);
+        }
+    }
+}

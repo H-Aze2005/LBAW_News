@@ -8,17 +8,27 @@ use App\Http\Controllers\ReactionController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\NewsCardController;
+use App\Http\Controllers\HomeController;
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 
 // Home Page
-Route::get('/', [ArticleController::class, 'home'])->name('home');
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // Articles
 Route::get('/articles', [ArticleController::class, 'index'])->name('articles.index');
 Route::get('/articles/search', [ArticleController::class, 'search'])->name('articles.search');
+Route::get('/articles/{article}', [ArticleController::class, 'show'])->name('articles.show');
+Route::get('/articles/create', [ArticleController::class, 'create'])->name('articles.create')->middleware('auth');
+Route::post('/articles', [ArticleController::class, 'store'])->name('articles.store')->middleware('auth');
 Route::resource('articles', ArticleController::class)->except(['index']);
+
+// News Cards (lightweight article listings)
+Route::get('/api/news-cards', [NewsCardController::class, 'index'])->name('news-cards.index');
+Route::get('/api/news-cards/{id}', [NewsCardController::class, 'show'])->name('news-cards.show');
+
 
 // Comments
 Route::post('/articles/{article}/comments', [CommentController::class, 'store'])->name('comments.store')->middleware('auth');

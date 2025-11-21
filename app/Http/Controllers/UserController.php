@@ -14,8 +14,12 @@ class UserController extends Controller
         $user = User::with(['articles' => function($query) {
             $query->where('status', 'published')->orderBy('publish_date', 'desc');
         }])->findOrFail($id);
-        
-        return view('pages.users.show', compact('user'));
+
+        $isFollowing = auth()->check() 
+        ? auth()->user()->isFollowing($user)
+        : false;
+
+        return view('pages.users.show', compact('user', 'isFollowing'));
     }
 
     public function edit($id)
