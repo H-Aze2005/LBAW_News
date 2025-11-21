@@ -12,45 +12,63 @@ class ReactionController extends Controller
     public function store(Request $request, $articleId)
     {
         $article = Article::findOrFail($articleId);
-        
+
         $validated = $request->validate([
             'type' => 'required|in:favorite,upvote,downvote',
         ]);
 
-        // Check if user already reacted to this article
         $existingReaction = Reaction::where('user_id', Auth::id())
             ->where('article_id', $articleId)
             ->first();
 
+        $action = null;
+
         if ($existingReaction) {
             if ($existingReaction->type === $validated['type']) {
-                // Remove reaction if clicking the same type again
                 $existingReaction->delete();
-                return response()->json(['success' => true, 'action' => 'removed']);
+                $action = 'removed';
             } else {
-                // Update reaction type
                 $existingReaction->update(['type' => $validated['type']]);
-                return response()->json(['success' => true, 'action' => 'updated']);
+                $action = 'updated';
             }
+        } else {
+            Reaction::create([
+                'user_id' => Auth::id(),
+                'article_id' => $articleId,
+                'type' => $validated['type'],
+            ]);
+            $action = 'created';
         }
 
-        // Create new reaction
-        Reaction::create([
-            'user_id' => Auth::id(),
-            'article_id' => $articleId,
-            'type' => $validated['type'],
-        ]);
+        // return corrected counts
+        $upvotes = Reaction::where('article_id', $articleId)->where('type', 'upvote')->count();
+        $downvotes = Reaction::where('article_id', $articleId)->where('type', 'downvote')->count();
 
-        return response()->json(['success' => true, 'action' => 'created']);
+        return response()->json([
+            'success' => true,
+            'action' => $action,
+            'upvotes' => $upvotes,
+            'downvotes' => $downvotes,
+            'score' => $upvotes - $downvotes,
+        ]);
     }
+
 
     public function destroy($articleId)
     {
         Reaction::where('user_id', Auth::id())
             ->where('article_id', $articleId)
             ->delete();
-        
-        return response()->json(['success' => true]);
+    
+        $upvotes = Reaction::where('article_id', $articleId)->where('type', 'upvote')->count();
+        $downvotes = Reaction::where('article_id', $articleId)->where('type', 'downvote')->count();
+    
+        return response()->json([
+            'success' => true,
+            'upvotes' => $upvotes,
+            'downvotes' => $downvotes,
+            'score' => $upvotes - $downvotes,
+        ]);
     }
 
     public function favorite($articleId)

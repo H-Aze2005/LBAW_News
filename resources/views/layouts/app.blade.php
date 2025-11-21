@@ -95,7 +95,7 @@
                             </button>
                         @else
                             <div class="flex items-center space-x-3">
-                                <span class="text-gray-700 hidden lg:inline">{{ Auth::user()->name }}</span>
+                                <span class="text-gray-700 hidden lg:inline"><a href="{{route('users.show', Auth::user()->id)}}">{{ Auth::user()->name }}</a></span>
                                 <form action="{{ route('logout') }}" method="POST">
                                     @csrf
                                     <button type="submit" 
@@ -170,7 +170,7 @@
                         @else
                             <div class="space-y-2">
                                 <div class="px-3 py-2 text-gray-700 font-medium">
-                                    {{ Auth::user()->name }}
+                                    <span><a href="{{route('users.show', Auth::user()->id)}}">{{ Auth::user()->name }}</a></span>
                                 </div>
                                 <form action="{{ route('logout') }}" method="POST">
                                     @csrf
@@ -212,7 +212,7 @@
                         <div>
                             <h3 class="text-white font-semibold mb-3">Quick Links</h3>
                             <ul class="space-y-2 text-sm">
-                                <li><a href="{{ route('home') }}" class="hover:text-white transition-colors">Main Features</a></li>
+                                <li><a href="{{ route('main.features') }}" class="button">Main Features</a></li>
                                 <li><a href="{{ route('home') }}" class="hover:text-white transition-colors">About</a></li>
                                 <li><a href="{{ route('home') }}" class="hover:text-white transition-colors">Contact</a></li>
                             </ul>
