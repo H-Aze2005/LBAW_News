@@ -20,6 +20,9 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 // Articles
 Route::get('/articles', [ArticleController::class, 'index'])->name('articles.index');
 Route::get('/articles/search', [ArticleController::class, 'search'])->name('articles.search');
+Route::get('/articles/{article}', [ArticleController::class, 'show'])->name('articles.show');
+Route::get('/articles/create', [ArticleController::class, 'create'])->name('articles.create')->middleware('auth');
+Route::post('/articles', [ArticleController::class, 'store'])->name('articles.store')->middleware('auth');
 Route::resource('articles', ArticleController::class)->except(['index']);
 
 // News Cards (lightweight article listings)

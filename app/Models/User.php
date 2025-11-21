@@ -112,7 +112,7 @@ class User extends Authenticatable
     {
         return $this->hasMany(Article::class, 'author_id');
     }
-
+    
     /**
      * Get the comments made by this user.
      */
@@ -127,6 +127,14 @@ class User extends Authenticatable
     public function following(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'user_follow', 'follower_id', 'followed_id');
+    }
+
+    /**
+     * If user is following other.
+     */
+    public function isFollowing(User $user)
+    {
+        return $this->following()->where('followed_id', $user->id)->exists();
     }
 
     /**
