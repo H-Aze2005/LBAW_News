@@ -9,13 +9,18 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\NewsCardController;
+use App\Http\Controllers\NewsCardCompactController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\SearchController;
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 
 // Home Page
 Route::get('/', [HomeController::class, 'index'])->name('home');
+
+// Search Page
+Route::get('/search', [SearchController::class, 'index'])->name('search.index');
 
 // Articles
 Route::get('/articles', [ArticleController::class, 'index'])->name('articles.index');
@@ -28,7 +33,13 @@ Route::resource('articles', ArticleController::class)->except(['index']);
 // News Cards (lightweight article listings)
 Route::get('/api/news-cards', [NewsCardController::class, 'index'])->name('news-cards.index');
 Route::get('/api/news-cards/{id}', [NewsCardController::class, 'show'])->name('news-cards.show');
+Route::post('/articles/{article}/favorite', [ReactionController::class, 'favorite'])->name('articles.favorite')->middleware('auth');
+Route::delete('/articles/{article}/favorite', [ReactionController::class, 'unfavorite'])->name('articles.unfavorite')->middleware('auth');
 
+Route::get('/api/news-cards-compact', [NewsCardCompactController::class, 'index'])->name('news-cards-compact.index');
+Route::get('/api/news-cards-compact/{id}', [NewsCardCompactController::class, 'show'])->name('news-cards-compact.show');
+Route::post('/articles/{article}/favorite', [ReactionController::class, 'favorite'])->name('articles.favorite')->middleware('auth');
+Route::delete('/articles/{article}/favorite', [ReactionController::class, 'unfavorite'])->name('articles.unfavorite')->middleware('auth');
 
 // Comments
 Route::post('/articles/{article}/comments', [CommentController::class, 'store'])->name('comments.store')->middleware('auth');
