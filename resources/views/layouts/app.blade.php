@@ -18,6 +18,7 @@
 
         <!-- Scripts -->
         <script src="{{ asset('js/app.js') }}" defer></script>
+        <script src="{{ asset('js/news-card.js') }}" defer></script>
         @stack('scripts')
     </head>
     <body class="min-h-screen flex flex-col">
