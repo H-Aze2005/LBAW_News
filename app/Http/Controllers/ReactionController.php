@@ -52,4 +52,35 @@ class ReactionController extends Controller
         
         return response()->json(['success' => true]);
     }
+
+    public function favorite($articleId)
+    {
+        $article = Article::findOrFail($articleId);
+
+        // Check if the user already favorited the article
+        $existingReaction = Reaction::where('user_id', Auth::id())
+            ->where('article_id', $articleId)
+            ->where('type', 'favorite')
+            ->first();
+
+        if (!$existingReaction) {
+            Reaction::create([
+                'user_id' => Auth::id(),
+                'article_id' => $articleId,
+                'type' => 'favorite',
+            ]);
+        }
+
+        return response()->json(['success' => true]);
+    }
+
+    public function unfavorite($articleId)
+    {
+        Reaction::where('user_id', Auth::id())
+            ->where('article_id', $articleId)
+            ->where('type', 'favorite')
+            ->delete();
+
+        return response()->json(['success' => true]);
+    }
 }

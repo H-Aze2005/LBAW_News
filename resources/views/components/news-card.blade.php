@@ -1,9 +1,11 @@
-@props(['article', 'currentUser' => null, 'compact' => false])
+@props(['article', 'currentUser' => Auth::user(), 'compact' => false])
 
 @php
     $netVotes = $article->upvotes - $article->downvotes;
-    $isFavorited = $currentUser ? $currentUser->favorites->contains($article->id) : false;
-    
+    $isFavorited = $currentUser 
+        ? $article->reactions->where('user_id', $currentUser->id)->where('type', 'favorite')->isNotEmpty() 
+        : false;
+
     // Calculate time ago inline
     $now = now();
     $published = \Carbon\Carbon::parse($article->publish_date);
@@ -108,6 +110,7 @@
                         <button
                             class="h-auto p-1 {{ $isFavorited ? 'text-orange-600' : 'text-gray-500' }} {{ $currentUser ? '' : 'opacity-50 cursor-not-allowed' }}"
                             {{ $currentUser ? '' : 'disabled' }}
+                            onclick="toggleFavorite({{ $article->id }})"
                         >
                             <svg class="w-4 h-4" fill="{{ $isFavorited ? 'currentColor' : 'none' }}" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />

@@ -21,9 +21,9 @@
         </div>
 
         {{-- News List --}}
-        <div class="space-y-4">
+        <div class="space-y-4 ">
             @forelse($filteredArticles ?? [] as $article)
-                <x-news-card :article="$article" />
+                <x-news-card :article="$article" :currentUser="Auth::user()" />
             @empty
                 <div class="text-center py-12 text-gray-500">
                     <p>No news articles found for this tag.</p>

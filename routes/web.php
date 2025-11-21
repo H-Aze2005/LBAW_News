@@ -25,7 +25,8 @@ Route::resource('articles', ArticleController::class)->except(['index']);
 // News Cards (lightweight article listings)
 Route::get('/api/news-cards', [NewsCardController::class, 'index'])->name('news-cards.index');
 Route::get('/api/news-cards/{id}', [NewsCardController::class, 'show'])->name('news-cards.show');
-
+Route::post('/articles/{article}/favorite', [ReactionController::class, 'favorite'])->name('articles.favorite')->middleware('auth');
+Route::delete('/articles/{article}/favorite', [ReactionController::class, 'unfavorite'])->name('articles.unfavorite')->middleware('auth');
 
 // Comments
 Route::post('/articles/{article}/comments', [CommentController::class, 'store'])->name('comments.store')->middleware('auth');
