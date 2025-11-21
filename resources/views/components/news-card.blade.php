@@ -1,11 +1,10 @@
 @props(['article', 'currentUser' => Auth::user(), 'compact' => false])
 
 @php
-    $netVotes = $article->upvotes - $article->downvotes;
+    $netVotes = $article->reactions->where('type', 'upvote')->count()- $article->reactions->where('type', 'downvote')->count();
     $isFavorited = $currentUser 
         ? $article->reactions->where('user_id', $currentUser->id)->where('type', 'favorite')->isNotEmpty() 
         : false;
-
     // Calculate time ago inline
     $now = now();
     $published = \Carbon\Carbon::parse($article->publish_date);
@@ -24,6 +23,7 @@
     <div class="{{ $compact ? 'flex gap-4' : '' }}">
         {{-- Vote Section --}}
         <div class="flex {{ $compact ? 'flex-col items-center p-4' : 'items-center gap-2 px-4 pt-4' }}">
+            {{-- Upvote --}}
             <button
                 class="text-gray-500 hover:text-orange-600 p-2 rounded {{ $currentUser ? '' : 'opacity-50 cursor-not-allowed' }}"
                 {{ $currentUser ? '' : 'disabled' }}
@@ -32,9 +32,13 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
                 </svg>
             </button>
-            <span class="{{ $netVotes > 0 ? 'text-orange-600' : 'text-gray-600' }} font-medium">
-                {{ $netVotes }}
+        
+            {{-- Score --}}
+            <span class="{{ $netVotes > 0 ? 'text-orange-600' : ($netVotes < 0 ? 'text-blue-600' : 'text-gray-600') }} font-medium">
+                Score: {{ $netVotes }}
             </span>
+        
+            {{-- Downvote --}}
             <button
                 class="text-gray-500 hover:text-blue-600 p-2 rounded {{ $currentUser ? '' : 'opacity-50 cursor-not-allowed' }}"
                 {{ $currentUser ? '' : 'disabled' }}
