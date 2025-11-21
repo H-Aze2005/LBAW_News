@@ -200,6 +200,7 @@
                         <div>
                             <h3 class="text-white font-semibold mb-3">NewsHive</h3>
                             <p class="text-sm">Your source for the latest news and stories from around the world.</p>
+                            <p class="text-sm mt-2">Trust us with your news.</p>
                         </div>
 
                         <div>
