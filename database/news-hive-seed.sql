@@ -438,6 +438,51 @@ FOR EACH ROW
 EXECUTE FUNCTION trg_notify_user_on_follow();
 
 
+/*trigger to promote user to contributor when they publish their first article*/
+CREATE OR REPLACE FUNCTION trg_promote_to_contributor()
+RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+  contributor_role_id INT;
+  article_count INT;
+BEGIN
+  -- Only proceed if the article is being published
+  IF NEW.status = 'published' THEN
+    -- Get the contributor role ID
+    SELECT id INTO contributor_role_id
+    FROM role
+    WHERE name = 'contributor';
+
+    -- Check if user already has contributor role
+    IF NOT EXISTS (
+      SELECT 1 FROM user_role
+      WHERE user_id = NEW.author_id AND role_id = contributor_role_id
+    ) THEN
+      -- Check if this is the first published article for this user
+      SELECT COUNT(*) INTO article_count
+      FROM article
+      WHERE author_id = NEW.author_id
+        AND status = 'published'
+        AND id <> NEW.id; -- Exclude the current article being inserted/updated
+
+      -- If no other published articles exist, grant contributor role
+      IF article_count = 0 THEN
+        INSERT INTO user_role (user_id, role_id, created_at)
+        VALUES (NEW.author_id, contributor_role_id, NOW());
+      END IF;
+    END IF;
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_promote_to_contributor ON article;
+CREATE TRIGGER trg_promote_to_contributor
+AFTER INSERT OR UPDATE ON article
+FOR EACH ROW
+EXECUTE FUNCTION trg_promote_to_contributor();
+
+
 --
 -- DATABASE POPULATION
 --
