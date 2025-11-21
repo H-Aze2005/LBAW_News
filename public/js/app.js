@@ -249,3 +249,24 @@ document.getElementById('mobile-menu-button').addEventListener('click', function
     const menu = document.getElementById('mobile-menu');
     menu.classList.toggle('hidden');
 });
+
+function toggleModal(modalId) {
+    // Get the modal to toggle
+    const modal = document.getElementById(modalId);
+
+    // If the modal is already visible, hide it
+    if (modal && !modal.classList.contains('hidden')) {
+        modal.classList.add('hidden');
+        return;
+    }
+
+    // Otherwise, hide all modals first
+    document.querySelectorAll('.modal').forEach(modal => {
+        modal.classList.add('hidden');
+    });
+
+    // Then show the requested modal
+    if (modal) {
+        modal.classList.remove('hidden');
+    }
+}

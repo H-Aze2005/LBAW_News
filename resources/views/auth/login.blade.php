@@ -1,8 +1,8 @@
-@extends('layouts.app')
-
-@section('content')
-<div class="flex justify-center items-center min-h-screen">
-    <div class="w-full max-w-md bg-white dark:bg-gray-800 rounded-lg shadow-md p-8">
+<div id="loginModal" class="modal fixed inset-0 z-50 hidden bg-black bg-opacity-50 flex items-center justify-center">
+    <div class="w-full max-w-md bg-white dark:bg-gray-800 rounded-lg shadow-md p-8 relative">
+        <button class="absolute top-4 right-4 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300" onclick="toggleModal('loginModal')">
+            &times;
+        </button>
         <h2 class="text-2xl font-bold text-gray-900 dark:text-gray-100 text-center mb-6">Login to Your Account</h2>
         <form method="POST" action="{{ route('login') }}" class="space-y-4">
             @csrf
@@ -53,7 +53,9 @@
             </button>
 
             <div class="text-center">
-                <a href="{{ route('register') }}" class="text-sm text-orange-500 hover:underline">Don't have an account? Register</a>
+                <button onclick="toggleModal('registerModal')" class="text-sm text-orange-500 hover:underline" onclick="toggleModal('registerModal'); toggleModal('loginModal')">
+                    Don't have an account? Register
+                </button>
             </div>
 
             @if (session('status'))
@@ -62,4 +64,3 @@
         </form>
     </div>
 </div>
-@endsection

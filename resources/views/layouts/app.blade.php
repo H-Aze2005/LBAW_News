@@ -20,6 +20,9 @@
         <script src="{{ asset('js/app.js') }}" defer></script>
         <script src="{{ asset('js/news-card.js') }}" defer></script>
         @stack('scripts')
+
+        @include('auth.login')
+        @include('auth.register')
     </head>
     <body class="min-h-screen flex flex-col">
         <header class="bg-white border-b border-gray-200">
@@ -85,10 +88,10 @@
 
                         <!-- Sign In Button -->
                         @guest
-                            <a href="{{ route('login') }}" 
+                            <button onclick="toggleModal('loginModal')" 
                             class="px-6 py-2 bg-black text-white rounded-full hover:bg-gray-800 transition-colors font-medium whitespace-nowrap">
                                 Sign In
-                            </a>
+                            </button>
                         @else
                             <div class="flex items-center space-x-3">
                                 <span class="text-gray-700 hidden lg:inline">{{ Auth::user()->name }}</span>
@@ -159,7 +162,7 @@
                     <!-- Mobile Auth Section -->
                     <div class="px-2 pt-4 pb-3 border-t border-gray-200">
                         @guest
-                            <a href="{{ route('login') }}" 
+                            <a href="#" onclick="toggleModal('loginModal')" 
                             class="block w-full px-4 py-2 text-center bg-black text-white rounded-full hover:bg-gray-800 transition-colors font-medium">
                                 Sign In
                             </a>
