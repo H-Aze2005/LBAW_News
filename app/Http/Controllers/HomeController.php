@@ -12,10 +12,15 @@ class HomeController extends Controller
     {
         $type = $request->get('type', 'recent');
         $selectedTag = $request->get('tag'); // Get the selected tag from the request
+        $tagLimit = 10;
 
         try {
             // Get all tag names from the database
-            $allTags = Tag::orderBy('name')->pluck('name')->toArray();
+            $allTags = Tag::withSum('articles as total_views', 'view_count')
+                ->orderByDesc('total_views')
+                ->limit($tagLimit)
+                ->pluck('name')
+                ->toArray();
 
             // Get articles (filter by tag if provided)
             $query = Article::with(['author', 'coverImage', 'tags'])
