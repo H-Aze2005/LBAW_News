@@ -192,4 +192,36 @@ class User extends Authenticatable
     {
         return $this->status === 'deleted';
     }
+
+    /**
+     * Get the roles for this user.
+     */
+    public function roles(): BelongsToMany
+    {
+        return $this->belongsToMany(Role::class, 'user_role');
+    }
+
+    /**
+     * Check if user has a specific role.
+     */
+    public function hasRole(string $roleName): bool
+    {
+        return $this->roles()->where('name', $roleName)->exists();
+    }
+
+    /**
+     * Check if user is an admin.
+     */
+    public function isAdmin(): bool
+    {
+        return $this->hasRole('admin');
+    }
+
+    /**
+     * Check if user is a contributor.
+     */
+    public function isContributor(): bool
+    {
+        return $this->hasRole('contributor');
+    }
 }
