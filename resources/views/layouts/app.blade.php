@@ -214,8 +214,8 @@
                             <h3 class="text-white font-semibold mb-3">Quick Links</h3>
                             <ul class="space-y-2 text-sm">
                                 <li><a href="{{ route('main.features') }}" class="button">Main Features</a></li>
-                                <li><a href="{{ route('home') }}" class="hover:text-white transition-colors">About</a></li>
-                                <li><a href="{{ route('home') }}" class="hover:text-white transition-colors">Contact</a></li>
+                                <li><a href="{{ route('aboutUs') }}" class="hover:text-white transition-colors">About</a></li>
+                                <li><a href="{{ route('contacts') }}" class="hover:text-white transition-colors">Contact</a></li>
                             </ul>
                         </div>
                     </div>
