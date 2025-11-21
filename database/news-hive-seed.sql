@@ -458,6 +458,11 @@ BEGIN
     FROM role
     WHERE name = 'contributor';
 
+    -- If contributor role doesn't exist yet, skip (happens during initial seeding)
+    IF contributor_role_id IS NULL THEN
+      RETURN NEW;
+    END IF;
+
     -- Check if user already has contributor role
     IF NOT EXISTS (
       SELECT 1 FROM user_role
