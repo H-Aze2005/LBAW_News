@@ -72,6 +72,8 @@ Route::post('/logout', [LoginController::class, 'logout'])->name('logout')->midd
 Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register')->middleware('guest');
 Route::post('/register', [RegisterController::class, 'register'])->middleware('guest');
 
-// Main Features
-Route::get('/main-features', [App\Http\Controllers\MainFeaturesController::class, 'index'])->name('main.features');
+// Static Pages
+Route::get('/main-features', [App\Http\Controllers\StaticPageController::class, 'mainFeatures'])->name('main.features');
+Route::get('/aboutUs', [App\Http\Controllers\StaticPageController::class, 'aboutUs'])->name('aboutUs');
+Route::get('/contacts', [App\Http\Controllers\StaticPageController::class, 'contacts'])->name('contacts');
 
