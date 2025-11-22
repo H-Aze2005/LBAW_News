@@ -39,12 +39,43 @@
 
         {{-- Reactions --}}
         <div class="p-6 border-t border-gray-200 flex items-center gap-4">
-            <button id="upvote-button" class="px-4 py-2 bg-gray-100 rounded-lg hover:bg-green-100 transition">▲</button>
+            {{-- Upvote --}}
+            <button id="upvote-button" class="px-4 py-2 rounded-lg transition
+                @if($article->reactions->where('type','upvote')->where('user_id', auth()->id())->count())
+                    bg-green-200
+                @else
+                    bg-gray-100 hover:bg-green-100
+                @endif
+            ">
+                ▲
+            </button>
+        
             <span id="score" class="font-medium">
                 {{ $article->reactions->where('type', 'upvote')->count()
                 - $article->reactions->where('type', 'downvote')->count() }}
             </span>
-            <button id="downvote-button" class="px-4 py-2 bg-gray-100 rounded-lg hover:bg-red-100 transition">▼</button>
+        
+            {{-- Downvote --}}
+            <button id="downvote-button" class="px-4 py-2 rounded-lg transition
+                @if($article->reactions->where('type','downvote')->where('user_id', auth()->id())->count())
+                    bg-red-200
+                @else
+                    bg-gray-100 hover:bg-red-100
+                @endif
+            ">
+                ▼
+            </button>
+        
+            {{-- Favorite --}}
+            <button id="favorite-button" class="px-4 py-2 rounded-lg transition
+                @if($article->reactions->where('type','favorite')->where('user_id', auth()->id())->count())
+                    bg-yellow-300
+                @else
+                    bg-gray-100 hover:bg-yellow-100
+                @endif
+            ">
+                ★
+            </button>
         </div>
     </article>
 </div>
@@ -53,11 +84,11 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    const reactions = document.getElementById('reactions');
     const articleId = "{{ $article->id }}";
 
     const upvoteBtn = document.getElementById('upvote-button');
     const downvoteBtn = document.getElementById('downvote-button');
+    const favoriteBtn = document.getElementById('favorite-button');
     const score = document.getElementById('score');
 
     function sendReaction(type) {
@@ -71,13 +102,48 @@ document.addEventListener('DOMContentLoaded', function () {
         })
         .then(res => res.json())
         .then(data => {
-            score.innerText =data.score;
+
+            score.innerText = data.score;
+
+            // UI UPDATE
+            if (type === "upvote") {
+                if (data.action === "removed") {
+                    upvoteBtn.classList.remove("bg-green-200");
+                    upvoteBtn.classList.add("bg-gray-100");
+                } else {
+                    upvoteBtn.classList.add("bg-green-200");
+                    upvoteBtn.classList.remove("bg-gray-100");
+                    downvoteBtn.classList.remove("bg-red-200"); 
+                }
+            }
+
+            if (type === "downvote") {
+                if (data.action === "removed") {
+                    downvoteBtn.classList.remove("bg-red-200");
+                    downvoteBtn.classList.add("bg-gray-100");
+                } else {
+                    downvoteBtn.classList.add("bg-red-200");
+                    downvoteBtn.classList.remove("bg-gray-100");
+                    upvoteBtn.classList.remove("bg-green-200"); 
+                }
+            }
+
+            if (type === "favorite") {
+                if (data.action === "removed") {
+                    favoriteBtn.classList.remove("bg-yellow-300");
+                    favoriteBtn.classList.add("bg-gray-100");
+                } else {
+                    favoriteBtn.classList.add("bg-yellow-300");
+                    favoriteBtn.classList.remove("bg-gray-100");
+                }
+            }
         })
         .catch(err => console.error(err));
     }
 
     upvoteBtn.addEventListener("click", () => sendReaction("upvote"));
     downvoteBtn.addEventListener("click", () => sendReaction("downvote"));
+    favoriteBtn.addEventListener("click", () => sendReaction("favorite"));
 });
 </script>
 @endpush
