@@ -13,6 +13,7 @@ class SearchController extends Controller
     {
         $query = $request->input('q');
         $tab = $request->input('tab', 'articles'); // Default to articles tab
+        $sort = $request->input('sort', 'relevance');
 
         // Initialize counts for all tabs
         $counts = [
@@ -23,7 +24,7 @@ class SearchController extends Controller
 
         // Search articles
         $articlesQuery = Article::query()
-            ->with(['author', 'tags', 'coverImage'])
+            ->with(['author', 'tags', 'coverImage', 'reactions', 'comments'])
             ->where('status', 'published');
 
         if ($query) {
@@ -62,6 +63,40 @@ class SearchController extends Controller
         // Paginate results based on selected tab
         $results = null;
         switch ($tab) {
+            case 'articles':
+                // Apply sorting based on filter
+                switch ($sort) {
+                    case 'recent':
+                        $articlesQuery->orderBy('publish_date', 'DESC');
+                        break;
+                    case 'popular':
+                        $articlesQuery->orderBy('view_count', 'DESC');
+                        break;
+                    case 'relevance':
+                    default:
+                        // Sort by score (upvotes - downvotes)
+                        $articlesQuery->withCount([
+                            'reactions as upvotes' => function ($q) {
+                                $q->where('type', 'upvote');
+                            },
+                            'reactions as downvotes' => function ($q) {
+                                $q->where('type', 'downvote');
+                            }
+                        ])
+                        ->get()
+                        ->sortByDesc(function ($article) {
+                            return $article->upvotes - $article->downvotes;
+                        });
+                        
+                        // For relevance with search query, use full-text search ranking
+                        if ($query) {
+                            $articlesQuery->orderByRaw("ts_rank(tsvectors, plainto_tsquery('english', ?)) DESC", [$query]);
+                        }
+                        break;
+                }
+                
+                $results = $articlesQuery->paginate(15)->appends(['q' => $query, 'tab' => 'articles', 'sort' => $sort]);
+                break;
             case 'users':
                 $results = $usersQuery->paginate(15)->appends(['q' => $query, 'tab' => 'users']);
                 break;
@@ -74,6 +109,6 @@ class SearchController extends Controller
                     ->appends(['q' => $query, 'tab' => 'articles']);
         }
 
-        return view('pages.search', compact('results', 'query', 'tab', 'counts'));
+        return view('pages.search', compact('results', 'query', 'tab', 'counts', 'sort'));
     }
 }

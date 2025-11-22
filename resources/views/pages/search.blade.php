@@ -17,10 +17,22 @@
                 </svg>
                 Sort by:
             </div>
-            <div class="flex gap-2">
-                <button class="px-4 py-2 rounded-md bg-black text-white">Relevance</button>
-                <button class="px-4 py-2 rounded-md border text-gray-700 hover:bg-gray-100">Recent</button>
-                <button class="px-4 py-2 rounded-md border text-gray-700 hover:bg-gray-100">Popular</button>
+            <div id="filter-buttons" class="flex gap-2" data-active-filter="{{ $sort ?? 'relevance' }}">
+                <a href="{{ route('search.index', ['q' => $query, 'tab' => 'articles', 'sort' => 'relevance']) }}" 
+                   class="filter-btn px-4 py-2 rounded-md border text-gray-700 hover:bg-gray-100"
+                   data-filter="relevance">
+                    Relevance
+                </a>
+                <a href="{{ route('search.index', ['q' => $query, 'tab' => 'articles', 'sort' => 'recent']) }}" 
+                   class="filter-btn px-4 py-2 rounded-md border text-gray-700 hover:bg-gray-100"
+                   data-filter="recent">
+                    Recent
+                </a>
+                <a href="{{ route('search.index', ['q' => $query, 'tab' => 'articles', 'sort' => 'popular']) }}" 
+                   class="filter-btn px-4 py-2 rounded-md border text-gray-700 hover:bg-gray-100"
+                   data-filter="popular">
+                    Popular
+                </a>
             </div>
         </div>
     </div>
@@ -28,7 +40,7 @@
 
     <!-- Tabs -->
     <div class="flex gap-4 border-b mb-6">
-        <a href="{{ route('search.index', ['q' => $query, 'tab' => 'articles']) }}" 
+        <a href="{{ route('search.index', ['q' => $query, 'tab' => 'articles', 'sort' => $sort ?? 'relevance']) }}" 
            class="px-4 py-2 text-gray-700 border-b-2 {{ $tab === 'articles' ? 'border-black' : '' }}">
             Articles ({{ $counts['articles'] }})
         </a>
@@ -54,36 +66,9 @@
                     <x-news-card-compact :article="$article" :currentUser="Auth::user()" />
                 @endforeach
             @elseif($tab === 'users')
-                @foreach ($results as $user)
-                    <li class="border rounded-lg p-4 hover:shadow-md transition">
-                        <div class="flex items-center gap-4">
-                            <img src="{{ $user->profileImage ? asset('storage/' . $user->profileImage->file_path) : asset('default-avatar.png') }}" 
-                                 alt="{{ $user->name }}"
-                                 class="w-16 h-16 rounded-full object-cover">
-                            <div>
-                                <a href="{{ route('users.show', $user->id) }}" class="text-lg font-semibold text-blue-600 hover:underline">
-                                    {{ $user->name }} (@{{ $user->username }})
-                                </a>
-                                <p class="text-sm text-gray-600">{{ Str::limit($user->bio, 100) }}</p>
-                                <p class="text-xs text-gray-500">Reputation: {{ $user->reputation }}</p>
-                            </div>
-                        </div>
-                    </li>
-                @endforeach
+                {{-- ...existing user results code... --}}
             @elseif($tab === 'comments')
-                @foreach ($results as $comment)
-                    <li class="border rounded-lg p-4 hover:shadow-md transition">
-                        <p class="text-gray-700 mb-2">{{ $comment->content }}</p>
-                        <p class="text-sm text-gray-500">
-                            By <a href="{{ route('users.show', $comment->user->id) }}" class="text-blue-600 hover:underline">
-                                {{ $comment->user->name }}
-                            </a> on 
-                            <a href="{{ route('articles.show', $comment->article->id) }}" class="text-blue-600 hover:underline">
-                                {{ $comment->article->title }}
-                            </a>
-                        </p>
-                    </li>
-                @endforeach
+                {{-- ...existing comment results code... --}}
             @endif
         </ul>
 
