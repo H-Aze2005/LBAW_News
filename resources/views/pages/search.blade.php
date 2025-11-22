@@ -5,7 +5,7 @@
 @section('content')
 <div class="container mx-auto px-4 py-8">
     <h1 class="text-2xl font-bold mb-4">Search Results</h1>
-    <p class="text-gray-600 mb-6">Found results for "{{ $query }}"</p>
+    <p class="text-gray-600 mb-6">Found results for {{ $query }}</p>
 
     <!-- Filters and Sorting (only for articles) -->
     @if($tab === 'articles')
