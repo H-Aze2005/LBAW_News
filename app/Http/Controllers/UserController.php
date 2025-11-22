@@ -11,8 +11,8 @@ class UserController extends Controller
 {
     public function show($id)
     {
-        $user = User::with(['articles' => function($query) {
-            $query->where('status', 'published')->orderBy('publish_date', 'desc');
+        $user = User::with(['articles' => function ($query) {
+            $query->orderBy('created_at', 'desc');
         }])->findOrFail($id);
 
         $isFollowing = auth()->check() 
