@@ -7,19 +7,32 @@ $published = $user->articles->where('status', 'published');
 @endphp
 
 @section('content')
-<section class="user-profile max-w-5xl mx-auto p-6 bg-white shadow-md rounded-lg space-y-8">
+<section class="w-full space-y-8 space-x-8">
 
     {{-- Header --}}
-    <header class="text-center">
-        <h1 class="text-3xl font-bold text-gray-800">{{ $user->name }}</h1>
-        <p class="text-gray-600 mt-2">{{ $user->bio }}</p>
-    </header>
+    <div class="w-full h-48 bg-gray-200">
+        <img 
+            src="{{ asset('storage/' . $user->banner_image_id) }}" 
+            alt="Banner Image" 
+            class="w-full h-48 object-cover"
+            onerror="this.src='{{ asset('fallback.jpg') }}'"
+        >
+    </div>
+
+    <img 
+        src="{{ asset('storage/' . $user->profile_image_id) }}" 
+        alt="Profile Picture"
+        class="w-32 h-32 rounded-full object-cover shadow-lg border-4 border-white absolute top-32 left-6"
+        onerror="this.src='{{ asset('fallback.jpg') }}'"
+    >
+
+    <h1 class="text-3xl font-bold text-gray-800">{{ $user->name }}</h1>
+    <p class="text-gray-600 mt-2">{{ $user->bio }}</p>
     
     {{-- User Details --}}
     <section class="bg-gray-50 p-4 rounded-lg shadow-sm">
         <ul class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-gray-700">
             <li><strong>Username:</strong> {{ $user->username }}</li>
-            <li><strong>Email:</strong> {{ $user->email }}</li>
             <li><strong>Joined:</strong> {{ $user->created_at->format('F j, Y') }}</li>
             <li><strong>Following:</strong> {{ $user->following->count() }}</li>
             <li><strong>Followers:</strong> {{ $user->followers->count() }}</li>
@@ -28,7 +41,7 @@ $published = $user->articles->where('status', 'published');
         </ul>
         <br>
             @if(auth()->check() && auth()->id() !== $user->id)
-                <div class="col-span-1 sm:col-span-2 md:col-span-1">
+                <div class="col-span-1 sm:col-span-2 md:col-span-1 w-full max-w-40 mx-auto mt-4">
                     @if($isFollowing)
                         <button id="followBtn" data-user-id="{{ $user->id }}" data-following="1"
                             class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 w-full">
@@ -44,12 +57,17 @@ $published = $user->articles->where('status', 'published');
             @endif
             @if(auth()->check() && auth()->id() === $user->id)
                 
-                <div class="col-span-1 sm:col-span-3 md:col-span-1">
-                    <a href="{{ route('articles.create') }}"
-                       class="block bg-orange-600 text-white px-4 py-2 rounded hover:bg-black text-center ">
-                        Create Article
-                    </a>
-                </div>
+            <div class="flex justify-center items-center gap-10 mt-4">
+                <a href="{{ route('articles.create') }}"
+                   class="bg-orange-600 text-white px-4 py-2 rounded hover:bg-black text-center">
+                    Create Article
+                </a>
+            
+                <a href="{{ route('users.edit', auth()->id()) }}"
+                   class="bg-orange-600 text-white px-4 py-2 rounded hover:bg-black text-center">
+                    Edit Profile
+                </a>
+            </div>
             @endif
         </div>
     </section>
