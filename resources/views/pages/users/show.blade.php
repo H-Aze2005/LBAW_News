@@ -78,7 +78,7 @@ $published = $user->articles->where('status', 'published');
             <h2 class="text-2xl font-semibold text-gray-800 mb-4">Published Articles</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 @foreach($published as $article)
-                    <x-news-card :article="$article"/>
+                    <x-news-card-compact :article="$article"/>
                 @endforeach
             </div>
         </section>

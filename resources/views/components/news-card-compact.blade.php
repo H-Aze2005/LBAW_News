@@ -39,13 +39,32 @@
         {{-- Content Column --}}
         <div class="flex-1 p-4">
 
-            {{-- Title --}}
-            <a 
-                href="{{ route('articles.show', $article->id) }}"
-                class="block w-full mb-2 hover:text-orange-600 transition-colors"
-            >
-                <h3 class="text-lg font-semibold">{{ $article->title }}</h3>
-            </a>
+            <div class="flex items-center justify-between w-full mb-2">
+                {{-- Title --}}
+                <a 
+                    href="{{ route('articles.show', $article->id) }}"
+                    class="hover:text-orange-600 transition-colors flex-1"
+                >
+                    <h3 class="text-lg font-semibold">{{ $article->title }}</h3>
+                </a>
+            
+                {{-- Edit & Delete --}}
+                @if(auth()->check() && auth()->id() === $article->author_id)
+                    <div class="flex items-center gap-2 ml-4">
+                        <a href="{{ route('articles.edit', $article->id) }}" class="text-gray-600 hover:text-orange-600">
+                            Edit
+                        </a>
+                        <span class="text-gray-400">•</span>
+                        <form action="{{ route('articles.destroy', $article->id) }}" method="POST" onsubmit="return confirm('Delete this article?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="text-gray-600 hover:text-orange-600 mt-4">
+                                Delete
+                            </button>
+                        </form>
+                    </div>
+                @endif
+            </div>
 
             {{-- Tags --}}
             <div class="flex gap-2 mb-2 flex-wrap">
