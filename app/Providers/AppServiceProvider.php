@@ -23,5 +23,6 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::define('create-article', [ArticlePolicy::class, 'create']);
         Gate::define('update-article', [ArticlePolicy::class, 'update']);
+        Gate::define('delete-article', [ArticlePolicy::class, 'delete']);
     }
 }

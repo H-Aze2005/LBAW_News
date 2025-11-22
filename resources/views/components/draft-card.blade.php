@@ -36,9 +36,18 @@
                 {{-- Edit or Delete --}}
                 <div class="flex items-center gap-2">
 
-                    <a href="{{ route('articles.edit', $article->id)}}"class="hover:text-orange-600"> Edit Draft</a>
+                    <button>
+                        <a href="{{ route('articles.edit', $article->id)}}"class="hover:text-orange-600"> Edit Draft</a>
+                    </button>
                     <span>•</span>
-                    <a href="{{ route('articles.edit', $article->id)}}"class="hover:text-orange-600"> Delete Page</a>
+                    
+                    <form action="{{ route('articles.destroy', $article->id) }}" method="POST" onsubmit="return confirm('Delete this draft?')" class="inline">
+                        @csrf
+                        @method('DELETE')
+                        <button class="hover:text-orange-600">
+                            Delete Draft
+                        </button>
+                    </form>
                 </div>  
             </div>
         </div>

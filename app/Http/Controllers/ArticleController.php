@@ -110,11 +110,12 @@ class ArticleController extends Controller
     public function destroy($id)
     {
         $article = Article::findOrFail($id);
-        $this->authorize('delete', $article);
+        
+        Gate::authorize('delete-article', $article);
         
         $article->delete();
         
-        return redirect()->route('articles.index')
+        return redirect()->route('users.show', Auth::id())
             ->with('success', 'Article deleted successfully!');
     }
 
