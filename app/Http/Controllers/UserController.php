@@ -87,4 +87,6 @@ class UserController extends Controller
         
         return view('pages.users.following', compact('user', 'following'));
     }
+
+    
 }
