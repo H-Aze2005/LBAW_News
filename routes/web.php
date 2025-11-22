@@ -59,6 +59,7 @@ Route::delete('/tags/{tag}/follow', [TagController::class, 'unfollow'])->name('t
 Route::post('/articles/{article}/reactions', [ReactionController::class, 'store'])->name('reactions.store')->middleware('auth');
 Route::delete('/articles/{article}/reactions', [ReactionController::class, 'destroy'])->name('reactions.destroy')->middleware('auth');
 
+
 // Notifications
 Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index')->middleware('auth');
 Route::post('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read')->middleware('auth');

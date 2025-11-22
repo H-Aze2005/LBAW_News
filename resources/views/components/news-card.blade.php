@@ -1,15 +1,24 @@
 @props(['article', 'currentUser' => Auth::user(), 'compact' => false])
 
 @php
-    $netVotes = $article->reactions->where('type', 'upvote')->count()- $article->reactions->where('type', 'downvote')->count();
+    $netVotes = $article->reactions->where('type', 'upvote')->count() - $article->reactions->where('type', 'downvote')->count();
     $isFavorited = $currentUser 
         ? $article->reactions->where('user_id', $currentUser->id)->where('type', 'favorite')->isNotEmpty() 
         : false;
-    // Calculate time ago inline
+
+    $hasUpvoted = $currentUser
+        ? $article->reactions->where('user_id', $currentUser->id)->where('type', 'upvote')->isNotEmpty()
+        : false;
+
+    $hasDownvoted = $currentUser
+        ? $article->reactions->where('user_id', $currentUser->id)->where('type', 'downvote')->isNotEmpty()
+        : false;
+
+    // Calcular tempo
     $now = now();
     $published = \Carbon\Carbon::parse($article->publish_date);
     $diffMinutes = abs($published->diffInMinutes($now));
-    
+
     if ($diffMinutes < 60) {
         $timeAgo = round($diffMinutes) . 'm ago';
     } elseif ($diffMinutes < 1440) {
@@ -19,13 +28,14 @@
     }
 @endphp
 
+
 <div class="overflow-hidden hover:shadow-lg transition-shadow bg-white rounded-lg border">
     <div class="{{ $compact ? 'flex gap-4' : '' }}">
         {{-- Vote Section --}}
         <div class="flex {{ $compact ? 'flex-col items-center p-4' : 'items-center gap-2 px-4 pt-4' }}">
             {{-- Upvote --}}
             <button
-                class="text-gray-500 hover:text-orange-600 p-2 rounded {{ $currentUser ? '' : 'opacity-50 cursor-not-allowed' }}"
+                class="text-gray-500 hover:text-orange-600 p-2 rounded {{ $hasUpvoted ? 'text-green-600' : '' }} {{ $currentUser ? '' : 'opacity-50 cursor-not-allowed' }}"
                 {{ $currentUser ? '' : 'disabled' }}
             >
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -40,7 +50,7 @@
         
             {{-- Downvote --}}
             <button
-                class="text-gray-500 hover:text-blue-600 p-2 rounded {{ $currentUser ? '' : 'opacity-50 cursor-not-allowed' }}"
+                class="text-gray-500 hover:text-blue-600 p-2 rounded {{ $hasDownvoted ? 'text-red-600' : '' }} {{ $currentUser ? '' : 'opacity-50 cursor-not-allowed' }}"
                 {{ $currentUser ? '' : 'disabled' }}
             >
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
