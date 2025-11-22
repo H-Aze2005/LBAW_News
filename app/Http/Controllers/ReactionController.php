@@ -12,38 +12,33 @@ class ReactionController extends Controller
     public function store(Request $request, $articleId)
     {
         $article = Article::findOrFail($articleId);
-
+    
         $validated = $request->validate([
             'type' => 'required|in:favorite,upvote,downvote',
         ]);
-
+    
+        $type = $validated['type'];
+    
         $existingReaction = Reaction::where('user_id', Auth::id())
             ->where('article_id', $articleId)
+            ->where('type', $type)
             ->first();
-
-        $action = null;
-
+    
         if ($existingReaction) {
-            if ($existingReaction->type === $validated['type']) {
-                $existingReaction->delete();
-                $action = 'removed';
-            } else {
-                $existingReaction->update(['type' => $validated['type']]);
-                $action = 'updated';
-            }
+            $existingReaction->delete();
+            $action = 'removed';
         } else {
             Reaction::create([
                 'user_id' => Auth::id(),
                 'article_id' => $articleId,
-                'type' => $validated['type'],
+                'type' => $type,
             ]);
-            $action = 'created';
+            $action = 'added';
         }
-
-        // return corrected counts
+    
         $upvotes = Reaction::where('article_id', $articleId)->where('type', 'upvote')->count();
         $downvotes = Reaction::where('article_id', $articleId)->where('type', 'downvote')->count();
-
+    
         return response()->json([
             'success' => true,
             'action' => $action,
@@ -52,6 +47,7 @@ class ReactionController extends Controller
             'score' => $upvotes - $downvotes,
         ]);
     }
+
 
 
     public function destroy($articleId)
