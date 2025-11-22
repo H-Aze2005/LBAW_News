@@ -5,9 +5,17 @@ namespace App\Http\Controllers;
 use App\Models\Article;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 
 class ArticleController extends Controller
 {
+    public function create()
+    {
+        Gate::authorize('create-article', Auth::user()->id);
+
+        return view('pages.article.create');
+    }
+
     public function home()
     {
         $latestArticles = Article::where('status', 'published')
@@ -39,15 +47,10 @@ class ArticleController extends Controller
         return view('pages.article.show', compact('article'));
     }
 
-    public function create()
-    {
-        $this->authorize('create', Article::class);
-        return view('pages.articles.create');
-    }
 
     public function store(Request $request)
     {
-        $this->authorize('create', Article::class);
+        Gate::authorize('create-article', Auth::user()->id);
         
         $validated = $request->validate([
             'title' => 'required|string|max:255',
@@ -61,11 +64,12 @@ class ArticleController extends Controller
         $article = Article::create([
             'author_id' => Auth::id(),
             'title' => $validated['title'],
-            'subtitle' => $validated['subtitle'],
-            'summary' => $validated['summary'],
+            'subtitle' => $validated['subtitle'] ?? null,
+            'summary' => $validated['summary'] ?? null,
             'content' => $validated['content'],
-            'cover_img_id' => $validated['cover_img_id'],
+            'cover_img_id' => $validated['cover_img_id'] ?? null,
             'status' => $validated['status'],
+            'created_at' => now(),
             'publish_date' => $validated['status'] === 'published' ? now() : null,
         ]);
 
@@ -76,15 +80,15 @@ class ArticleController extends Controller
     public function edit($id)
     {
         $article = Article::findOrFail($id);
-        $this->authorize('update', $article);
+        Gate::authorize('update-article', $article);
         
-        return view('pages.articles.edit', compact('article'));
+        return view('pages.article.edit', compact('article'));
     }
 
     public function update(Request $request, $id)
     {
         $article = Article::findOrFail($id);
-        $this->authorize('update', $article);
+        Gate::authorize('update-article', $article);
         
         $validated = $request->validate([
             'title' => 'required|string|max:255',
@@ -106,11 +110,12 @@ class ArticleController extends Controller
     public function destroy($id)
     {
         $article = Article::findOrFail($id);
-        $this->authorize('delete', $article);
+        
+        Gate::authorize('delete-article', $article);
         
         $article->delete();
         
-        return redirect()->route('articles.index')
+        return redirect()->route('users.show', Auth::id())
             ->with('success', 'Article deleted successfully!');
     }
 

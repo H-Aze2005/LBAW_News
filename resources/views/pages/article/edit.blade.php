@@ -1,0 +1,90 @@
+@extends('layouts.app')
+
+@section('content')
+<div class="max-w-4xl mx-auto py-8">
+    <h1 class="text-3xl font-semibold mb-8 text-gray-800">Edit Article</h1>
+
+    <form action="{{ route('articles.update', $article->id) }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+        @csrf
+        @method('PUT')
+
+        {{-- Title --}}
+        <div>
+            <label for="title" class="block text-sm font-medium text-gray-700 mb-2">Title</label>
+            <textarea 
+                id="title" 
+                name="title" 
+                rows="1"
+                required
+                class="w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:ring-2 focus:ring-black focus:outline-none"
+            >{{ $article->title }}</textarea>
+            @error('title')
+                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+            @enderror
+        </div>
+
+        {{-- Summary --}}
+        <div>
+            <label for="summary" class="block text-sm font-medium text-gray-700 mb-2">Summary</label>
+            <textarea 
+                id="summary" 
+                name="summary" 
+                rows="3"
+                required
+                class="w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:ring-2 focus:ring-black focus:outline-none"
+            >{{ $article->summary }}</textarea>
+            @error('summary')
+                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+            @enderror
+        </div>
+
+        {{-- Content --}}
+        <div>
+            <label for="content" class="block text-sm font-medium text-gray-700 mb-2">Content</label>
+            <textarea 
+                id="content" 
+                name="content" 
+                rows="6"
+                required
+                class="w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:ring-2 focus:ring-black focus:outline-none"
+            >{{ $article->content }}</textarea>
+            @error('content')
+                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+            @enderror
+        </div>
+
+        {{-- Cover Image --}}
+        <div>
+            <label for="cover_image" class="block text-sm font-medium text-gray-700 mb-2">Cover Image</label>
+            <input 
+                type="file" 
+                id="cover_image" 
+                name="cover_image"
+                class="w-full text-gray-700 text-sm file:px-4 file:py-2 file:rounded-xl file:border-0 file:bg-black file:text-white hover:file:bg-gray-800"
+            >
+            @error('cover_image')
+                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+            @enderror
+        </div>
+
+        {{-- Status --}}
+        <div>
+            <label for="status" class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+            <select id="status" name="status" class="w-full border border-gray-300 rounded-xl px-4 py-2 shadow-sm focus:ring-2 focus:ring-black focus:outline-none">
+                <option value="draft" {{ $article->status === 'draft' ? 'selected' : '' }}>Draft</option>
+                <option value="published" {{ $article->status === 'published' ? 'selected' : '' }}>Published</option>
+            </select>
+            @error('status')
+                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+            @enderror
+        </div>
+
+        {{-- Submit --}}
+        <div class="pt-4">
+            <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-xl hover:bg-blue-700 transition shadow-md">
+                Commit
+            </button>
+        </div>
+    </form>
+</div>
+@endsection

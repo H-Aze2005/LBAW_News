@@ -1,44 +1,90 @@
-@include ('layouts.app')
+@extends('layouts.app')
 
-@section ('content')
+@section('content')
+<section class="max-w-3xl mx-auto mt-10 px-4">
+    
+    <h1 class="text-3xl font-semibold mb-8 text-gray-800">Create New Article</h1>
 
-<section class="create-article">
-    <h1>Create New Article</h1>
-
-    <form action="{{ route('articles.store') }}" method="POST">
+    <form action="{{ route('articles.store')}}" method="POST" enctype="multipart/form-data" class="space-y-6">
         @csrf
 
-        <div class="form-group">
-            <label for="title">Title</label>
-            <input type="text" id="title" name="title" value="{{ old('title') }}" required>
+        {{-- Title --}}
+        <div>
+            <label for="title" class="block text-sm font-medium text-gray-700 mb-1">Title</label>
+            <input 
+                type="text" 
+                id="title" 
+                name="title" 
+                value="{{ old('title') }}"
+                required
+                class="w-full px-4 py-2 border rounded-xl focus:ring-2 focus:ring-black focus:outline-none"
+            >
             @error('title')
-                <div class="error">Error Title</div>
+                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
             @enderror
         </div>
 
-        <div class="form-group">
-            <label for="summary">Summary</label>
-            <textarea id="summary" name="summary" required>{{ old('summary') }}</textarea>
+        {{-- Summary --}}
+        <div>
+            <label for="summary" class="block text-sm font-medium text-gray-700 mb-1">Summary</label>
+            <textarea 
+                id="summary" 
+                name="summary" 
+                rows="3"
+                required
+                class="w-full px-4 py-2 border rounded-xl focus:ring-2 focus:ring-black focus:outline-none"
+            >{{ old('summary') }}</textarea>
             @error('summary')
-                <div class="error">Error Summary</div>
+                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
             @enderror
         </div>
 
-        <div class="form-group">
-            <label for="content">Content</label>
-            <textarea id="content" name="content" required>{{ old('content') }}</textarea>
+        {{-- Content --}}
+        <div>
+            <label for="content" class="block text-sm font-medium text-gray-700 mb-1">Content</label>
+            <textarea 
+                id="content" 
+                name="content" 
+                rows="6"
+                required
+                class="w-full px-4 py-2 border rounded-xl focus:ring-2 focus:ring-black focus:outline-none"
+            >{{ old('content') }}</textarea>
             @error('content')
-                <div class="error">Error Content</div>
+                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
             @enderror
         </div>
 
-        {{--<div class="form-group">
-            <label for="cover_image">Cover Image</label>
-            <input type="file" id="cover_image" name="cover_image">
+        {{-- Cover Image --}}
+        <div>
+            <label for="cover_image" class="block text-sm font-medium text-gray-700 mb-1">Cover Image</label>
+            <input 
+                type="file" 
+                id="cover_image" 
+                name="cover_image"
+                class="w-full text-sm text-gray-700 file:px-4 file:py-2 file:rounded-xl file:border-0 file:bg-black file:text-white hover:file:bg-gray-800"
+            >
             @error('cover_image')
-                <div class="error"></div>
+                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
             @enderror
-        </div>--}}
+        </div>
 
-        <button type="submit" class="button">Publish Article</button>
+
+        <div>
+            <label for="status" class="block font-medium mb-1">Status</label>
+            <select id="status" name="status" class="w-full border border-gray-300 rounded-md p-2 focus:ring-2 focus:ring-blue-500">
+                <option value="draft" {{ old('status') === 'draft' ? 'selected' : '' }}>Draft</option>
+                <option value="published" {{ old('status') === 'published' ? 'selected' : '' }}>Published</option>
+            </select>
+            @error('status')
+                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+            @enderror
+        </div>
+
+        <button type="submit" 
+                class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition">
+            Commit
+        </button>
     </form>
+
+</section>
+@endsection
