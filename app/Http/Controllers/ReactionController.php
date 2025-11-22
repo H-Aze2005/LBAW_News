@@ -12,22 +12,34 @@ class ReactionController extends Controller
     public function store(Request $request, $articleId)
     {
         $article = Article::findOrFail($articleId);
-    
+
         $validated = $request->validate([
             'type' => 'required|in:favorite,upvote,downvote',
         ]);
-    
+
         $type = $validated['type'];
-    
+
         $existingReaction = Reaction::where('user_id', Auth::id())
             ->where('article_id', $articleId)
             ->where('type', $type)
             ->first();
-    
+
         if ($existingReaction) {
             $existingReaction->delete();
             $action = 'removed';
         } else {
+            if ($type === 'upvote') {
+                Reaction::where('user_id', Auth::id())
+                    ->where('article_id', $articleId)
+                    ->where('type', 'downvote')
+                    ->delete();
+            } elseif ($type === 'downvote') {
+                Reaction::where('user_id', Auth::id())
+                    ->where('article_id', $articleId)
+                    ->where('type', 'upvote')
+                    ->delete();
+            }
+
             Reaction::create([
                 'user_id' => Auth::id(),
                 'article_id' => $articleId,
@@ -35,10 +47,10 @@ class ReactionController extends Controller
             ]);
             $action = 'added';
         }
-    
+
         $upvotes = Reaction::where('article_id', $articleId)->where('type', 'upvote')->count();
         $downvotes = Reaction::where('article_id', $articleId)->where('type', 'downvote')->count();
-    
+
         return response()->json([
             'success' => true,
             'action' => $action,
@@ -47,6 +59,7 @@ class ReactionController extends Controller
             'score' => $upvotes - $downvotes,
         ]);
     }
+
 
 
 
