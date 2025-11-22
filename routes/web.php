@@ -13,6 +13,7 @@ use App\Http\Controllers\HomeController;
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\AdminController;
 
 // Home Page
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -55,6 +56,15 @@ Route::post('/notifications/read-all', [NotificationController::class, 'markAllA
 Route::post('/reports', [ReportController::class, 'store'])->name('reports.store')->middleware('auth');
 Route::get('/admin/reports', [ReportController::class, 'index'])->name('admin.reports')->middleware('auth');
 Route::put('/admin/reports/{report}', [ReportController::class, 'update'])->name('admin.reports.update')->middleware('auth');
+
+// Admin - User Management
+Route::middleware(['auth'])->prefix('admin')->group(function () {
+    Route::get('/users', [AdminController::class, 'users'])->name('admin.users');
+    Route::post('/users/{user}/block', [AdminController::class, 'blockUser'])->name('admin.users.block');
+    Route::post('/users/{user}/unblock', [AdminController::class, 'unblockUser'])->name('admin.users.unblock');
+    Route::post('/users/{user}/promote-admin', [AdminController::class, 'promoteToAdmin'])->name('admin.users.promote');
+    Route::get('/users/stats', [AdminController::class, 'userStats'])->name('admin.users.stats');
+});
 
 // Users
 Route::get('/users/{user}', [UserController::class, 'show'])->name('users.show');

@@ -26,6 +26,7 @@ class AdminController extends Controller
     public function users()
     {
         $this->ensureAdmin();
+        
         // Get user statistics
         $totalUsers = User::count();
         $activeUsers = User::where('status', 'active')->count();
@@ -33,31 +34,91 @@ class AdminController extends Controller
         $deletedUsers = User::where('status', 'deleted')->count();
 
         // Get users with role counts
-        $users = User::with('roles', 'articles')
+        $users = User::with('roles', 'articles', 'profileImage')
             ->withCount('articles')
             ->orderBy('created_at', 'desc')
             ->paginate(20);
 
-        // Get user growth data (last 12 months)
-        $userGrowth = DB::table('users')
-            ->select(DB::raw("DATE_TRUNC('month', created_at) as month"), DB::raw('COUNT(*) as count'))
-            ->where('created_at', '>=', now()->subYear())
-            ->groupBy('month')
-            ->orderBy('month')
+        // Get user growth data (last 3 months by day)
+        $rawGrowth = User::selectRaw("DATE(created_at) as day, COUNT(*) as count")
+            ->where('created_at', '>=', now()->subMonths(3))
+            ->groupBy('day')
+            ->orderBy('day')
             ->get();
 
-        // Get role distribution
-        $roleDistribution = DB::table('user_role')
-            ->join('role', 'user_role.role_id', '=', 'role.id')
-            ->select('role.name', DB::raw('COUNT(*) as count'))
-            ->groupBy('role.name')
-            ->get();
+        // Fill in missing days and calculate cumulative growth
+        $startDate = now()->subMonths(3);
+        $endDate = now();
+        $growthMap = $rawGrowth->keyBy('day');
+        $allDays = [];
+        $currentSum = 0;
+        
+        for ($date = $startDate->copy(); $date->lte($endDate); $date->addDay()) {
+            $dateStr = $date->format('Y-m-d');
+            if (isset($growthMap[$dateStr])) {
+                $currentSum += $growthMap[$dateStr]->count;
+            }
+            $allDays[] = ['day' => $dateStr, 'cumulative' => $currentSum];
+        }
+        
+        // Sample data to avoid overcrowding (max 30 points)
+        $sampleRate = max(1, floor(count($allDays) / 30));
+        $sampledDays = array_filter($allDays, fn($d, $i) => $i % $sampleRate === 0 || $i === count($allDays) - 1, ARRAY_FILTER_USE_BOTH);
+        $sampledDays = array_values($sampledDays);
+        
+        // Calculate chart data
+        $cumulative = array_column($sampledDays, 'cumulative');
+        $chartData = null;
+        
+        if (count($cumulative) > 0) {
+            $max = max($cumulative);
+            $min = min($cumulative);
+            $range = $max - $min ?: 1;
+            $count = count($cumulative);
+            $step = $range / 4;
+            
+            // Calculate grid values
+            $gridValues = [
+                round($min),
+                round($min + $step),
+                round($min + ($step * 2)),
+                round($min + ($step * 3)),
+                round($max)
+            ];
+            
+            // Calculate SVG points
+            $points = [];
+            $pathData = "M 20,90";
+            foreach($cumulative as $i => $val) {
+                $x = 20 + (($i / max($count - 1, 1)) * 180);
+                $y = 90 - (($val - $min) / $range * 80);
+                $points[] = "$x,$y";
+                $pathData .= " L $x,$y";
+            }
+            $pathData .= " L 200,90 Z";
+            
+            $chartData = [
+                'points' => implode(' ', $points),
+                'pathData' => $pathData,
+                'gridValues' => $gridValues,
+                'startDate' => $sampledDays[0]['day'],
+                'endDate' => end($sampledDays)['day'],
+                'total' => end($cumulative)
+            ];
+        }
 
-        // Get top contributors (by article count)
-        $topContributors = User::withCount('articles')
-            ->orderBy('articles_count', 'desc')
-            ->limit(10)
-            ->get();
+        // Get role counts
+        $adminCount = User::whereHas('roles', fn($q) => $q->where('name', 'admin'))->count();
+        $contributorCount = User::whereHas('roles', fn($q) => $q->where('name', 'contributor'))->count();
+        $userCount = $totalUsers - $adminCount;
+        $nonContributorCount = $totalUsers - $contributorCount;
+        
+        // Calculate donut chart paths
+        $adminPct = ($adminCount / max($totalUsers, 1)) * 100;
+        $contribPct = ($contributorCount / max($totalUsers, 1)) * 100;
+        
+        $adminDonutPath = $this->createDonutPath($adminPct);
+        $contributorDonutPath = $this->createDonutPath($contribPct);
 
         // Get reputation distribution
         $reputationStats = [
@@ -72,11 +133,36 @@ class AdminController extends Controller
             'blockedUsers',
             'deletedUsers',
             'users',
-            'userGrowth',
-            'roleDistribution',
-            'topContributors',
+            'chartData',
+            'adminCount',
+            'contributorCount',
+            'userCount',
+            'nonContributorCount',
+            'adminDonutPath',
+            'contributorDonutPath',
             'reputationStats'
         ));
+    }
+
+    /**
+     * Create SVG path for donut chart
+     */
+    private function createDonutPath($percent, $radius = 50, $innerRadius = 25)
+    {
+        if ($percent <= 0) return '';
+        if ($percent >= 100) {
+            return "M 50," . (50 - $radius) . " A {$radius},{$radius} 0 1,1 50," . (50 + $radius) . " A {$radius},{$radius} 0 1,1 50," . (50 - $radius) . " Z M 50," . (50 - $innerRadius) . " A {$innerRadius},{$innerRadius} 0 1,0 50," . (50 + $innerRadius) . " A {$innerRadius},{$innerRadius} 0 1,0 50," . (50 - $innerRadius) . " Z";
+        }
+        
+        $angle = ($percent / 100) * 360;
+        $rad = deg2rad($angle);
+        $x1 = 50 + ($radius * sin($rad));
+        $y1 = 50 - ($radius * cos($rad));
+        $x2 = 50 + ($innerRadius * sin($rad));
+        $y2 = 50 - ($innerRadius * cos($rad));
+        $large = $angle > 180 ? 1 : 0;
+        
+        return "M 50," . (50 - $radius) . " A {$radius},{$radius} 0 {$large},1 {$x1},{$y1} L {$x2},{$y2} A {$innerRadius},{$innerRadius} 0 {$large},0 50," . (50 - $innerRadius) . " Z";
     }
 
     /**
