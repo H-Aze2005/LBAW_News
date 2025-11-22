@@ -99,6 +99,10 @@ class ArticleController extends Controller
             'status' => 'required|in:draft,published,archived',
         ]);
 
+        if ($validated['status'] === 'published' && $article->status !== 'published') {
+            $validated['publish_date'] = now();
+        }
+
         $article->update(array_merge($validated, [
             'last_update' => now(),
         ]));
