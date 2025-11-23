@@ -109,4 +109,59 @@ class SearchController extends Controller
 
         return view('pages.search', compact('results', 'query', 'tab', 'counts', 'sort'));
     }
+
+    /**
+     * AJAX search endpoint for live search results
+     */
+    public function ajaxSearch(Request $request)
+    {
+        $query = $request->input('q');
+        
+        if (!$query || strlen($query) < 2) {
+            return response()->json([
+                'articles' => [],
+                'users' => [],
+            ]);
+        }
+
+        // Search articles (limit to 5 for preview)
+        $articles = Article::query()
+            ->select(['id', 'title', 'summary'])
+            ->where('status', 'published')
+            ->where(function ($q) use ($query) {
+                $q->where('title', 'LIKE', "%{$query}%")
+                  ->orWhere('summary', 'LIKE', "%{$query}%")
+                  ->orWhere('content', 'LIKE', "%{$query}%");
+            })
+            ->orderByRaw("ts_rank(tsvectors, plainto_tsquery('english', ?)) DESC", [$query])
+            ->limit(5)
+            ->get();
+
+        // Search users (limit to 3 for preview)
+        $users = User::query()
+            ->select(['id', 'name', 'username', 'profile_image_id'])
+            ->with('profileImage:id,file_path')
+            ->where('status', 'active')
+            ->where(function ($q) use ($query) {
+                $q->where('name', 'LIKE', "%{$query}%")
+                  ->orWhere('username', 'LIKE', "%{$query}%");
+            })
+            ->limit(3)
+            ->get()
+            ->map(function($user) {
+                return [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'username' => $user->username,
+                    'profile_image' => $user->profileImage 
+                        ? asset('storage/' . $user->profileImage->file_path) 
+                        : asset('img/default_profile.png')
+                ];
+            });
+
+        return response()->json([
+            'articles' => $articles,
+            'users' => $users,
+        ]);
+    }
 }
