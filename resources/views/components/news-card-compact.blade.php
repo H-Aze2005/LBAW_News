@@ -23,18 +23,22 @@
 <div class="overflow-hidden hover:shadow-lg transition-shadow bg-white rounded-lg border">
     <div class="flex gap-4">
         {{-- Image Column --}}
-        @if($article->coverImage)
-            <div class="w-1/6 flex-shrink-0 m-2 border-radius-xl">
-                <div class="relative h-full min-h-24 overflow-hidden rounded-l-lg">
+        <div class="w-1/6 flex-shrink-0 m-2 border-radius-xl">
+            <div class="relative h-full min-h-24 overflow-hidden rounded-l-lg {{ $article->coverImage ? '' : 'flex items-center justify-center bg-gray-100' }}">
+                @if($article->coverImage)
                     <img 
                         src="{{ asset('storage/' . $article->coverImage->filepath) }}" 
                         alt="{{ $article->title }}"
                         class="w-full h-full object-cover"
                         onerror="this.src='{{ asset('fallback.jpg') }}'"
                     />
-                </div>
+                @else
+                    <svg class="text-gray-400" fill="currentColor" height="48" icon-name="text-post" viewBox="0 0 20 20" width="48" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M14.7 2H5.3C3.48 2 2 3.48 2 5.3v9.4C2 16.52 3.48 18 5.3 18h9.4c1.82 0 3.3-1.48 3.3-3.3V5.3C18 3.48 16.52 2 14.7 2zm1.5 12.7c0 .83-.67 1.5-1.5 1.5H5.3c-.83 0-1.5-.67-1.5-1.5V5.3c0-.83.67-1.5 1.5-1.5h9.4c.83 0 1.5.67 1.5 1.5v9.4z"></path><path d="M12 11.1H6v1.8h6v-1.8zM14 7.1H6v1.8h8V7.1z"></path>
+                    </svg>
+                @endif
             </div>
-        @endif
+        </div>
 
         {{-- Content Column --}}
         <div class="flex-1 p-4">
