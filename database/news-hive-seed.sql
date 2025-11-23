@@ -337,7 +337,7 @@ BEGIN
       NEW.id,
       'Blocked account',
       'Your account was blocked for violations of our community rules.',
-      'report-feedback'
+      'report_feedback'
     );
   END IF;
   RETURN NEW;

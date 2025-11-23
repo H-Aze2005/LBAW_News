@@ -178,7 +178,8 @@ class AdminController extends Controller
             return response()->json(['error' => 'Cannot block an admin user'], 403);
         }
 
-        $user->update(['status' => 'blocked']);
+        $user->status = 'blocked';
+        $user->save();
 
         return response()->json([
             'success' => true,
@@ -195,7 +196,8 @@ class AdminController extends Controller
         
         $user = User::findOrFail($id);
 
-        $user->update(['status' => 'active']);
+        $user->status = 'active';
+        $user->save();
 
         return response()->json([
             'success' => true,
