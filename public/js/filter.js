@@ -33,9 +33,48 @@ document.addEventListener('DOMContentLoaded', function() {
     if (filterContainer) {
         const activeFilter = filterContainer.getAttribute('data-active-filter');
         setActiveFilter(activeFilter);
-        console.log(activeFilter);
     }
 });
 
 // Make the function available globally
 window.setActiveFilter = setActiveFilter;
+
+// View toggle with localStorage persistence
+document.addEventListener('DOMContentLoaded', function() {
+    const compactBtn = document.getElementById('compact-view-btn');
+    const fullBtn = document.getElementById('full-view-btn');
+    const compactViews = document.querySelectorAll('.compact-view');
+    const fullViews = document.querySelectorAll('.full-view');
+
+    // Check if buttons exist (only on pages that have them)
+    if (!compactBtn || !fullBtn) return;
+
+    function switchToCompact() {
+        compactViews.forEach(view => view.classList.remove('hidden'));
+        fullViews.forEach(view => view.classList.add('hidden'));
+        compactBtn.classList.add('bg-gray-200');
+        fullBtn.classList.remove('bg-gray-200');
+        // Save preference
+        localStorage.setItem('articleView', 'compact');
+    }
+
+    function switchToFull() {
+        compactViews.forEach(view => view.classList.add('hidden'));
+        fullViews.forEach(view => view.classList.remove('hidden'));
+        compactBtn.classList.remove('bg-gray-200');
+        fullBtn.classList.add('bg-gray-200');
+        // Save preference
+        localStorage.setItem('articleView', 'full');
+    }
+
+    // Restore saved view preference on page load
+    const savedView = localStorage.getItem('articleView') || 'compact';
+    if (savedView === 'full') {
+        switchToFull();
+    } else {
+        switchToCompact();
+    }
+
+    compactBtn.addEventListener('click', switchToCompact);
+    fullBtn.addEventListener('click', switchToFull);
+});
