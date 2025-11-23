@@ -77,6 +77,27 @@
                 ★
             </button>
         </div>
+        <section class="p-6 prose prose-lg text-gray-700">
+            {!! nl2br(e($article->content)) !!}
+        </section>
+        
+        {{-- comments --}}
+        <div class="mt-10">
+            <h2 class="text-2xl font-bold mb-4">Comments</h2>
+        
+            <div id="comments-list">
+                @foreach($article->comments->whereNull('parent_comment_id')->where(fn($c)=> $c->isVisible()) as $comment)
+                    @include('components.comment-compact', ['comment' => $comment])
+                @endforeach
+            </div>
+        
+            {{-- Form for comments --}}
+            <div class="mt-6">
+                <textarea id="comment-content" class="w-full p-3 border rounded mb-2" placeholder="Write your comment..."></textarea>
+                <input type="hidden" id="parent-comment-id" value="">
+                <button id="submit-comment" class="bg-blue-600 text-white px-4 py-2 rounded">Post Comment</button>
+            </div>
+        </div>
     </article>
 </div>
 @endsection
@@ -86,6 +107,7 @@
 document.addEventListener('DOMContentLoaded', function () {
     const articleId = "{{ $article->id }}";
 
+    // --- Reactions ---
     const upvoteBtn = document.getElementById('upvote-button');
     const downvoteBtn = document.getElementById('downvote-button');
     const favoriteBtn = document.getElementById('favorite-button');
@@ -102,10 +124,8 @@ document.addEventListener('DOMContentLoaded', function () {
         })
         .then(res => res.json())
         .then(data => {
-
             score.innerText = data.score;
 
-            // UI UPDATE
             if (type === "upvote") {
                 if (data.action === "removed") {
                     upvoteBtn.classList.remove("bg-green-200");
@@ -141,9 +161,43 @@ document.addEventListener('DOMContentLoaded', function () {
         .catch(err => console.error(err));
     }
 
-    upvoteBtn.addEventListener("click", () => sendReaction("upvote"));
-    downvoteBtn.addEventListener("click", () => sendReaction("downvote"));
-    favoriteBtn.addEventListener("click", () => sendReaction("favorite"));
+    if(upvoteBtn) upvoteBtn.addEventListener("click", () => sendReaction("upvote"));
+    if(downvoteBtn) downvoteBtn.addEventListener("click", () => sendReaction("downvote"));
+    if(favoriteBtn) favoriteBtn.addEventListener("click", () => sendReaction("favorite"));
+
+    // --- Comments ---
+    const submitBtn = document.getElementById('submit-comment');
+    const contentInput = document.getElementById('comment-content');
+    const parentInput = document.getElementById('parent-comment-id');
+
+    document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('reply-button')) {
+            parentInput.value = e.target.dataset.id;
+            contentInput.focus();
+        }
+    });
+
+    if(submitBtn) {
+        submitBtn.addEventListener('click', () => {
+            fetch(`/articles/${articleId}/comments`, {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({
+                    content: contentInput.value,
+                    parent_comment_id: parentInput.value || null
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(data.success){
+                    location.reload(); 
+                }
+            });
+        });
+    }
 });
 </script>
 @endpush
