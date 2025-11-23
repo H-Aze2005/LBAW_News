@@ -6,13 +6,14 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Gate;
 
 class UserController extends Controller
 {
     public function show($id)
     {
-        $user = User::with(['articles' => function($query) {
-            $query->where('status', 'published')->orderBy('publish_date', 'desc');
+        $user = User::with(['articles' => function ($query) {
+            $query->orderBy('created_at', 'desc');
         }])->findOrFail($id);
 
         $isFollowing = auth()->check() 
@@ -25,7 +26,7 @@ class UserController extends Controller
     public function edit($id)
     {
         $user = User::findOrFail($id);
-        $this->authorize('update', $user);
+        Gate::authorize('update', $user);
         
         return view('pages.users.edit', compact('user'));
     }
@@ -33,7 +34,7 @@ class UserController extends Controller
     public function update(Request $request, $id)
     {
         $user = User::findOrFail($id);
-        $this->authorize('update', $user);
+        Gate::authorize('update', $user);
         
         $validated = $request->validate([
             'name' => 'required|string|max:255',
@@ -86,4 +87,6 @@ class UserController extends Controller
         
         return view('pages.users.following', compact('user', 'following'));
     }
+
+    
 }

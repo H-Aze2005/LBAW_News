@@ -9,7 +9,9 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\NewsCardController;
+use App\Http\Controllers\NewsCardCompactController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\SearchController;
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -18,18 +20,29 @@ use App\Http\Controllers\AdminController;
 // Home Page
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
+// Search Page
+Route::get('/search', [SearchController::class, 'index'])->name('search.index');
+
 // Articles
 Route::get('/articles', [ArticleController::class, 'index'])->name('articles.index');
 Route::get('/articles/search', [ArticleController::class, 'search'])->name('articles.search');
-Route::get('/articles/{article}', [ArticleController::class, 'show'])->name('articles.show');
 Route::get('/articles/create', [ArticleController::class, 'create'])->name('articles.create')->middleware('auth');
 Route::post('/articles', [ArticleController::class, 'store'])->name('articles.store')->middleware('auth');
 Route::resource('articles', ArticleController::class)->except(['index']);
+Route::delete('/articles/delete/{article}', [ArticleController::class, 'destroy'])->name('articles.destroy')->middleware('auth');
+Route::get('/articles/edit/{article}', [ArticleController::class, 'edit'])->name('articles.edit')->middleware('auth');
+Route::get('/articles/{article}', [ArticleController::class, 'show'])->name('articles.show');
 
 // News Cards (lightweight article listings)
 Route::get('/api/news-cards', [NewsCardController::class, 'index'])->name('news-cards.index');
 Route::get('/api/news-cards/{id}', [NewsCardController::class, 'show'])->name('news-cards.show');
+Route::post('/articles/{article}/favorite', [ReactionController::class, 'favorite'])->name('articles.favorite')->middleware('auth');
+Route::delete('/articles/{article}/favorite', [ReactionController::class, 'unfavorite'])->name('articles.unfavorite')->middleware('auth');
 
+Route::get('/api/news-cards-compact', [NewsCardCompactController::class, 'index'])->name('news-cards-compact.index');
+Route::get('/api/news-cards-compact/{id}', [NewsCardCompactController::class, 'show'])->name('news-cards-compact.show');
+Route::post('/articles/{article}/favorite', [ReactionController::class, 'favorite'])->name('articles.favorite')->middleware('auth');
+Route::delete('/articles/{article}/favorite', [ReactionController::class, 'unfavorite'])->name('articles.unfavorite')->middleware('auth');
 
 // Comments
 Route::post('/articles/{article}/comments', [CommentController::class, 'store'])->name('comments.store')->middleware('auth');
@@ -46,6 +59,7 @@ Route::delete('/tags/{tag}/follow', [TagController::class, 'unfollow'])->name('t
 // Reactions
 Route::post('/articles/{article}/reactions', [ReactionController::class, 'store'])->name('reactions.store')->middleware('auth');
 Route::delete('/articles/{article}/reactions', [ReactionController::class, 'destroy'])->name('reactions.destroy')->middleware('auth');
+
 
 // Notifications
 Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index')->middleware('auth');
@@ -68,7 +82,7 @@ Route::middleware(['auth'])->prefix('admin')->group(function () {
 
 // Users
 Route::get('/users/{user}', [UserController::class, 'show'])->name('users.show');
-Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit')->middleware('auth');
+Route::get('/users/edit/{user}', [UserController::class, 'edit'])->name('users.edit')->middleware('auth');
 Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update')->middleware('auth');
 Route::post('/users/{user}/follow', [UserController::class, 'follow'])->name('users.follow')->middleware('auth');
 Route::delete('/users/{user}/follow', [UserController::class, 'unfollow'])->name('users.unfollow')->middleware('auth');
@@ -81,3 +95,9 @@ Route::post('/login', [LoginController::class, 'login'])->middleware('guest');
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout')->middleware('auth');
 Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register')->middleware('guest');
 Route::post('/register', [RegisterController::class, 'register'])->middleware('guest');
+
+// Static Pages
+Route::get('/main-features', [App\Http\Controllers\StaticPageController::class, 'mainFeatures'])->name('main.features');
+Route::get('/aboutUs', [App\Http\Controllers\StaticPageController::class, 'aboutUs'])->name('aboutUs');
+Route::get('/contacts', [App\Http\Controllers\StaticPageController::class, 'contacts'])->name('contacts');
+

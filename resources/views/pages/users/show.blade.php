@@ -1,55 +1,181 @@
 @extends('layouts.app')
+<script src="{{ asset('js/user/follow.js') }}"></script>
+@php
+$drafts = $user->articles->where('status', 'draft');
+$published = $user->articles->where('status', 'published');
+@endphp
 
 @section('content')
-<section class="user-profile">
-    <header class="user-header">
-        <h1>{{ $user->name }}</h1>
-        <p>{{ $user->bio }}</p>
-    </header>
-    
-    <section class="user-details">
-        <ul>
-            <li><strong>Username:</strong> {{ $user->username }}</li>
-            <li><strong>Email:</strong> {{ $user->email }}</li>
-            <li><strong>Joined:</strong> {{ $user->created_at->format('F j, Y') }}</li>
-            <li><strong>Following:</strong> {{ $user->following->count() }}</li>
-            <li><strong>Followers:</strong> {{ $user->followers->count() }}</li>
-            <li><strong>Articles Published:</strong> {{ $user->articles->count() }}</li>
-            <li><strong>Reputation:</strong> {{ $user->reputation}}</li>
-            
-            @if(auth()->check() && auth()->id() !== $user->id)
-                @if ($isFollowing)
-                    <li><a href="" class="button">Unfollow</a></li>
-                @else
-                    <li><a href="" class="button">Follow</a></li>
-                @endif
-            @endif
+<section class="w-full space-y-8 space-x-8">
 
-            @if (auth()->check() && auth()->id() === $user->id)
-                <li><a href=""class="button">Create Article</a></li>
-            @endif
-            
-        </ul>
+    {{-- Header --}}
+    <div class="w-full h-48 bg-gray-200">
+        <img 
+            src="{{ asset('storage/' . $user->banner_image_id) }}" 
+            alt="Banner Image" 
+            class="w-full h-48 object-cover"
+            onerror="this.src='{{ asset('fallback.jpg') }}'"
+        >
+    </div>
+
+    <img 
+        src="{{ asset('storage/' . $user->profile_image_id) }}" 
+        alt="Profile Picture"
+        class="w-32 h-32 rounded-full object-cover shadow-lg border-4 border-white absolute top-32 left-6"
+        onerror="this.src='{{ asset('fallback.jpg') }}'"
+    >
+    <div class="space-y-0 pt-2">
+        <h1 class="text-3xl font-bold text-gray-800">{{ $user->name }}</h1>
+        <p>{{"@".$user->username }}</p>
+        <p>Joined: {{ $user->created_at->format('F j, Y') }}</p>
+
+    </div>
+    <p class="text-gray-600 mt-2">{{ $user->bio }}</p>
+
+    <div class="flex items-center gap-6 text-gray-800">
+
+        <div class="flex items-center gap-1">
+            <span class="font-bold">{{ $user->following->count() }}</span>
+            <span class="text-gray-500">Following</span>
+        </div>
+    
+        <div class="flex items-center gap-1">
+            <span id="followersCount" class="font-bold">{{ $user->followers->count() }}</span>
+            <span class="text-gray-500">Followers</span>
+        </div>
+    
+        <div class="flex items-center gap-1">
+            <span class="font-bold">{{ $user->reputation }}</span>
+            <span class="text-gray-500">Reputation</span>
+        </div>
+    
+    </div>
+    {{-- User Details --}}
+    <section class="p-4">
+
+        {{-- FOLLOW / UNFOLLOW --}}
+        @if(auth()->check() && auth()->id() !== $user->id)
+            <div class="max-w-50">
+                @if($isFollowing)
+                    <button id="followBtn1"
+                        data-user-id="{{ $user->id }}"
+                        data-following="1"
+                        class="followBtn bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 ">
+                        Unfollow
+                    </button>
+                @else
+                    <button id="followBtn2"
+                        data-user-id="{{ $user->id }}"
+                        data-following="0"
+                        class="followBtn bg-orange-500 text-white px-4 py-2 rounded hover:bg-orange-600">
+                        Follow
+                    </button>
+                @endif
+            </div>
+        @endif
+    
+    
+        {{-- OWNER BUTTONS --}}
+        @if(auth()->check() && auth()->id() === $user->id)
+            <div class="flex justify-center items-center gap-10 mt-4">
+    
+                <a href="{{ route('articles.create') }}"
+                   class="bg-orange-600 text-white px-4 py-2 rounded hover:bg-black text-center">
+                    Create Article
+                </a>
+    
+                <a href="{{ route('users.edit', auth()->id()) }}"
+                   class="bg-orange-600 text-white px-4 py-2 rounded hover:bg-black text-center">
+                    Edit Profile
+                </a>
+    
+            </div>
+        @endif
+    
     </section>
 
-    @if($user->articles->isNotEmpty())
-        <section class="user-articles">
-            <ul>
-            <h2>Published Articles</h2>
-                @foreach ($user->articles as $article)
-                    <li>
-                        <a href="{{ route('articles.show', $article->id) }}" class="button">
-                            {{ $article->title }}
-                        </a>
-                        <span class="article-date">
-                            ({{ $article->publish_date->format('F j, Y') }})
-                        </span>
-                    </li>
+    {{-- Published Articles --}}
+    @if($published->isNotEmpty())
+        <section>
+            <h2 class="text-2xl font-semibold text-gray-800 mb-4">Published Articles</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                @foreach($published as $article)
+                    <x-news-card-compact :article="$article"/>
                 @endforeach
-            </ul>
+            </div>
         </section>
     @else
-        <p>This user has not published any articles yet.</p>
+        <p class="text-gray-500 mt-4">This user has not published any articles yet.</p>
     @endif
+
+    {{-- Draft Articles (only visible to owner) --}}
+    @if(auth()->check() && auth()->id() === $user->id && $drafts->isNotEmpty())
+        <section>
+            <h2 class="text-2xl font-semibold text-gray-800 mb-4">Draft Articles</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                @foreach($drafts as $article)
+                    <x-draft-card :article="$article"/>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
 </section>
 @endsection
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const buttons = document.querySelectorAll('.followBtn');
+    
+        buttons.forEach(button => {
+            button.addEventListener('click', async function (e) {
+                e.preventDefault();
+    
+                const userId = this.dataset.userId;
+                let following = this.dataset.following === "1";
+    
+                const url = `/users/${userId}/follow`;
+    
+                try {
+                    const response = await fetch(url, {
+                        method: following ? 'DELETE' : 'POST',
+                        headers: {
+                            "Content-Type": "application/json",
+                            "X-CSRF-TOKEN": "{{ csrf_token() }}"
+                        },
+                        body: following ? null : JSON.stringify({ user_id: userId })
+                    });
+                
+                    const data = await response.json();
+                
+                    if (data.success) {
+                        following = !following;
+                        this.dataset.following = following ? "1" : "0";
+                    
+                        if (following) {
+                            this.textContent = "Unfollow";
+                            this.classList.remove('bg-orange-500', 'hover:bg-orange-600');
+                            this.classList.add('bg-red-500', 'hover:bg-red-600');
+                        } else {
+                            this.textContent = "Follow";
+                            this.classList.remove('bg-red-500', 'hover:bg-red-600');
+                            this.classList.add('bg-orange-500', 'hover:bg-orange-600');
+                        }
+                    
+                        const followersElem = document.getElementById('followersCount');
+                        if (followersElem) {
+                            let currentCount = parseInt(followersElem.textContent);
+                            followersElem.textContent = following ? currentCount + 1 : currentCount - 1;
+                        }
+                    
+                    } else {
+                        alert(data.message || 'Something went wrong!');
+                    }
+                } catch (err) {
+                    console.error(err);
+                    alert('Something went wrong!');
+                }
+            });
+        });
+    });
+    </script>

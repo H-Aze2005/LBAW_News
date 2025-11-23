@@ -318,3 +318,24 @@ function showToast(message, type = 'success') {
     toast.classList.add('hidden');
   }, 3000);
 }
+
+function toggleModal(modalId) {
+    // Get the modal to toggle
+    const modal = document.getElementById(modalId);
+
+    // If the modal is already visible, hide it
+    if (modal && !modal.classList.contains('hidden')) {
+        modal.classList.add('hidden');
+        return;
+    }
+
+    // Otherwise, hide all modals first
+    document.querySelectorAll('.modal').forEach(modal => {
+        modal.classList.add('hidden');
+    });
+
+    // Then show the requested modal
+    if (modal) {
+        modal.classList.remove('hidden');
+    }
+}

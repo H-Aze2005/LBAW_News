@@ -18,7 +18,11 @@
 
         <!-- Scripts -->
         <script src="{{ asset('js/app.js') }}" defer></script>
+        <script src="{{ asset('js/news-card.js') }}" defer></script>
         @stack('scripts')
+
+        @include('auth.login')
+        @include('auth.register')
     </head>
     <body class="min-h-screen flex flex-col">
         <header class="bg-white border-b border-gray-200">
@@ -68,10 +72,11 @@
                     <div class="hidden md:flex items-center space-x-4">
                         <!-- Search Bar -->
                         <div class="relative">
-                            <form action="{{ route('home') }}" method="GET">
+                            <form action="{{ route('search.index') }}" method="GET">
                                 <input type="text" 
                                     name="q"
                                     placeholder="Search news, tags, or users..." 
+                                    value="{{ request('q') }}"
                                     class="w-64 lg:w-80 px-4 py-2 pl-10 pr-4 text-sm border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent">
                                 <svg class="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" 
                                     fill="none" 
@@ -84,13 +89,13 @@
 
                         <!-- Sign In Button -->
                         @guest
-                            <a href="{{ route('login') }}" 
+                            <button onclick="toggleModal('loginModal')" 
                             class="px-6 py-2 bg-black text-white rounded-full hover:bg-gray-800 transition-colors font-medium whitespace-nowrap">
                                 Sign In
-                            </a>
+                            </button>
                         @else
                             <div class="flex items-center space-x-3">
-                                <span class="text-gray-700 hidden lg:inline">{{ Auth::user()->name }}</span>
+                                <span class="text-gray-700 hidden lg:inline"><a href="{{route('users.show', Auth::user()->id)}}">{{ Auth::user()->name }}</a></span>
                                 <form action="{{ route('logout') }}" method="POST">
                                     @csrf
                                     <button type="submit" 
@@ -158,14 +163,14 @@
                     <!-- Mobile Auth Section -->
                     <div class="px-2 pt-4 pb-3 border-t border-gray-200">
                         @guest
-                            <a href="{{ route('login') }}" 
+                            <a href="#" onclick="toggleModal('loginModal')" 
                             class="block w-full px-4 py-2 text-center bg-black text-white rounded-full hover:bg-gray-800 transition-colors font-medium">
                                 Sign In
                             </a>
                         @else
                             <div class="space-y-2">
                                 <div class="px-3 py-2 text-gray-700 font-medium">
-                                    {{ Auth::user()->name }}
+                                    <span><a href="{{route('users.show', Auth::user()->id)}}">{{ Auth::user()->name }}</a></span>
                                 </div>
                                 <form action="{{ route('logout') }}" method="POST">
                                     @csrf
@@ -195,6 +200,7 @@
                         <div>
                             <h3 class="text-white font-semibold mb-3">NewsHive</h3>
                             <p class="text-sm">Your source for the latest news and stories from around the world.</p>
+                            <p class="text-sm mt-2">Trust us with your news.</p>
                         </div>
 
                         <div>
@@ -207,9 +213,9 @@
                         <div>
                             <h3 class="text-white font-semibold mb-3">Quick Links</h3>
                             <ul class="space-y-2 text-sm">
-                                <li><a href="{{ route('home') }}" class="hover:text-white transition-colors">Main Features</a></li>
-                                <li><a href="{{ route('home') }}" class="hover:text-white transition-colors">About</a></li>
-                                <li><a href="{{ route('home') }}" class="hover:text-white transition-colors">Contact</a></li>
+                                <li><a href="{{ route('main.features') }}" class="button">Main Features</a></li>
+                                <li><a href="{{ route('aboutUs') }}" class="hover:text-white transition-colors">About</a></li>
+                                <li><a href="{{ route('contacts') }}" class="hover:text-white transition-colors">Contact</a></li>
                             </ul>
                         </div>
                     </div>
