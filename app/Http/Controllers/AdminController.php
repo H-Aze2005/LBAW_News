@@ -23,7 +23,7 @@ class AdminController extends Controller
     /**
      * Display the admin users management dashboard.
      */
-    public function users()
+    public function users(Request $request)
     {
         $this->ensureAdmin();
         
@@ -33,11 +33,26 @@ class AdminController extends Controller
         $blockedUsers = User::where('status', 'blocked')->count();
         $deletedUsers = User::where('status', 'deleted')->count();
 
-        // Get users with role counts
-        $users = User::with('roles', 'articles', 'profileImage')
-            ->withCount('articles')
-            ->orderBy('created_at', 'desc')
-            ->paginate(20);
+        // Build query with filters
+        $query = User::with('roles', 'articles', 'profileImage')
+            ->withCount('articles');
+
+        // Search filter
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('name', 'ILIKE', "%{$search}%")
+                  ->orWhere('email', 'ILIKE', "%{$search}%")
+                  ->orWhere('username', 'ILIKE', "%{$search}%");
+            });
+        }
+
+        // Status filter
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        $users = $query->orderBy('created_at', 'desc')->paginate(20);
 
         // Get user growth data (last 3 months by day)
         $rawGrowth = User::selectRaw("DATE(created_at) as day, COUNT(*) as count")
@@ -126,6 +141,19 @@ class AdminController extends Controller
             'highest' => User::max('reputation'),
             'lowest' => User::min('reputation'),
         ];
+
+        // Return HTML for AJAX requests
+        if ($request->wantsJson() || $request->ajax()) {
+            $html = '';
+            foreach ($users as $user) {
+                $html .= view('components.user-table-row', ['user' => $user])->render();
+            }
+            
+            return response()->json([
+                'html' => $html,
+                'pagination' => $users->links()->render()
+            ]);
+        }
 
         return view('pages.admin.users', compact(
             'totalUsers',
