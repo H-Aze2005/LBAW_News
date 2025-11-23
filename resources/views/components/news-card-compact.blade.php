@@ -152,7 +152,7 @@
                     <a href="https://twitter.com/intent/tweet?url={{ route('articles.show', $article->id) }}" 
                     target="_blank" 
                     class="flex items-center gap-2 text-blue-400 hover:underline">
-                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"></svg></svg>
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                             <path d="M22.46 6c-.77.35-1.6.58-2.46.69a4.28 4.28 0 001.88-2.37 8.56 8.56 0 01-2.71 1.03 4.28 4.28 0 00-7.29 3.9A12.14 12.14 0 013 4.89a4.28 4.28 0 001.32 5.71 4.26 4.26 0 01-1.94-.54v.05a4.28 4.28 0 003.44 4.2 4.3 4.3 0 01-1.93.07 4.28 4.28 0 004 2.97A8.6 8.6 0 012 19.54a12.1 12.1 0 006.29 1.84c7.55 0 11.68-6.26 11.68-11.68 0-.18-.01-.35-.02-.53A8.36 8.36 0 0022.46 6z"/>
                         </svg>
                         Twitter
