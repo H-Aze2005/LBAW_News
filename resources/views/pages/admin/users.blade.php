@@ -142,8 +142,8 @@
     </div>
 
     <!-- Users Table -->
-    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
-        <div class="mb-2">
+    <div class="bg-white rounded-xl shadow-lg overflow-hidden border">
+        <div class="p-4">
             <div class="flex gap-4">
                 <input type="text" id="searchUsers" placeholder="Search users..." class="flex-1 px-4 py-2 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent">
                 <select id="filterStatus" class="px-4 py-2 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-orange-500">
