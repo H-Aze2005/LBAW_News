@@ -196,8 +196,7 @@
                                     @foreach($user->roles as $role)
                                         <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full
                                             {{ $role->name === 'admin' ? 'bg-red-100 text-red-800' : '' }}
-                                            {{ $role->name === 'contributor' ? 'bg-blue-100 text-blue-800' : '' }}
-                                            {{ $role->name === 'user' ? 'bg-gray-100 text-gray-800' : '' }}">
+                                            {{ $role->name === 'contributor' ? 'bg-blue-100 text-blue-800' : '' }}">
                                             {{ ucfirst($role->name) }}
                                         </span>
                                     @endforeach

@@ -595,8 +595,7 @@ VALUES
 INSERT INTO role (name)
 VALUES
  ('admin'),
- ('contributor'),
- ('user');
+ ('contributor');
 
 -- 1️⃣5️⃣ USER ROLES
 -- Alice is both admin and contributor
@@ -604,5 +603,5 @@ INSERT INTO user_role (user_id, role_id)
 VALUES
  (1, 1),  -- Alice is admin
  (1, 2),  -- Alice is also contributor
- (2, 2),  -- Bob is contributor
- (3, 3);  -- Charlie is regular user
+ (2, 2);  -- Bob is contributor
+ -- Charlie has no special roles (regular user)
