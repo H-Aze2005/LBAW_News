@@ -250,6 +250,75 @@ document.getElementById('mobile-menu-button').addEventListener('click', function
     menu.classList.toggle('hidden');
 });
 
+/**
+ * Show custom confirmation modal
+ */
+function showConfirmModal(title, message, confirmText, confirmClass, icon, onConfirm) {
+  const modal = document.getElementById('confirmModal');
+  const modalTitle = document.getElementById('confirmModalTitle');
+  const modalMessage = document.getElementById('confirmModalMessage');
+  const modalIcon = document.getElementById('confirmModalIcon');
+  const modalConfirm = document.getElementById('confirmModalConfirm');
+  const modalCancel = document.getElementById('confirmModalCancel');
+
+  modalTitle.textContent = title;
+  modalMessage.textContent = message;
+  modalConfirm.textContent = confirmText;
+  modalConfirm.className = `px-4 py-2 text-sm font-medium text-white rounded-lg transition-colors ${confirmClass}`;
+  
+  // Set icon
+  modalIcon.innerHTML = icon;
+  modalIcon.className = `flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center ${
+    confirmClass.includes('red') ? 'bg-red-100' : 
+    confirmClass.includes('orange') ? 'bg-orange-100' :
+    confirmClass.includes('blue') ? 'bg-blue-100' : 'bg-green-100'
+  }`;
+
+  modal.classList.remove('hidden');
+
+  const handleConfirm = () => {
+    modal.classList.add('hidden');
+    onConfirm();
+    cleanup();
+  };
+
+  const handleCancel = () => {
+    modal.classList.add('hidden');
+    cleanup();
+  };
+
+  const cleanup = () => {
+    modalConfirm.removeEventListener('click', handleConfirm);
+    modalCancel.removeEventListener('click', handleCancel);
+  };
+
+  modalConfirm.addEventListener('click', handleConfirm);
+  modalCancel.addEventListener('click', handleCancel);
+}
+
+/**
+ * Show toast notification
+ */
+function showToast(message, type = 'success') {
+  const toastId = 'toast';
+  const toast = document.getElementById(toastId);
+  const toastMessage = document.getElementById(`${toastId}Message`);
+  const toastIcon = document.getElementById(`${toastId}Icon`);
+
+  toastMessage.textContent = message;
+  
+  const icons = {
+    success: '<svg class="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>',
+    error: '<svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>'
+  };
+
+  toastIcon.innerHTML = icons[type] || icons.success;
+  toast.classList.remove('hidden');
+  setTimeout(() => {
+    toast.classList.add('hidden');
+  }, 3000);
+}
+
 function toggleModal(modalId) {
     // Get the modal to toggle
     const modal = document.getElementById(modalId);
