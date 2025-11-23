@@ -104,6 +104,7 @@
                         </svg>
                     </button>
                 </div>
+
                 <div class="flex items-center gap-3">
                     <a
                         href="{{ route('users.show', $article->author->id) }}"
@@ -147,6 +148,28 @@
                 </div>
             </div>
         </div>
+
+        <div class="mb-4 border-b pb-3">
+            <p class="font-semibold">{{ $comment->user->name }}</p>
+            <p>{{ $comment->content }}</p>
+
+            {{-- Botão de reply --}}
+            @if($currentUser)
+                <button class="text-sm text-blue-600 reply-button" data-id="{{ $comment->id }}">Reply</button>
+            @endif
+        
+            {{-- Replies do comentário atual --}}
+            @if($comment->replies->count())
+                <div class="ml-6 mt-3 border-l pl-4">
+                    @foreach($comment->replies as $reply)
+                        @if($reply->isVisible())
+                            @include('components.comment-compact', ['comment' => $reply, 'currentUser' => $currentUser])
+                        @endif
+                    @endforeach
+                </div>
+            @endif
+        </div>
+
 
         {{-- Share Modal --}}
         <div 
