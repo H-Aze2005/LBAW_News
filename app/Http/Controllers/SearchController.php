@@ -74,23 +74,21 @@ class SearchController extends Controller
                         break;
                     case 'relevance':
                     default:
-                        // Sort by score (upvotes - downvotes)
-                        $articlesQuery->withCount([
-                            'reactions as upvotes' => function ($q) {
-                                $q->where('type', 'upvote');
-                            },
-                            'reactions as downvotes' => function ($q) {
-                                $q->where('type', 'downvote');
-                            }
-                        ])
-                        ->get()
-                        ->sortByDesc(function ($article) {
-                            return $article->upvotes - $article->downvotes;
-                        });
+                        // Sort by score/time ratio (upvotes - downvotes) / time
+                        $articlesQuery->orderByRaw('
+                            ((SELECT COUNT(*) FROM reaction WHERE article.id = reaction.article_id AND type = \'upvote\') - 
+                             (SELECT COUNT(*) FROM reaction WHERE article.id = reaction.article_id AND type = \'downvote\')) 
+                            / GREATEST(EXTRACT(EPOCH FROM (NOW() - publish_date)) / 3600, 1) DESC
+                        ');
                         
-                        // For relevance with search query, use full-text search ranking
+                        // For relevance with search query, also consider text relevance
                         if ($query) {
-                            $articlesQuery->orderByRaw("ts_rank(tsvectors, plainto_tsquery('english', ?)) DESC", [$query]);
+                            $articlesQuery->orderByRaw('
+                                (((SELECT COUNT(*) FROM reaction WHERE article.id = reaction.article_id AND type = \'upvote\') - 
+                                  (SELECT COUNT(*) FROM reaction WHERE article.id = reaction.article_id AND type = \'downvote\')) 
+                                 / GREATEST(EXTRACT(EPOCH FROM (NOW() - publish_date)) / 3600, 1)) 
+                                * (1 + ts_rank(tsvectors, plainto_tsquery(\'english\', ?))) DESC
+                            ', [$query]);
                         }
                         break;
                 }
