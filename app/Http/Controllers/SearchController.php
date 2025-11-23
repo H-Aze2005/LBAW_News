@@ -29,11 +29,11 @@ class SearchController extends Controller
 
         if ($query) {
             $articlesQuery->where(function ($q) use ($query) {
-                $q->where('title', 'LIKE', "%{$query}%")
-                ->orWhere('summary', 'LIKE', "%{$query}%")
-                ->orWhere('content', 'LIKE', "%{$query}%")
+                $q->where('title', 'ILIKE', "%{$query}%")
+                ->orWhere('summary', 'ILIKE', "%{$query}%")
+                ->orWhere('content', 'ILIKE', "%{$query}%")
                 ->orWhereHas('tags', function ($q) use ($query) {
-                    $q->where('name', 'LIKE', "%{$query}%");
+                    $q->where('name', 'ILIKE', "%{$query}%");
                 });
             });
         }
@@ -43,9 +43,9 @@ class SearchController extends Controller
         $usersQuery = User::query()->where('status', 'active');
         if ($query) {
             $usersQuery->where(function ($q) use ($query) {
-                $q->where('name', 'LIKE', "%{$query}%")
-                ->orWhere('username', 'LIKE', "%{$query}%")
-                ->orWhere('bio', 'LIKE', "%{$query}%");
+                $q->where('name', 'ILIKE', "%{$query}%")
+                ->orWhere('username', 'ILIKE', "%{$query}%")
+                ->orWhere('bio', 'ILIKE', "%{$query}%");
             });
         }
         $counts['users'] = $usersQuery->count();
@@ -56,7 +56,7 @@ class SearchController extends Controller
             ->where('status', 'visible');
         
         if ($query) {
-            $commentsQuery->where('content', 'LIKE', "%{$query}%");
+            $commentsQuery->where('content', 'ILIKE', "%{$query}%");
         }
         $counts['comments'] = $commentsQuery->count();
 
@@ -129,9 +129,9 @@ class SearchController extends Controller
             ->select(['id', 'title', 'summary'])
             ->where('status', 'published')
             ->where(function ($q) use ($query) {
-                $q->where('title', 'LIKE', "%{$query}%")
-                  ->orWhere('summary', 'LIKE', "%{$query}%")
-                  ->orWhere('content', 'LIKE', "%{$query}%");
+                $q->where('title', 'ILIKE', "%{$query}%")
+                  ->orWhere('summary', 'ILIKE', "%{$query}%")
+                  ->orWhere('content', 'ILIKE', "%{$query}%");
             })
             ->orderByRaw("ts_rank(tsvectors, plainto_tsquery('english', ?)) DESC", [$query])
             ->limit(5)
@@ -143,8 +143,8 @@ class SearchController extends Controller
             ->with('profileImage:id,file_path')
             ->where('status', 'active')
             ->where(function ($q) use ($query) {
-                $q->where('name', 'LIKE', "%{$query}%")
-                  ->orWhere('username', 'LIKE', "%{$query}%");
+                $q->where('name', 'ILIKE', "%{$query}%")
+                  ->orWhere('username', 'ILIKE', "%{$query}%");
             })
             ->limit(3)
             ->get()

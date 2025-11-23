@@ -127,8 +127,14 @@ class ArticleController extends Controller
     {
         $query = $request->input('q');
         
-        $articles = Article::whereRaw("tsvectors @@ plainto_tsquery('english', ?)", [$query])
+        $articles = Article::query()
             ->where('status', 'published')
+            ->where(function ($q) use ($query) {
+                $q->whereRaw("tsvectors @@ plainto_tsquery('english', ?)", [$query])
+                  ->orWhere('title', 'ILIKE', "%{$query}%")
+                  ->orWhere('summary', 'ILIKE', "%{$query}%")
+                  ->orWhere('content', 'ILIKE', "%{$query}%");
+            })
             ->orderByRaw("ts_rank(tsvectors, plainto_tsquery('english', ?)) DESC", [$query])
             ->paginate(10);
         

@@ -47,7 +47,8 @@ class NewsCardController extends Controller
 
             // Apply search filter
             if ($search) {
-                $query->whereRaw("tsvectors @@ plainto_tsquery('english', ?)", [$search]);
+                $query->whereRaw("tsvectors @@ plainto_tsquery('english', ?)", [$search])
+                    ->orWhere('title', 'ILIKE', "%{$search}%");
             }
 
             // Apply sorting
