@@ -10,7 +10,7 @@ class HomeController extends Controller
 {
     public function index(Request $request)
     {
-        $type = $request->get('type', 'recent');
+        $type = $request->get('type', 'relevance');
         $selectedTag = $request->get('tag'); // Get the selected tag from the request
         $tagLimit = 10;
 
@@ -34,6 +34,13 @@ class HomeController extends Controller
 
             // Apply sorting
             if ($type === 'top') {
+                // Sort by view count (popularity)
+                $filteredArticles = $query->orderBy('view_count', 'DESC')->get();
+            } elseif ($type === 'recent') {
+                // Sort by publish date (most recent first)
+                $filteredArticles = $query->orderBy('publish_date', 'DESC')->get();
+            } else {
+                // Default: Sort by relevance (score/time ratio)
                 $filteredArticles = $query->withCount([
                     'reactions as upvotes' => function ($q) {
                         $q->where('type', 'upvote');
@@ -44,10 +51,10 @@ class HomeController extends Controller
                 ])
                 ->get()
                 ->sortByDesc(function ($article) {
-                    return $article->upvotes - $article->downvotes;
+                    $score = $article->upvotes - $article->downvotes;
+                    $hoursAgo = max($article->publish_date->diffInHours(now()), 1);
+                    return $score / $hoursAgo;
                 });
-            } else {
-                $filteredArticles = $query->orderBy('publish_date', 'DESC')->get();
             }
 
             return view('pages.home', compact('type', 'allTags', 'filteredArticles'));

@@ -22,6 +22,7 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // Search Page
 Route::get('/search', [SearchController::class, 'index'])->name('search.index');
+Route::get('/api/search', [SearchController::class, 'ajaxSearch'])->name('search.ajax');
 
 // Articles
 Route::get('/articles', [ArticleController::class, 'index'])->name('articles.index');

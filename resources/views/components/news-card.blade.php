@@ -134,6 +134,7 @@
                         <button 
                             class="h-auto p-1 text-gray-500 share-button"
                             data-article-id="{{ $article->id }}"
+                            data-view-type="full"
                         >
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
@@ -145,7 +146,7 @@
         </div>
         {{-- Share Modal --}}
         <div 
-            id="share-modal-{{ $article->id }}" 
+            id="share-modal-full-{{ $article->id }}" 
             class="fixed inset-0 z-50 hidden bg-black bg-opacity-50 flex items-center justify-center"
         >
             <div class="bg-white rounded-lg p-6 w-80">
@@ -179,7 +180,7 @@
                 </div>
                 <button 
                     class="mt-4 w-full bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg py-2"
-                    onclick="closeShareModal({{ $article->id }})"
+                    onclick="closeShareModal('full', {{ $article->id }})"
                 >
                     Close
                 </button>

@@ -23,18 +23,22 @@
 <div class="overflow-hidden hover:shadow-lg transition-shadow bg-white rounded-lg border">
     <div class="flex gap-4">
         {{-- Image Column --}}
-        @if($article->coverImage)
-            <div class="w-1/6 flex-shrink-0 m-2 border-radius-xl">
-                <div class="relative h-full min-h-24 overflow-hidden rounded-l-lg">
+        <div class="w-1/6 flex-shrink-0 m-2 border-radius-xl">
+            <div class="relative h-full min-h-24 overflow-hidden rounded-l-lg {{ $article->coverImage ? '' : 'flex items-center justify-center bg-gray-100' }}">
+                @if($article->coverImage)
                     <img 
                         src="{{ asset('storage/' . $article->coverImage->filepath) }}" 
                         alt="{{ $article->title }}"
                         class="w-full h-full object-cover"
                         onerror="this.src='{{ asset('fallback.jpg') }}'"
                     />
-                </div>
+                @else
+                    <svg class="text-gray-400" fill="currentColor" height="48" icon-name="text-post" viewBox="0 0 20 20" width="48" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M14.7 2H5.3C3.48 2 2 3.48 2 5.3v9.4C2 16.52 3.48 18 5.3 18h9.4c1.82 0 3.3-1.48 3.3-3.3V5.3C18 3.48 16.52 2 14.7 2zm1.5 12.7c0 .83-.67 1.5-1.5 1.5H5.3c-.83 0-1.5-.67-1.5-1.5V5.3c0-.83.67-1.5 1.5-1.5h9.4c.83 0 1.5.67 1.5 1.5v9.4z"></path><path d="M12 11.1H6v1.8h6v-1.8zM14 7.1H6v1.8h8V7.1z"></path>
+                    </svg>
+                @endif
             </div>
-        @endif
+        </div>
 
         {{-- Content Column --}}
         <div class="flex-1 p-4">
@@ -140,6 +144,7 @@
                     <button 
                         class="h-auto p-1 text-gray-500 share-button"
                         data-article-id="{{ $article->id }}"
+                        data-view-type="compact"
                     >
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
@@ -153,7 +158,7 @@
 
         {{-- Share Modal --}}
         <div 
-            id="share-modal-{{ $article->id }}" 
+            id="share-modal-compact-{{ $article->id }}" 
             class="fixed inset-0 z-50 hidden bg-black bg-opacity-50 flex items-center justify-center"
         >
             <div class="bg-white rounded-lg p-6 w-80">
@@ -170,7 +175,7 @@
                     <a href="https://twitter.com/intent/tweet?url={{ route('articles.show', $article->id) }}" 
                     target="_blank" 
                     class="flex items-center gap-2 text-blue-400 hover:underline">
-                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"></svg></svg>
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                             <path d="M22.46 6c-.77.35-1.6.58-2.46.69a4.28 4.28 0 001.88-2.37 8.56 8.56 0 01-2.71 1.03 4.28 4.28 0 00-7.29 3.9A12.14 12.14 0 013 4.89a4.28 4.28 0 001.32 5.71 4.26 4.26 0 01-1.94-.54v.05a4.28 4.28 0 003.44 4.2 4.3 4.3 0 01-1.93.07 4.28 4.28 0 004 2.97A8.6 8.6 0 012 19.54a12.1 12.1 0 006.29 1.84c7.55 0 11.68-6.26 11.68-11.68 0-.18-.01-.35-.02-.53A8.36 8.36 0 0022.46 6z"/>
                         </svg>
                         Twitter
@@ -187,7 +192,7 @@
                 </div>
                 <button 
                     class="mt-4 w-full bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg py-2"
-                    onclick="closeShareModal({{ $article->id }})"
+                    onclick="closeShareModal('compact', {{ $article->id }})"
                 >
                     Close
                 </button>
