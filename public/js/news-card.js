@@ -1,14 +1,14 @@
 // Function to open the share modal
-function openShareModal(articleId) {
-    const modal = document.getElementById(`share-modal-${articleId}`);
+function openShareModal(viewType, articleId) {
+    const modal = document.getElementById(`share-modal-${viewType}-${articleId}`);
     if (modal) {
         modal.classList.remove('hidden');
     }
 }
 
 // Function to close the share modal
-function closeShareModal(articleId) {
-    const modal = document.getElementById(`share-modal-${articleId}`);
+function closeShareModal(viewType, articleId) {
+    const modal = document.getElementById(`share-modal-${viewType}-${articleId}`);
     if (modal) {
         modal.classList.add('hidden');
     }
@@ -45,13 +45,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // Attach event listeners to all share buttons
     document.querySelectorAll('.share-button').forEach(button => {
         const articleId = button.getAttribute('data-article-id');
-        button.addEventListener('click', () => openShareModal(articleId));
-    });
-
-    // Attach event listeners to all close buttons in modals
-    document.querySelectorAll('[id^="share-modal-"]').forEach(modal => {
-        const articleId = modal.id.split('-').pop();
-        modal.querySelector('button').addEventListener('click', () => closeShareModal(articleId));
+        const viewType = button.getAttribute('data-view-type');
+        button.addEventListener('click', () => openShareModal(viewType, articleId));
     });
 });
 
