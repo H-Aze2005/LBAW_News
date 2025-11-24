@@ -88,14 +88,13 @@
                 data-type="favorite"
                 {{ $currentUser ? '' : 'disabled' }}
             >★</button>
-        </div>
-        
+        </div>    
         {{-- comments --}}
         <div class="mt-10">
             <h2 class="text-2xl font-bold mb-4">Comments</h2>
         
             <div id="comments-list">
-                @foreach($article->Comments->whereNull('parent_comment_id') as $comment)
+                @foreach($article->comments->whereNull('parent_comment_id') as $comment)
                     @if($comment->isVisible())
                         @include('components.comment-compact', [
                             'comment' => $comment,
@@ -105,7 +104,6 @@
                     @endif
                 @endforeach
             </div>
-
         
             @if($currentUser)
             <div class="mt-6">
@@ -115,7 +113,6 @@
             </div>
             @endif
         </div>
-
     </article>
 </div>
 @endsection
@@ -123,7 +120,7 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    // --- Reactions ---
+    // reactions
     const upvoteBtn = document.getElementById('upvote-button');
     const downvoteBtn = document.getElementById('downvote-button');
     const favoriteBtn = document.getElementById('favorite-button');
@@ -153,49 +150,77 @@ document.addEventListener('DOMContentLoaded', function () {
         if(btn) btn.addEventListener("click", () => sendReaction(btn));
     });
 
-    // --- Comments ---
+    const storeRouteTemplate = "{{ route('comments.store', $article->id) }}";
+    const updateRouteTemplate = "{{ route('comments.update', 'COMMENT_ID') }}"; // placeholder
+    const deleteRouteTemplate = "{{ route('comments.destroy', 'COMMENT_ID') }}"; // placeholder
+
     const submitBtn = document.getElementById('submit-comment');
     const contentInput = document.getElementById('comment-content');
     const parentInput = document.getElementById('parent-comment-id');
 
+    function routeWithId(template, id) {
+        return template.replace('COMMENT_ID', id);
+    }
+
     document.addEventListener('click', function(e) {
-        const container = e.target.closest('.comment-container');
-        
-        // --- Reply ---
-        if(e.target.classList.contains('reply-button') && container){
-            parentInput.value = container.dataset.commentId;
+        const target = e.target;
+
+        // --- REPLY
+        if(target.classList.contains('reply-button')) {
+            const id = target.dataset.id;
+            parentInput.value = id;
             contentInput.focus();
-            submitBtn.dataset.storeRoute = e.target.dataset.storeRoute;
+
+            submitBtn.dataset.storeRoute = target.dataset.storeRoute || storeRouteTemplate;
+            return;
         }
 
-        if(!container) return;
-
-        // --- Edit ---
-        if(e.target.classList.contains('edit-button')){
-            container.querySelector('p.comment-text').classList.add('hidden');
-            container.querySelector('textarea.edit-box').classList.remove('hidden');
-            container.querySelector('button.save-edit').classList.remove('hidden');
-            container.querySelector('button.cancel-edit').classList.remove('hidden');
+        // --- OPEN EDIT 
+        if(target.classList.contains('edit-button')) {
+            const id = target.dataset.id;
+            const textP = document.querySelector(`p.comment-text[data-id="${id}"]`);
+            const textarea = document.querySelector(`textarea.edit-box[data-id="${id}"]`);
+            const saveBtn = document.querySelector(`button.save-edit[data-id="${id}"]`);
+            const cancelBtn = document.querySelector(`button.cancel-edit[data-id="${id}"]`);
+            if(textP && textarea && saveBtn && cancelBtn){
+                textP.classList.add('hidden');
+                textarea.classList.remove('hidden');
+                saveBtn.classList.remove('hidden');
+                cancelBtn.classList.remove('hidden');
+            }
+            return;
         }
 
-        // --- Cancel Edit ---
-        if(e.target.classList.contains('cancel-edit')){
-            container.querySelector('p.comment-text').classList.remove('hidden');
-            container.querySelector('textarea.edit-box').classList.add('hidden');
-            container.querySelector('button.save-edit').classList.add('hidden');
-            container.querySelector('button.cancel-edit').classList.add('hidden');
+        // --- CANCEL EDIT
+        if(target.classList.contains('cancel-edit')) {
+            const id = target.dataset.id;
+            const textP = document.querySelector(`p.comment-text[data-id="${id}"]`);
+            const textarea = document.querySelector(`textarea.edit-box[data-id="${id}"]`);
+            const saveBtn = document.querySelector(`button.save-edit[data-id="${id}"]`);
+            const cancelBtn = document.querySelector(`button.cancel-edit[data-id="${id}"]`);
+            if(textP && textarea && saveBtn && cancelBtn){
+                textP.classList.remove('hidden');
+                textarea.classList.add('hidden');
+                saveBtn.classList.add('hidden');
+                cancelBtn.classList.add('hidden');
+                textarea.value = textP.textContent.trim();
+            }
+            return;
         }
 
-        // --- Save Edit ---
-        if(e.target.classList.contains('save-edit')){
-            console.log("Save button clicked");
-            const textarea = container.querySelector('textarea.edit-box');
+        // --- SAVE EDIT
+        if(target.classList.contains('save-edit')) {
+            const id = target.dataset.id;
+            const textarea = document.querySelector(`textarea.edit-box[data-id="${id}"]`);
             if(!textarea) return;
-            const id = textarea.dataset.id;
-            const newText = textarea.value;
-            console.log("Textarea value:", newText);
-        
-            fetch(`/comments/${id}`, {
+            const newText = textarea.value.trim();
+            if(newText.length === 0) {
+                alert('Comment cannot be empty');
+                return;
+            }
+
+            const url = routeWithId(updateRouteTemplate, id);
+            fetch(url, {
                 method: "PUT",
                 headers: {
                     "Content-Type": "application/json",
@@ -203,38 +228,34 @@ document.addEventListener('DOMContentLoaded', function () {
                 },
                 body: JSON.stringify({ content: newText })
             })
-            .then(res => {
-                console.log("Response status:", res.status);
-                return res.json();
-            })
+            .then(res => res.json())
             .then(data => {
-                console.log("Data returned:", data);
                 if(data.success) {
-                    const parentInput = document.getElementById('parent-comment-id');
-                    const contentInput = document.getElementById('comment-content');
-                    if(parentInput) parentInput.value = '';
-                    if(contentInput) contentInput.value = '';
-
-                    const editBoxes = document.querySelectorAll('textarea.edit-box');
-                    editBoxes.forEach(tb => tb.classList.add('hidden'));
-                    const saveBtns = document.querySelectorAll('button.save-edit');
-                    saveBtns.forEach(btn => btn.classList.add('hidden'));
-                    const cancelBtns = document.querySelectorAll('button.cancel-edit');
-                    cancelBtns.forEach(btn => btn.classList.add('hidden'));
-                    location.reload();
+                    const textP = document.querySelector(`p.comment-text[data-id="${id}"]`);
+                    if(textP) {
+                        textP.textContent = data.comment.content;
+                        textP.classList.remove('hidden');
+                    }
+                    // hide edit UI
+                    textarea.classList.add('hidden');
+                    target.classList.add('hidden'); // save button
+                    const cancelBtn = document.querySelector(`button.cancel-edit[data-id="${id}"]`);
+                    if(cancelBtn) cancelBtn.classList.add('hidden');
+                } else {
+                    alert('Could not update comment');
                 }
-
             })
             .catch(err => console.error(err));
+            return;
         }
 
+        // --- DELETE 
+        if(target.classList.contains('delete-button')) {
+            const id = target.dataset.id;
+            if(!confirm('Delete this comment?')) return;
 
-        // --- Delete ---
-        if(e.target.classList.contains('delete-button')){
-            const id = container.dataset.commentId;
-            if(!confirm("Delete this comment?")) return;
-
-            fetch(`/comments/${id}`, {
+            const url = routeWithId(deleteRouteTemplate, id);
+            fetch(url, {
                 method: "DELETE",
                 headers: {
                     "Content-Type": "application/json",
@@ -242,49 +263,61 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             })
             .then(res => res.json())
-            .then(data => { 
+            .then(data => {
                 if(data.success) {
-                    const parentInput = document.getElementById('parent-comment-id');
-                    const contentInput = document.getElementById('comment-content');
-                    if(parentInput) parentInput.value = '';
-                    if(contentInput) contentInput.value = '';
-                
-                    const editBoxes = document.querySelectorAll('textarea.edit-box');
-                    editBoxes.forEach(tb => tb.classList.add('hidden'));
-                    const saveBtns = document.querySelectorAll('button.save-edit');
-                    saveBtns.forEach(btn => btn.classList.add('hidden'));
-                    const cancelBtns = document.querySelectorAll('button.cancel-edit');
-                    cancelBtns.forEach(btn => btn.classList.add('hidden'));
-                
-                    location.reload();
+                    const container = document.querySelector(`.comment-container[data-comment-id="${id}"]`);
+                    if(container){
+                        const display = container.querySelector('.comment-text');
+                        if(display) display.remove();
+                        const textarea = container.querySelector(`textarea.edit-box[data-id="${id}"]`);
+                        if(textarea) textarea.remove();
+                        const saveBtn = container.querySelector(`button.save-edit[data-id="${id}"]`);
+                        if(saveBtn) saveBtn.remove();
+                        const cancelBtn = container.querySelector(`button.cancel-edit[data-id="${id}"]`);
+                        if(cancelBtn) cancelBtn.remove();
+                        const actions = container.querySelector('.mt-2.flex.gap-3');
+                        if(actions){
+                            actions.innerHTML = '<p class="text-gray-400 italic">Comment deleted</p>';
+                        }
+                    }
+                } else {
+                    alert('Could not delete comment');
                 }
             })
             .catch(err => console.error(err));
+            return;
         }
     });
 
     // --- Submit New Comment ---
     if(submitBtn){
         submitBtn.addEventListener('click', () => {
-            const storeRoute = submitBtn.dataset.storeRoute || "{{ route('comments.store', $article->id) }}";
-        
+            const storeRoute = submitBtn.dataset.storeRoute || storeRouteTemplate;
+            const payload = {
+                content: contentInput.value.trim(),
+                parent_comment_id: parentInput.value || null
+            };
+            if(!payload.content) {
+                alert('Comment cannot be empty');
+                return;
+            }
+
             fetch(storeRoute, {
                 method: 'POST',
                 headers: { 
                     'Content-Type': 'application/json',
                     'X-CSRF-TOKEN': '{{ csrf_token() }}'
                 },
-                body: JSON.stringify({
-                    content: contentInput.value,
-                    parent_comment_id: parentInput.value || null
-                })
+                body: JSON.stringify(payload)
             })
             .then(res => res.json())
             .then(data => {
                 if(data.success){
                     contentInput.value = '';
-                    parentInput.value = ''; 
+                    parentInput.value = '';
                     location.reload();
+                } else {
+                    alert('Could not post comment');
                 }
             })
             .catch(err => console.error(err));
