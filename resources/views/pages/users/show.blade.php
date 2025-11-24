@@ -10,24 +10,17 @@ $published = $user->articles->where('status', 'published');
 
     {{-- Header --}}
     <div class="w-full h-48 bg-gray-200">
-        <img 
-            src="{{ asset('storage/' . $user->banner_image_id) }}" 
-            alt="Banner Image" 
-            class="w-full h-48 object-cover"
-            onerror="this.src='{{ asset('fallback.jpg') }}'"
+        <img src="{{ asset('storage/' . $user->banner_image_id) }}" alt="Banner Image" class="w-full h-48 object-cover"onerror="this.src='{{ asset('fallback.jpg') }}'"
         >
     </div>
 
-    <img 
-        src="{{ asset('storage/' . $user->profile_image_id) }}" 
-        alt="Profile Picture"
-        class="w-32 h-32 rounded-full object-cover shadow-lg border-4 border-white absolute top-32 left-6"
-        onerror="this.src='{{ asset('fallback.jpg') }}'"
+    <img src="{{ asset('storage/' . $user->profile_image_id) }}" alt="Profile Picture"class="w-32 h-32 rounded-full object-cover shadow-lg border-4 border-white absolute top-32 left-6"onerror="this.src='{{ asset('fallback.jpg') }}'"
     >
     <div class="space-y-0 pt-2">
         <h1 class="text-3xl font-bold text-gray-800">{{ $user->name }}</h1>
         <p>{{"@".$user->username }}</p>
         <p>Joined: {{ $user->created_at->format('F j, Y') }}</p>
+        <p>Location: {{ $user->location ?? 'Not specified' }}</p>
 
     </div>
     <p class="text-gray-600 mt-2">{{ $user->bio }}</p>
