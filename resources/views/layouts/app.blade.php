@@ -42,7 +42,7 @@
 
                     <!-- Desktop Navigation Links -->
                     <nav class="hidden md:flex items-center justify-center flex-1 gap-8 space-x-6 xl:space-x-8">
-                        <a href="{{ route('home') }}" 
+                        <a href="{{ route('home', ['type' => 'top']) }}" 
                         class="flex items-center space-x-2 text-gray-700 hover:text-gray-900 transition-colors {{ request()->routeIs('top-news') ? 'text-gray-900 font-medium' : '' }}"
                         title="Top News">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -51,7 +51,7 @@
                             <span class="hidden xl:inline">Top News</span>
                         </a>
 
-                        <a href="{{ route('home') }}" 
+                        <a href="{{ route('home', ['type' => 'recent']) }}" 
                         class="flex items-center space-x-2 text-gray-700 hover:text-gray-900 transition-colors {{ request()->routeIs('recent') ? 'text-gray-900 font-medium' : '' }}"
                         title="Recent">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -137,7 +137,7 @@
 
                     <!-- Mobile Navigation Links -->
                     <div class="px-2 pt-2 pb-3 space-y-1">
-                        <a href="{{ route('home') }}" 
+                        <a href="{{ route('home', ['type' => 'top']) }}" 
                         class="flex items-center space-x-3 px-3 py-2 rounded-md text-gray-700 hover:bg-gray-100 hover:text-gray-900 {{ request()->routeIs('top-news') ? 'bg-gray-100 text-gray-900 font-medium' : '' }}">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
@@ -145,7 +145,7 @@
                             <span>Top News</span>
                         </a>
 
-                        <a href="{{ route('home') }}" 
+                        <a href="{{ route('home', ['type' => 'recent']) }}" 
                         class="flex items-center space-x-3 px-3 py-2 rounded-md text-gray-700 hover:bg-gray-100 hover:text-gray-900 {{ request()->routeIs('recent') ? 'bg-gray-100 text-gray-900 font-medium' : '' }}">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
