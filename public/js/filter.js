@@ -78,3 +78,27 @@ document.addEventListener('DOMContentLoaded', function() {
     compactBtn.addEventListener('click', switchToCompact);
     fullBtn.addEventListener('click', switchToFull);
 });
+
+// Mobile filter modal
+document.addEventListener('DOMContentLoaded', function() {
+    const filterToggle = document.getElementById('mobile-filter-toggle');
+    const filterModal = document.getElementById('filter-modal');
+    const closeFilter = document.getElementById('close-filter-modal');
+
+    if (filterToggle && filterModal) {
+        filterToggle.addEventListener('click', () => {
+            filterModal.classList.remove('hidden');
+        });
+
+        closeFilter.addEventListener('click', () => {
+            filterModal.classList.add('hidden');
+        });
+
+        // Close on backdrop click
+        filterModal.addEventListener('click', (e) => {
+            if (e.target === filterModal) {
+                filterModal.classList.add('hidden');
+            }
+        });
+    }
+});
