@@ -101,6 +101,13 @@ class Comment extends Model
     {
         return $this->status === 'deleted';
     }
+    
+    public function displayContent()
+    {
+        return $this->isDeleted()
+            ? $this->user->name . ' deleted this comment'
+            : $this->content;
+    }
 
     /**
      * Check if this is a reply to another comment.
