@@ -181,6 +181,24 @@ class SearchController extends Controller
         $facets = [];
         if ($tab === 'articles') {
             $facets = $this->getFacetCounts($query, $filters);
+        } else {
+            // Initialize empty facets for other tabs to prevent errors
+            $facets = [
+                'tags' => collect([]),
+                'authors' => collect([]),
+                'date_ranges' => [
+                    'today' => 0,
+                    'week' => 0,
+                    'month' => 0,
+                    'year' => 0,
+                ],
+                'view_ranges' => [
+                    '0-100' => 0,
+                    '100-500' => 0,
+                    '500-1000' => 0,
+                    '1000+' => 0,
+                ],
+            ];
         }
 
         return view('pages.search', compact('results', 'query', 'tab', 'counts', 'sort', 'filters', 'facets'));
