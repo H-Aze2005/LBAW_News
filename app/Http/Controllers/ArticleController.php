@@ -97,6 +97,7 @@ class ArticleController extends Controller
             'content' => 'required|string',
             'cover_img_id' => 'nullable|exists:image,id',
             'status' => 'required|in:draft,published,archived',
+            'read_time' => 'nullable|integer|min:1',
         ]);
 
         if ($validated['status'] === 'published' && $article->status !== 'published') {

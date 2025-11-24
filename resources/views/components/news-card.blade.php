@@ -108,6 +108,8 @@
                         </a>
                         <span>•</span>
                         <span>{{ $timeAgo }}</span>
+                        <span>•</span>
+                        <span>{{ $article->read_time }} min read</span>
                     </div>
 
                     <div class="flex items-center gap-3">

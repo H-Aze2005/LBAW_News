@@ -51,6 +51,7 @@
                 >
                     <h3 class="text-lg font-semibold">{{ $article->title }}</h3>
                 </a>
+                
             
                 {{-- Edit & Delete --}}
                 @if(auth()->check() && auth()->id() === $article->author_id)

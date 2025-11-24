@@ -24,6 +24,37 @@
             @enderror
         </div>
 
+        {{-- Subtitle --}}
+        <div>
+            <label for="subtitle" class="block text-sm font-medium text-gray-700 mb-1">Subtitle</label>
+            <input 
+                type="text" 
+                id="subtitle" 
+                name="subtitle"
+                value="{{ old('subtitle') }}"
+                class="w-full px-4 py-2 border rounded-xl focus:ring-2 focus:ring-black focus:outline-none"
+            >
+            @error('subtitle')
+                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+            @enderror
+        </div>
+
+        {{-- Read Time --}}
+        <div>
+            <label for="read_time" class="block text-sm font-medium text-gray-700 mb-1">Read Time (minutes)</label>
+            <input 
+                type="number" 
+                id="read_time" 
+                name="read_time"
+                min="1"
+                value="{{ old('read_time') }}"
+                class="w-full px-4 py-2 border rounded-xl focus:ring-2 focus:ring-black focus:outline-none"
+            >
+            @error('read_time')
+                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+            @enderror
+        </div>
+
         {{-- Summary --}}
         <div>
             <label for="summary" class="block text-sm font-medium text-gray-700 mb-1">Summary</label>
@@ -68,7 +99,7 @@
             @enderror
         </div>
 
-
+        {{-- Status --}}
         <div>
             <label for="status" class="block font-medium mb-1">Status</label>
             <select id="status" name="status" class="w-full border border-gray-300 rounded-md p-2 focus:ring-2 focus:ring-blue-500">

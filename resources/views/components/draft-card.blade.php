@@ -1,6 +1,6 @@
 @props(['article', 'currentUser' => Auth::user(), 'compact' => false])
 
-<div class="bg-white border rounded-lg shadow-sm hover:shadow-lg transition-shadow overflow-hidden">
+<div class="bg-white border rounded-lg shadow-sm hover:shadow-lg transition-shadow overflow-hidden p-4">
     <div class="flex flex-col sm:flex-row gap-4">
 
         {{-- Image --}}
@@ -16,15 +16,18 @@
         @endif
 
         {{-- Content --}}
-        <div class="flex-1 p-4 flex flex-col justify-between">
+        <div class="flex items-center justify-between w-full mb-2"">
 
             {{-- Title --}}
             <a href="{{ route('articles.show', $article->id) }}" class="hover:text-orange-600 transition-colors">
                 <h3 class="text-lg font-semibold mb-2 line-clamp-2">{{ $article->title }}</h3>
             </a>
 
+            <h3 class="text-gray-600"> {{$article->read_time}} min read</h3>
+        </div>
             {{-- Tags --}}
-            <div class="flex flex-wrap gap-2 mb-2">
+        </div> 
+          <div class="flex flex-wrap gap-2 mb-2">
                 @foreach($article->tags as $tag)
                     <span class="bg-gray-100 text-gray-800 text-xs px-2 py-1 rounded">{{ $tag->name }}</span>
                 @endforeach
@@ -44,7 +47,7 @@
                     <form action="{{ route('articles.destroy', $article->id) }}" method="POST" onsubmit="return confirm('Delete this draft?')" class="inline">
                         @csrf
                         @method('DELETE')
-                        <button class="hover:text-orange-600">
+                        <button class="hover:text-orange-600 mt-3.5" >
                             Delete Draft
                         </button>
                     </form>

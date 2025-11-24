@@ -18,7 +18,13 @@
         {{-- Header --}}
         <header class="p-6 border-b border-gray-200">
             <h1 class="text-3xl font-bold text-gray-800 mb-2">{{ $article->title }}</h1>
-
+            {{-- Subtitle --}}
+            @if($article->subtitle)
+            <h2 class="text-xl text-gray-600 mb-3">
+                {{ $article->subtitle }}
+            </h2>
+            @endif
+            
             <div class="flex flex-wrap items-center text-gray-500 text-sm gap-4">
                 <span>
                     By <a href="{{ route('users.show', $article->author->id) }}" class="text-black font-medium hover:text-orange-600 transition">
@@ -33,22 +39,27 @@
                 @endif
             </div>
 
+            
             @if($article->cover_img_id)
-                <div class="mt-4">
-                    <img 
-                        src="{{ $article->coverImage->file_path }}" 
-                        alt="{{ $article->coverImage->alt_text }}" 
-                        class="w-full max-h-96 object-cover rounded-lg shadow-sm"
-                    >
-                </div>
+            <div class="mt-4">
+                <img src="{{ $article->coverImage->file_path }}" alt="{{ $article->coverImage->alt_text }}" class="w-full max-h-96 object-cover rounded-lg shadow-sm"
+                >
+            </div>
             @endif
         </header>
-
+            {{-- TL;DR Summary --}}
+            @if($article->summary)
+            <div class="bg-orange-50 border-l-4 border-orange-100 p-4 mb-4 rounded">
+                <p class="font-semibold text-grey-800">Summary</p>
+                <p class="text-gray-700">{{ $article->summary }}</p>
+            </div>
+            @endif
+        
         {{-- Content --}}
         <section class="p-6 prose prose-lg text-gray-700">
             {!! nl2br(e($article->content)) !!}
         </section>
-
+        
         {{-- Reactions --}}
         <div class="p-6 border-t border-gray-200 flex items-center gap-4">
             {{-- Upvote --}}
