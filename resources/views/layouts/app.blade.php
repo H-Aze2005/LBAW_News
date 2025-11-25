@@ -22,6 +22,7 @@
         <script src="{{ asset('js/filter.js') }}" defer></script>
         <script src="{{ asset('js/search.js') }}" defer></script>
         <script src="{{ asset('js/notifications.js') }}" defer></script>
+        <script src="{{ asset('js/admin.js') }}" defer></script>
         @stack('scripts')
 
         @include('auth.login')
