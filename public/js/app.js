@@ -250,6 +250,24 @@ document.getElementById('mobile-menu-button').addEventListener('click', function
     menu.classList.toggle('hidden');
 });
 
+// User menu dropdown toggle (Desktop)
+const userMenuButton = document.getElementById('user-menu-button');
+const userMenuDropdown = document.getElementById('user-menu-dropdown');
+
+if (userMenuButton && userMenuDropdown) {
+    userMenuButton.addEventListener('click', function(e) {
+        e.stopPropagation();
+        userMenuDropdown.classList.toggle('hidden');
+    });
+
+    // Close user menu when clicking outside
+    document.addEventListener('click', function(e) {
+        if (!userMenuDropdown.contains(e.target) && !userMenuButton.contains(e.target)) {
+            userMenuDropdown.classList.add('hidden');
+        }
+    });
+}
+
 /**
  * Show custom confirmation modal
  */

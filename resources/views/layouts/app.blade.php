@@ -111,7 +111,7 @@
                                     <!-- Notification Dropdown -->
                                     <div id="notification-dropdown" class="hidden absolute right-0 mt-2 w-96 bg-white rounded-lg shadow-xl border border-gray-200 z-50 max-h-[32rem] flex flex-col">
                                         <!-- Header -->
-                                        <div class="flex items-center justify-between px-4 py-3 border-b border-gray-200 bg-gray-50 rounded-t-lg">
+                                        <div class="flex items-center justify-between px-4 py-3 border-b border-gray-200 bg-white rounded-t-lg">
                                             <h3 class="text-lg font-semibold text-gray-900">Notifications</h3>
                                             <button id="mark-all-read" class="text-sm text-orange-600 hover:text-orange-800 font-medium">Mark all as read</button>
                                         </div>
@@ -128,14 +128,60 @@
                                     </div>
                                 </div>
 
-                                <span class="text-gray-700 hidden lg:inline"><a href="{{route('users.show', Auth::user()->id)}}">{{ Auth::user()->name }}</a></span>
-                                <form action="{{ route('logout') }}" method="POST">
-                                    @csrf
-                                    <button type="submit" 
-                                            class="px-6 py-2 bg-black text-white rounded-full hover:bg-gray-800 transition-colors font-medium whitespace-nowrap">
-                                        Sign Out
+                                <!-- User Menu Dropdown -->
+                                <div class="relative">
+                                    <button id="user-menu-button" class="flex items-center space-x-2 p-2 text-gray-700 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-orange-500">
+                                        <span class="hidden lg:inline font-medium">{{ Auth::user()->name }}</span>
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                        </svg>
                                     </button>
-                                </form>
+                                    
+                                    <!-- User Dropdown Menu -->
+                                    <div id="user-menu-dropdown" class="hidden absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-xl border border-gray-200 z-50 p-2">
+                                        <!-- Profile Link -->
+                                        <a href="{{route('users.show', Auth::user()->id)}}" class="flex items-center space-x-3 px-4 py-2 text-gray-700 hover:bg-gray-100 transition-colors">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                                            </svg>
+                                            <span>My Profile</span>
+                                        </a>
+
+                                        @if(Auth::user()->isAdmin())
+                                            <div class="border-t border-gray-200 my-1"></div>
+                                            <div class="px-3 py-1 text-xs font-semibold text-gray-500 uppercase tracking-wider">Admin</div>
+                                            
+                                            <!-- Admin Users -->
+                                            <a href="{{ route('admin.users') }}" class="flex items-center space-x-3 px-4 py-2 text-gray-700 hover:bg-gray-100 transition-colors">
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+                                                </svg>
+                                                <span>Manage Users</span>
+                                            </a>
+                                            
+                                            <!-- Admin Reports -->
+                                            <a href="{{ route('admin.reports') }}" class="flex items-center space-x-3 px-4 py-2 text-gray-700 hover:bg-gray-100 transition-colors">
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                                                </svg>
+                                                <span>Reports</span>
+                                            </a>
+                                        @endif
+
+                                        <div class="border-t border-gray-200 my-1"></div>
+                                        
+                                        <!-- Sign Out -->
+                                        <form action="{{ route('logout') }}" method="POST">
+                                            @csrf
+                                            <button type="submit" class="flex items-center space-x-3 px-4 py-2 text-gray-700 hover:bg-gray-100 transition-colors w-full text-left">
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                                                </svg>
+                                                <span>Sign Out</span>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
                             </div>
                         @endguest
                     </div>
@@ -217,7 +263,7 @@
                                     <!-- Mobile Notification Dropdown -->
                                     <div id="notification-dropdown-mobile" class="hidden mt-2 bg-white rounded-lg shadow-lg border border-gray-200 max-h-96 flex flex-col mx-2">
                                         <!-- Header -->
-                                        <div class="flex items-center justify-between px-4 py-3 border-b border-gray-200 bg-gray-50 rounded-t-lg">
+                                        <div class="flex items-center justify-between px-4 py-3 border-b border-gray-200 bg-white rounded-t-lg">
                                             <h3 class="text-base font-semibold text-gray-900">Notifications</h3>
                                             <button id="mark-all-read-mobile" class="text-sm text-orange-600 hover:text-orange-800 font-medium">Mark all read</button>
                                         </div>
@@ -234,16 +280,49 @@
                                     </div>
                                 </div>
 
-                                <div class="px-3 py-2 text-gray-700 font-medium">
-                                    <span><a href="{{route('users.show', Auth::user()->id)}}">{{ Auth::user()->name }}</a></span>
+                                <!-- Mobile User Menu -->
+                                <div class="border-t border-gray-200 mt-2 pt-2">
+                                    <div class="px-3 py-2 text-sm font-semibold text-gray-500 uppercase tracking-wider">Account</div>
+                                    
+                                    <!-- Profile Link -->
+                                    <a href="{{route('users.show', Auth::user()->id)}}" class="flex items-center space-x-3 px-3 py-2 rounded-md text-gray-700 hover:bg-gray-100 hover:text-gray-900">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                                        </svg>
+                                        <span>{{ Auth::user()->name }}</span>
+                                    </a>
+
+                                    @if(Auth::user()->isAdmin())
+                                        <div class="px-3 py-2 mt-2 text-sm font-semibold text-gray-500 uppercase tracking-wider">Admin</div>
+                                        
+                                        <!-- Admin Users -->
+                                        <a href="{{ route('admin.users') }}" class="flex items-center space-x-3 px-3 py-2 rounded-md text-gray-700 hover:bg-gray-100 hover:text-gray-900">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+                                            </svg>
+                                            <span>Manage Users</span>
+                                        </a>
+                                        
+                                        <!-- Admin Reports -->
+                                        <a href="{{ route('admin.reports') }}" class="flex items-center space-x-3 px-3 py-2 rounded-md text-gray-700 hover:bg-gray-100 hover:text-gray-900">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                                            </svg>
+                                            <span>Reports</span>
+                                        </a>
+                                    @endif
+                                    
+                                    <!-- Sign Out -->
+                                    <form action="{{ route('logout') }}" method="POST" class="mt-2">
+                                        @csrf
+                                        <button type="submit" class="flex items-center space-x-3 px-3 py-2 rounded-md text-gray-700 hover:bg-gray-100 hover:text-gray-900 w-full text-left">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                                            </svg>
+                                            <span>Sign Out</span>
+                                        </button>
+                                    </form>
                                 </div>
-                                <form action="{{ route('logout') }}" method="POST">
-                                    @csrf
-                                    <button type="submit" 
-                                            class="block w-full px-4 py-2 text-center bg-black text-white rounded-full hover:bg-gray-800 transition-colors font-medium">
-                                        Sign Out
-                                    </button>
-                                </form>
                             </div>
                         @endguest
                     </div>
