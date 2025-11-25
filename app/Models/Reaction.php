@@ -27,6 +27,7 @@ class Reaction extends Model
         'article_id',
         'type',
         'created_at',
+        'comment_id',
     ];
 
     /**

@@ -85,8 +85,9 @@
                 {{-- Vote Section --}}
                 <div class="flex items-center gap-2">
                     {{-- Upvote --}}
-                    <button
-                        class="text-gray-500 hover:text-orange-600 p-2 rounded {{ $currentUser ? '' : 'opacity-50 cursor-not-allowed' }}"
+                    <button class="p-2 rounded
+                        {{ $article->reactions->where('user_id', $currentUser?->id)->where('type','upvote')->isNotEmpty() ? 'text-green-600' : 'text-gray-500' }}
+                        {{ $currentUser ? '' : 'opacity-50 cursor-not-allowed' }}"
                         {{ $currentUser ? '' : 'disabled' }}
                     >
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -100,8 +101,9 @@
                     </span>
                 
                     {{-- Downvote --}}
-                    <button
-                        class="text-gray-500 hover:text-blue-600 p-2 rounded {{ $currentUser ? '' : 'opacity-50 cursor-not-allowed' }}"
+                    <button class="p-2 rounded
+                        {{ $article->reactions->where('user_id', $currentUser?->id)->where('type','downvote')->isNotEmpty() ? 'text-red-200' : 'text-gray-500' }}
+                        {{ $currentUser ? '' : 'opacity-50 cursor-not-allowed' }}"
                         {{ $currentUser ? '' : 'disabled' }}
                     >
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

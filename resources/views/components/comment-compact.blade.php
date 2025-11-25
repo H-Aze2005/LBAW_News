@@ -1,6 +1,6 @@
 @props(['comment', 'currentUser' => null, 'storeRoute'])
 
-{{-- Só renderiza o componente se houver um comentário (ou se tiver replies visíveis) --}}
+
 @if($comment)
 <div class="mb-4 border-l pl-4 comment-container" data-comment-id="{{ $comment->id }}" data-comment-status="{{ $comment->status }}">
 
@@ -8,6 +8,10 @@
     @if($comment->isVisible())
         <p class="font-semibold">{{ $comment->user->name }}</p>
         <p class="comment-text" data-id="{{ $comment->id }}">{{ $comment->displayContent() }}</p>
+        <button class="comment-react" data-id="{{ $comment->id }}" data-type="upvote">▲</button>
+        <span class="comment-score">{{ $comment->score() }}</span>
+        <button class="comment-react" data-id="{{ $comment->id }}" data-type="downvote">▼</button>
+        <button class="comment-react" data-id="{{ $comment->id }}" data-type="favorite">★</button>
     @else
         <p class="text-gray-400 italic">Comment deleted</p>
     @endif
@@ -21,7 +25,6 @@
 
     {{-- Actions --}}
     <div class="mt-2 flex gap-3">
-        {{-- Reply: --}}
         @if($currentUser && $comment->isVisible())
             <button
                 class="text-sm text-blue-600 reply-button"
@@ -32,7 +35,6 @@
             </button>
         @endif
 
-        {{-- Edit/Delete:--}}
         @if($comment->isVisible() && $currentUser && $currentUser->id === $comment->user_id)
             <button class="text-sm text-yellow-600 edit-button" data-id="{{ $comment->id }}">Edit</button>
             <button class="text-sm text-red-600 delete-button" data-id="{{ $comment->id }}">Delete</button>

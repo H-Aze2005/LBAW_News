@@ -109,11 +109,25 @@ class Comment extends Model
             : $this->content;
     }
 
-    /**
-     * Check if this is a reply to another comment.
-     */
     public function isReply(): bool
     {
         return $this->parent_comment_id !== null;
     }
+    
+    public function reactions()
+    {
+        return $this->hasMany(Reaction::class);
+    }
+
+    public function score()
+    {
+        return $this->reactions->where('type', 'upvote')->count()
+             - $this->reactions->where('type', 'downvote')->count();
+    }
+
+    public function userReaction($userId)
+    {
+        return $this->reactions->where('user_id', $userId)->first();
+    }
+
 }

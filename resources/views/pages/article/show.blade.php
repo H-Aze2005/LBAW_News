@@ -69,7 +69,7 @@
                 @else
                     bg-gray-100 hover:bg-green-100
                 @endif"
-                data-url="{{ route('reactions.store', $article->id) }}"
+                data-url="{{ route('article-reactions.store', $article->id) }}"
                 data-type="upvote"
                 {{ $currentUser ? '' : 'disabled' }}
             >▲</button>
@@ -83,7 +83,7 @@
                 @else
                     bg-gray-100 hover:bg-red-100
                 @endif"
-                data-url="{{ route('reactions.store', $article->id) }}"
+                data-url="{{ route('article-reactions.store', $article->id) }}"
                 data-type="downvote"
                 {{ $currentUser ? '' : 'disabled' }}
             >▼</button>
@@ -95,7 +95,7 @@
                 @else
                     bg-gray-100 hover:bg-yellow-100
                 @endif"
-                data-url="{{ route('reactions.store', $article->id) }}"
+                data-url="{{ route('article-reactions.store', $article->id) }}"
                 data-type="favorite"
                 {{ $currentUser ? '' : 'disabled' }}
             >★</button>
@@ -131,62 +131,111 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    // reactions
+    // --- ELEMENTS
     const upvoteBtn = document.getElementById('upvote-button');
     const downvoteBtn = document.getElementById('downvote-button');
     const favoriteBtn = document.getElementById('favorite-button');
     const score = document.getElementById('score');
 
-    function sendReaction(btn) {
-        const url = btn.dataset.url;
-        const type = btn.dataset.type;
-
-        fetch(url, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "X-CSRF-TOKEN": "{{ csrf_token() }}"
-            },
-            body: JSON.stringify({ type })
-        })
-        .then(res => res.json())
-        .then(data => {
-            if(data.score !== undefined) score.innerText = data.score;
-            location.reload();
-        })
-        .catch(err => console.error(err));
-    }
-
-    [upvoteBtn, downvoteBtn, favoriteBtn].forEach(btn => {
-        if(btn) btn.addEventListener("click", () => sendReaction(btn));
-    });
-
-    const storeRouteTemplate = "{{ route('comments.store', $article->id) }}";
-    const updateRouteTemplate = "{{ route('comments.update', 'COMMENT_ID') }}"; // placeholder
-    const deleteRouteTemplate = "{{ route('comments.destroy', 'COMMENT_ID') }}"; // placeholder
-
     const submitBtn = document.getElementById('submit-comment');
     const contentInput = document.getElementById('comment-content');
     const parentInput = document.getElementById('parent-comment-id');
+
+    const storeRouteTemplate = "{{ route('comments.store', $article->id) }}";
+    const updateRouteTemplate = "{{ route('comments.update', ['comment' => 'COMMENT_ID']) }}";
+    const deleteRouteTemplate = "{{ route('comments.destroy', ['comment' => 'COMMENT_ID']) }}";
 
     function routeWithId(template, id) {
         return template.replace('COMMENT_ID', id);
     }
 
+        // --- ARTICLE REACTIONS
+    function sendArticleReaction(btn) {
+        const type = btn.dataset.type;
+        let url;
+
+        if (type === 'favorite') {
+            url = btn.classList.contains('bg-yellow-300')
+                ? "{{ route('article-reactions.unfavorite', $article->id) }}"
+                : "{{ route('article-reactions.favorite', $article->id) }}";
+        } else {
+            url = "{{ route('article-reactions.store', $article->id) }}";
+        }
+
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': "{{ csrf_token() }}"
+            },
+            body: type === 'favorite' ? null : JSON.stringify({ type })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if(data.success) {
+                location.reload(); 
+            }
+        })
+        .catch(err => console.error(err));
+    }
+
+    [upvoteBtn, downvoteBtn, favoriteBtn].forEach(btn => {
+        if(btn) btn.addEventListener('click', () => sendArticleReaction(btn));
+    });
+
+
+    // --- COMMENT REACTIONS
+    document.querySelectorAll(".comment-react").forEach(btn => {
+        btn.addEventListener("click", () => {
+            const id = btn.dataset.id;
+            const type = btn.dataset.type;
+            let url;
+
+            if (type === 'favorite') {
+                const isFavorited = btn.classList.contains('bg-yellow-300');
+                url = isFavorited
+                    ? `/comments/${id}/reactions/unfavorite`
+                    : `/comments/${id}/reactions/favorite`;
+            } else {
+                url = `/comments/${id}/reactions`;
+            }
+
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': "{{ csrf_token() }}"
+                },
+                body: type === 'favorite' ? null : JSON.stringify({ type })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (type === 'favorite') {
+                    btn.classList.toggle('bg-yellow-300');
+                    btn.classList.toggle('bg-gray-100');
+                } else if (data.score !== undefined) {
+                    const scoreEl = btn.closest('.comment-container').querySelector('.comment-score');
+                    if (scoreEl) scoreEl.innerText = data.score;
+                }
+            })
+            .catch(err => console.error(err));
+        });
+    });
+
+    // --- COMMENTS EVENTS
     document.addEventListener('click', function(e) {
         const target = e.target;
 
-        // --- REPLY
+        // REPLY
         if(target.classList.contains('reply-button')) {
             const id = target.dataset.id;
             parentInput.value = id;
             contentInput.focus();
-
             submitBtn.dataset.storeRoute = target.dataset.storeRoute || storeRouteTemplate;
             return;
         }
 
-        // --- OPEN EDIT 
+        // OPEN EDIT
         if(target.classList.contains('edit-button')) {
             const id = target.dataset.id;
             const textP = document.querySelector(`p.comment-text[data-id="${id}"]`);
@@ -202,7 +251,7 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        // --- CANCEL EDIT
+        // CANCEL EDIT
         if(target.classList.contains('cancel-edit')) {
             const id = target.dataset.id;
             const textP = document.querySelector(`p.comment-text[data-id="${id}"]`);
@@ -219,7 +268,7 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        // --- SAVE EDIT
+        // SAVE EDIT
         if(target.classList.contains('save-edit')) {
             const id = target.dataset.id;
             const textarea = document.querySelector(`textarea.edit-box[data-id="${id}"]`);
@@ -243,15 +292,12 @@ document.addEventListener('DOMContentLoaded', function () {
             .then(data => {
                 if(data.success) {
                     const textP = document.querySelector(`p.comment-text[data-id="${id}"]`);
-                    if(textP) {
-                        textP.textContent = data.comment.content;
-                        textP.classList.remove('hidden');
-                    }
-                    // hide edit UI
+                    if(textP) textP.textContent = data.comment.content;
                     textarea.classList.add('hidden');
-                    target.classList.add('hidden'); // save button
+                    target.classList.add('hidden');
                     const cancelBtn = document.querySelector(`button.cancel-edit[data-id="${id}"]`);
                     if(cancelBtn) cancelBtn.classList.add('hidden');
+                    textP.classList.remove('hidden');
                 } else {
                     alert('Could not update comment');
                 }
@@ -264,7 +310,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if(target.classList.contains('delete-button')) {
             const id = target.dataset.id;
             if(!confirm('Delete this comment?')) return;
-
+        
             const url = routeWithId(deleteRouteTemplate, id);
             fetch(url, {
                 method: "DELETE",
@@ -278,12 +324,13 @@ document.addEventListener('DOMContentLoaded', function () {
                 if(data.success) {
                     const container = document.querySelector(`.comment-container[data-comment-id="${id}"]`);
                     if(container){
-                        const display = container.querySelector('.comment-text');
-                        if(display) display.remove();
+                        const textEl = container.querySelector('.comment-text');
+                        if(textEl) textEl.remove();
+                    
                         const textarea = container.querySelector(`textarea.edit-box[data-id="${id}"]`);
-                        if(textarea) textarea.remove();
+                        if(textarea) textarea.remove();                    
                         const saveBtn = container.querySelector(`button.save-edit[data-id="${id}"]`);
-                        if(saveBtn) saveBtn.remove();
+                        if(saveBtn) saveBtn.remove();                    
                         const cancelBtn = container.querySelector(`button.cancel-edit[data-id="${id}"]`);
                         if(cancelBtn) cancelBtn.remove();
                         const actions = container.querySelector('.mt-2.flex.gap-3');
@@ -298,9 +345,10 @@ document.addEventListener('DOMContentLoaded', function () {
             .catch(err => console.error(err));
             return;
         }
+
     });
 
-    // --- Submit New Comment ---
+    // --- SUBMIT NEW COMMENT
     if(submitBtn){
         submitBtn.addEventListener('click', () => {
             const storeRoute = submitBtn.dataset.storeRoute || storeRouteTemplate;

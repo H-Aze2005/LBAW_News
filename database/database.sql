@@ -144,7 +144,8 @@ CREATE TABLE reaction (
     user_id INTEGER REFERENCES users(id) ON UPDATE CASCADE,
     article_id INTEGER REFERENCES article(id) ON UPDATE CASCADE ON DELETE CASCADE,
     type reaction_type NOT NULL,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT now()
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT now(),
+    comment_id INTEGER REFERENCES comment(id) ON UPDATE CASCADE ON DELETE CASCADE
 );
 
 CREATE TABLE notification (
