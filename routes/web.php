@@ -58,8 +58,16 @@ Route::post('/tags/{tag}/follow', [TagController::class, 'follow'])->name('tags.
 Route::delete('/tags/{tag}/follow', [TagController::class, 'unfollow'])->name('tags.unfollow')->middleware('auth');
 
 // Reactions
-Route::post('/articles/{article}/reactions', [ReactionController::class, 'store'])->name('reactions.store')->middleware('auth');
-Route::delete('/articles/{article}/reactions', [ReactionController::class, 'destroy'])->name('reactions.destroy')->middleware('auth');
+
+Route::middleware('auth')->group(function () {
+    Route::post('/articles/{article}/reactions', [ReactionController::class, 'storeArticleReaction'])->name('article-reactions.store');
+    Route::post('/articles/{article}/reactions/favorite', [ReactionController::class, 'favoriteArticle'])->name('article-reactions.favorite');
+    Route::post('/articles/{article}/reactions/unfavorite', [ReactionController::class, 'unfavoriteArticle'])->name('article-reactions.unfavorite');
+    Route::post('/comments/{comment}/reactions', [ReactionController::class, 'storeCommentReaction'])->name('comment-reactions.store');
+    Route::post('/comments/{comment}/reactions/favorite', [ReactionController::class, 'favoriteComment'])->name('comment-reactions.favorite');
+    Route::post('/comments/{comment}/reactions/unfavorite', [ReactionController::class, 'unfavoriteComment'])->name('comment-reactions.unfavorite');
+
+});
 
 
 // Notifications
