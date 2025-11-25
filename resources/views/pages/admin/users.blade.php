@@ -187,5 +187,4 @@
 <x-confirm-modal />
 <x-toast />
 
-<script src="{{ asset('js/admin.js') }}"></script>
 @endsection
