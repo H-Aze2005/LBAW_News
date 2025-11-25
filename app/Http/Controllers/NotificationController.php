@@ -44,4 +44,17 @@ class NotificationController extends Controller
         
         return response()->json(['count' => $count]);
     }
+
+    public function getNotifications()
+    {
+        $notifications = Auth::user()->notifications()
+            ->orderBy('created_at', 'desc')
+            ->limit(10)
+            ->get();
+        
+        return response()->json([
+            'notifications' => $notifications,
+            'unread_count' => Auth::user()->notifications()->where('is_read', false)->count()
+        ]);
+    }
 }

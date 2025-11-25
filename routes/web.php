@@ -64,6 +64,7 @@ Route::delete('/articles/{article}/reactions', [ReactionController::class, 'dest
 
 // Notifications
 Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index')->middleware('auth');
+Route::get('/notifications/data', [NotificationController::class, 'getNotifications'])->name('notifications.data')->middleware('auth');
 Route::post('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read')->middleware('auth');
 Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.readAll')->middleware('auth');
 

@@ -21,6 +21,7 @@
         <script src="{{ asset('js/news-card.js') }}" defer></script>
         <script src="{{ asset('js/filter.js') }}" defer></script>
         <script src="{{ asset('js/search.js') }}" defer></script>
+        <script src="{{ asset('js/notifications.js') }}" defer></script>
         @stack('scripts')
 
         @include('auth.login')
@@ -97,6 +98,35 @@
                             </button>
                         @else
                             <div class="flex items-center space-x-3">
+                                <!-- Notifications Bell -->
+                                <div class="relative">
+                                    <button id="notification-bell" class="relative p-2 text-gray-700 hover:text-gray-900 hover:bg-gray-100 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-orange-500">
+                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                                        </svg>
+                                        <span id="notification-count" class="hidden absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white transform translate-x-1/2 -translate-y-1/2 bg-orange-500 rounded-full min-w-[20px]"></span>
+                                    </button>
+                                    
+                                    <!-- Notification Dropdown -->
+                                    <div id="notification-dropdown" class="hidden absolute right-0 mt-2 w-96 bg-white rounded-lg shadow-xl border border-gray-200 z-50 max-h-[32rem] flex flex-col">
+                                        <!-- Header -->
+                                        <div class="flex items-center justify-between px-4 py-3 border-b border-gray-200 bg-gray-50 rounded-t-lg">
+                                            <h3 class="text-lg font-semibold text-gray-900">Notifications</h3>
+                                            <button id="mark-all-read" class="text-sm text-orange-600 hover:text-orange-800 font-medium">Mark all as read</button>
+                                        </div>
+                                        
+                                        <!-- Notification List -->
+                                        <div id="notification-list" class="overflow-y-auto flex-1">
+                                            <div class="flex items-center justify-center py-8">
+                                                <svg class="animate-spin h-6 w-6 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                                </svg>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
                                 <span class="text-gray-700 hidden lg:inline"><a href="{{route('users.show', Auth::user()->id)}}">{{ Auth::user()->name }}</a></span>
                                 <form action="{{ route('logout') }}" method="POST">
                                     @csrf
@@ -171,6 +201,38 @@
                             </a>
                         @else
                             <div class="space-y-2">
+                                <!-- Mobile Notifications Link -->
+                                <div class="relative">
+                                    <button id="notification-bell-mobile" class="flex items-center justify-between w-full px-3 py-2 rounded-md text-gray-700 hover:bg-gray-100 hover:text-gray-900">
+                                        <div class="flex items-center space-x-3">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                                            </svg>
+                                            <span>Notifications</span>
+                                        </div>
+                                        <span id="notification-count-mobile" class="hidden inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white bg-orange-500 rounded-full min-w-[20px]"></span>
+                                    </button>
+                                    
+                                    <!-- Mobile Notification Dropdown -->
+                                    <div id="notification-dropdown-mobile" class="hidden mt-2 bg-white rounded-lg shadow-lg border border-gray-200 max-h-96 flex flex-col mx-2">
+                                        <!-- Header -->
+                                        <div class="flex items-center justify-between px-4 py-3 border-b border-gray-200 bg-gray-50 rounded-t-lg">
+                                            <h3 class="text-base font-semibold text-gray-900">Notifications</h3>
+                                            <button id="mark-all-read-mobile" class="text-sm text-orange-600 hover:text-orange-800 font-medium">Mark all read</button>
+                                        </div>
+                                        
+                                        <!-- Notification List -->
+                                        <div id="notification-list-mobile" class="overflow-y-auto flex-1">
+                                            <div class="flex items-center justify-center py-8">
+                                                <svg class="animate-spin h-6 w-6 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                                </svg>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
                                 <div class="px-3 py-2 text-gray-700 font-medium">
                                     <span><a href="{{route('users.show', Auth::user()->id)}}">{{ Auth::user()->name }}</a></span>
                                 </div>
