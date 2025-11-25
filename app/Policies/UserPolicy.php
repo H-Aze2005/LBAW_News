@@ -24,11 +24,11 @@ class UserPolicy
 
     public function update(User $user): bool
     {
-        return Auth::check();
+        return Auth::check()->id === $user->id;
     }
 
     public function delete(User $user): bool
     {
-        return Auth::check();
+        return auth()->id() === $user->id; // is admin needed
     }
 }

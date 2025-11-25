@@ -39,6 +39,13 @@
     <td class="px-6 py-4 text-sm text-center text-gray-500">{{ $user->created_at->format('Y-m-d') }}</td>
     <td class="px-6 py-4">
         <div class="flex justify-end gap-2">
+            
+            @if($user->status === 'deleted')
+                <span 
+                    class="px-3 py-1 text-xs font-medium text-black bg-gray-100 text-gray-800 rounded-lg hover:bg-grey-700">
+                    Deleted
+                </span>
+            @else
             @if($user->status === 'active')
                 @if(!$user->isAdmin())
                     <button onclick="blockUser({{ $user->id }})" 
@@ -58,6 +65,7 @@
                         class="px-3 py-1 text-xs font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700">
                     Promote
                 </button>
+            @endif
             @endif
         </div>
     </td>
