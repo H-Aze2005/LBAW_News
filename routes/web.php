@@ -66,7 +66,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/comments/{comment}/reactions', [ReactionController::class, 'storeCommentReaction'])->name('comment-reactions.store');
     Route::post('/comments/{comment}/reactions/favorite', [ReactionController::class, 'favoriteComment'])->name('comment-reactions.favorite');
     Route::post('/comments/{comment}/reactions/unfavorite', [ReactionController::class, 'unfavoriteComment'])->name('comment-reactions.unfavorite');
-
 });
 
 
