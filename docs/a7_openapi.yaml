@@ -1,0 +1,1419 @@
+openapi: "3.0.0"
+info:
+  version: "1.0"
+  title: "NewsHive"
+  description: "Connecting communities through news, giving voices to local stories and hosting meaningful conversations on topics that impact people’s lives."
+
+servers:
+  - url: https://api.newshive.com
+    description: Production server
+
+externalDocs:
+  description: "NewsHive Documentation"
+  url: "https://gitlab.up.pt/lbaw/lbaw2526/lbaw25121/-/wikis/eap"
+
+tags:
+  - name: "M01: Authentication, Home, Search"
+  - name: "M02: Users"
+  - name: "M03: Articles and Search"
+  - name: "M04: Notifications and Reports"
+  - name: "M05: Tags"
+  - name: "M06: Comments and Reactions"
+  - name: "M07: Administration and static pages"
+  - name: "M08: News Cards Component"
+
+paths:
+  /login:
+    get:
+      operationId: "R101"
+      summary: "R101 - Login Page"
+      description: "Get Login Form. ACCESS: public"
+      tags:
+        - "M01: Authentication, Home, Search"
+      responses:
+        "200":
+          description: "Login form retrieved successfully"
+    post:
+      operationId: "R102"
+      summary: "R102 - User Login Action"
+      description: "Authenticate User Action. ACCESS: public"
+      tags:
+        - "M01: Authentication, Home, Search"
+
+      requestBody:
+        description: "User login credentials"
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  description: "The email of the user"
+                password:
+                  type: string
+                  description: "The password of the user"
+              required:
+                - email
+                - password
+
+      responses:
+        "302":
+          description: "User authenticated successfully, redirecting to homepage"
+          headers:
+            Location:
+              schema:
+                type: string
+              example:
+                description: "Successful login, redirecting to homepage"
+                value: "/"
+
+        "401":
+          description: "Authentication failed, invalid credentials"
+          headers:
+            Location:
+              schema:
+                type: string
+              example:
+                description: "Error logging in, redirecting to login page"
+                value: "/login"
+
+
+  /logout:
+    post:
+      operationId: "R103"
+      summary: "R103 - User Logout Action"
+      description: "Logout User Action. ACCESS: authenticated users"
+      tags:
+        - "M01: Authentication, Home, Search"
+      responses:
+        "302":
+          description: "User logged out successfully, redirecting to homepage"
+          headers:
+            Location:
+              schema:
+                type: string
+              example:
+                description: "Successful logout, redirecting to homepage"
+                value: "/"
+  
+  /register:
+    get:
+      operationId: "R104"
+      summary: "R104 - Registration Page"
+      description: "Get Registration Form. ACCESS: public"
+      tags:
+        - "M01: Authentication, Home, Search"
+      responses:
+        "200":
+          description: "Registration form retrieved successfully"
+    post:
+      operationId: "R105"
+      summary: "R105 - User Registration Action"
+      description: "Register New User Action. ACCESS: public"
+      tags:
+        - "M01: Authentication, Home, Search"
+
+      requestBody:
+        description: "New user registration details"
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                  description: "The desired username of the new user"
+                email:
+                  type: string
+                  description: "The email of the new user"
+                password:
+                  type: string
+                  description: "The password of the new user"
+              required:
+                - username
+                - email
+                - password
+
+      responses:
+        "302":
+          description: "User registered successfully, redirecting to login page"
+          headers:
+            Location:
+              schema:
+                type: string
+              example:
+                description: "Successful registration, redirecting to login page"
+                value: "/login"
+
+        "400":
+          description: "Registration failed, invalid input data"
+          headers:
+            Location:
+              schema:
+                type: string
+              example:
+                description: "Error registering, redirecting to registration page"
+                value: "/register"
+  /:
+    get:
+      operationId: "R106"
+      summary: "R106 - Homepage"
+      description: "Get Homepage. ACCESS: public"
+      tags:
+        - "M01: Authentication, Home, Search"
+      responses:
+        "200":
+          description: "Homepage retrieved successfully"
+        "302":
+          description: "Redirect to login page for unauthenticated users"
+          headers:
+            Location:
+              schema:
+                type: string
+              example:
+                description: "Unauthenticated access, redirecting to login page"
+                value: "/login"
+  /search:
+    get:
+      operationId: "R107"
+      summary: "R107 - Search Articles"
+      description: "Search Articles by keywords. ACCESS: public"
+      tags:
+        - "M01: Authentication, Home, Search"
+
+      parameters:
+        - name: query
+          in: query
+          required: true
+          description: "keywords"
+          schema:
+            type: string
+
+      responses:
+        "200":
+          description: "Articles matching the search query retrieved successfully"
+
+  /api/search:
+    get:
+      operationId: "R108"
+      summary: "R108 - API Search Articles"
+      description: "Search Articles by keywords via API. ACCESS: public"
+      tags:
+        - "M01: Authentication, Home, Search"
+
+      parameters:
+        - name: query
+          in: query
+          required: true
+          description: "keywords"
+          schema:
+            type: string
+
+      responses:
+        "200":
+          description: "Articles matching the search query retrieved successfully via API"
+
+##################### USERS ###########################
+
+  /users/{user}:
+    get:
+      operationId: "R201"
+      summary: "R201 - View User Profile"
+      description: "Get User Profile Page. ACCESS: public"
+      tags:
+        - "M02: Users"
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "The ID of the user whose profile is to be retrieved"
+          schema:
+            type: integer
+
+      responses:
+        "200":
+          description: "User profile retrieved successfully"
+        "404":
+          description: "User not found"
+  
+
+  /user/edit/{user}:
+    get:
+      operationId: "R202"
+      summary: "R202 - Edit User Profile Page"
+      description: "Get Edit User Profile Form. ACCESS: authenticated users"
+      tags:
+        - "M02: Users"
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "The ID of the user whose profile is to be edited"
+          schema:
+            type: integer
+
+      responses:
+        "200":
+          description: "Edit user profile form retrieved successfully"
+        "403":
+          description: "Forbidden, user not authorized to edit this profile"
+        "404":
+          description: "User not found"
+
+    put:
+      operationId: "R203"
+      summary: "R203 - Update User Profile Action"
+      description: "Update User Profile Action. ACCESS: authenticated users"
+      tags:
+        - "M02: Users"
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "The ID of the user whose profile is to be updated"
+          schema:
+            type: integer
+
+      requestBody:
+        description: "Updated user profile details"
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                  description: "The updated username of the user"
+                email:
+                  type: string
+                  description: "The updated email of the user"
+              required:
+                - username
+                - email
+
+      responses:
+        "302":
+          description: "User profile updated successfully, redirecting to profile page"
+          headers:
+            Location:
+              schema:
+                type: string
+              example:
+                description: "Successful update, redirecting to profile page"
+                value: "/user/{id}"
+
+  /users/{user}/follow:
+    post:
+      operationId: "R204"
+      summary: "R204 - Follow/Unfollow User Action"
+      description: "Follow a User Action. ACCESS: authenticated users"
+      tags:
+        - "M02: Users"
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "The ID of the user to follow or unfollow"
+          schema:
+            type: integer
+
+      responses:
+        "302":
+          description: "Follow/unfollow action completed successfully, redirecting to user profile page"
+          headers:
+            Location:
+              schema:
+                type: string
+              example:
+                description: "Successful follow/unfollow, redirecting to user profile page"
+                value: "/users/{id}"
+
+        "401":
+          description: "Unauthorized, user must be logged in to follow/unfollow users"
+
+        "404":
+          description: "User not found"
+    delete:
+      operationId: "R205"
+      summary: "R205 - Unfollow User Action"
+      description: "Unfollow a User Action. ACCESS: authenticated users"
+      tags:
+        - "M02: Users"
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "The ID of the user to unfollow"
+          schema:
+            type: integer
+
+      responses:
+        "302":
+          description: "Unfollow action completed successfully, redirecting to user profile page"
+          headers:
+            Location:
+              schema:
+                type: string
+              example:
+                description: "Successful unfollow, redirecting to user profile page"
+                value: "/users/{id}"
+
+        "401":
+          description: "Unauthorized, user must be logged in to unfollow users"
+
+        "404":
+          description: "User not found"
+
+
+  /users/{user}/followers:
+    get:
+      operationId: "R206"
+      summary: "R206 - View User Followers"
+      description: "Get list of followers for a user. ACCESS: public"
+      tags:
+        - "M02: Users"
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "The ID of the user whose followers are to be retrieved"
+          schema:
+            type: integer
+
+      responses:
+        "200":
+          description: "User followers retrieved successfully"
+        "404":
+          description: "User not found"
+  
+  /users{user}following:
+    get:
+      operationId: "R207"
+      summary: "R207 - View Followed Users"
+      description: "Get list of users being followed by a user. ACCESS: public"
+      tags:
+        - "M02: Users"
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "The ID of the user whose followed users are to be retrieved"
+          schema:
+            type: integer
+
+      responses:
+        "200":
+          description: "Users being followed retrieved successfully"
+        "404":
+          description: "User not found"
+
+####################### ARTICLES 
+
+  /articles:
+    get:
+      operationId: "R301"
+      summary: "R301 - View Articles Feed"
+      description: "Get Articles. ACCESS: public"
+      tags:
+        - "M03: Articles"
+      responses:
+        "200":
+          description: "Articles feed retrieved successfully"
+    post:
+      operationId: "R302"
+      summary: "R302 - Store Article Action"
+      description: "Store Article Action. ACCESS: authenticated users"
+      tags:
+        - "M03: Articles"
+      requestBody:
+        description: "Article details to be stored"
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  description: "The title of the article"
+                subtitle:
+                  type: string
+                  description: "The subtitle of the article"
+                summary:
+                  type: string
+                  description: "The summary of the article"
+                content:
+                  type: string
+                  description: "The content of the article"
+              required:
+                - title
+                - content
+      responses:
+        "302":
+          description: "Article stored successfully, redirecting to article page"
+          headers:
+            Location:
+              schema:
+                type: string
+              example:
+                description: "Successful article creation, redirecting to article page"
+                value: "/articles/{article_id}"
+
+        "401":
+          description: "Unauthorized, user must be logged in to create articles"
+
+
+  /articles/{article}:
+    get:
+      operationId: "R303"
+      summary: "R303 - View Article"
+      description: "Get Article Page. ACCESS: public"
+      tags:
+        - "M03: Articles"
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "The ID of the article to be retrieved"
+          schema:
+            type: integer
+
+      responses:
+        "200":
+          description: "Article retrieved successfully"
+        "404":
+          description: "Article not found"
+
+  /articles/create:
+    get:
+      operationId: "R304"
+      summary: "R304 - Create Article Page"
+      description: "Get Create Article Form. ACCESS: authenticated users"
+      tags:
+        - "M03: Articles"
+      responses:
+        "200":
+          description: "Create article form retrieved successfully"
+        "401":
+          description: "Unauthorized, user must be logged in to create articles"
+  /articles/edit/{article}:
+    get:
+      operationId: "R305"
+      summary: "R305 - Edit Article Page"
+      description: "Get Edit Article Form. ACCESS: authenticated users"
+      tags:
+        - "M03: Articles"
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "The ID of the article to be edited"
+          schema:
+            type: integer
+
+      responses:
+        "200":
+          description: "Edit article form retrieved successfully"
+        "403":
+          description: "Forbidden, user not authorized to edit this article"
+        "404":
+          description: "Article not found"
+    put:
+      operationId: "R306"
+      summary: "R306 - Update Article Action"
+      description: "Update Article Action. ACCESS: authenticated users"
+      tags:
+        - "M03: Articles"
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "The ID of the article to be updated"
+          schema:
+            type: integer
+
+      requestBody:
+        description: "Updated article details"
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  description: "The updated title of the article"
+                subtitle:
+                  type: string
+                  description: "The updated subtitle of the article"
+                summary:
+                  type: string
+                  description: "The updated summary of the article"
+                content:
+                  type: string
+                  description: "The updated content of the article"
+              required:
+                - title
+                - content
+
+      responses:
+        "302":
+          description: "Article updated successfully, redirecting to article page"
+          headers:
+            Location:
+              schema:
+                type: string
+              example:
+                description: "Successful update, redirecting to article page"
+                value: "/articles/{id}"
+  /articles/search:
+    get:
+      operationId: "R307"
+      summary: "R307 - Search Articles"
+      description: "Search Articles by keywords. ACCESS: public"
+      tags:
+        - "M03: Articles"
+
+      parameters:
+        - name: query
+          in: query
+          required: true
+          description: "keywords"
+          schema:
+            type: string
+
+      responses:
+        "200":
+          description: "Articles matching the search query retrieved successfully"
+
+  /articles/delete/{article}:
+    delete:
+      operationId: "R308"
+      summary: "R308 - Delete Article Action"
+      description: "Delete Article Action. ACCESS: authenticated users"
+      tags:
+        - "M03: Articles"
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "The ID of the article to be deleted"
+          schema:
+            type: integer
+
+      responses:
+        "302":
+          description: "Article deleted successfully, redirecting to articles feed"
+          headers:
+            Location:
+              schema:
+                type: string
+              example:
+                description: "Successful deletion, redirecting to articles feed"
+                value: "/articles"
+
+        "403":
+          description: "Forbidden, user not authorized to delete this article"
+
+        "404":
+          description: "Article not found"
+
+  /articles/{article}/favorite:
+    post:
+      operationId: "R309"
+      summary: "R309 - Favorite/Unfavorite Article Action"
+      description: "Favorite an Article Action. ACCESS: authenticated users"
+      tags:
+        - "M03: Articles"
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "The ID of the article to favorite or unfavorite"
+          schema:
+            type: integer
+
+      responses:
+        "302":
+          description: "Favorite/unfavorite action completed successfully, redirecting to article page"
+          headers:
+            Location:
+              schema:
+                type: string
+              example:
+                description: "Successful favorite/unfavorite, redirecting to article page"
+                value: "/articles/{id}"
+
+        "401":
+          description: "Unauthorized, user must be logged in to favorite/unfavorite articles"
+
+        "404":
+          description: "Article not found"
+    delete:
+      operationId: "R310"
+      summary: "R310 - Unfavorite Article Action"
+      description: "Unfavorite an Article Action. ACCESS: authenticated users"
+      tags:
+        - "M03: Articles"
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "The ID of the article to unfavorite"
+          schema:
+            type: integer
+
+      responses:
+        "302":
+          description: "Unfavorite action completed successfully, redirecting to article page"
+          headers:
+            Location:
+              schema:
+                type: string
+              example:
+                description: "Successful unfavorite, redirecting to article page"
+                value: "/articles/{id}"
+
+        "401":
+          description: "Unauthorized, user must be logged in to unfavorite articles"
+
+        "404":
+          description: "Article not found"
+
+##################### Notifications And Reports 
+
+  /notifications:
+    get:
+      operationId: "R401"
+      summary: "R401 - View Notifications"
+      description: "Get Notifications Page. ACCESS: authenticated users"
+      tags:
+        - "M04: Notifications and Reports"
+      responses:
+        "200":
+          description: "Notifications retrieved successfully"
+        "401":
+          description: "Unauthorized, user must be logged in to view notifications"
+  
+  /notifications/{notification}/read:
+    post:
+      operationId: "R402"
+      summary: "R402 - Mark Notification as Read Action"
+      description: "Mark Notification as Read Action. ACCESS: authenticated users"
+      tags:
+        - "M04: Notifications and Reports"
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "The ID of the notification to be marked as read"
+          schema:
+            type: integer
+
+      responses:
+        "302":
+          description: "Notification marked as read successfully, redirecting to notifications page"
+          headers:
+            Location:
+              schema:
+                type: string
+              example:
+                description: "Successful action, redirecting to notifications page"
+                value: "/notifications"
+
+        "401":
+          description: "Unauthorized, user must be logged in to mark notifications as read"
+
+        "404":
+          description: "Notification not found"
+
+  /notifications/read-all:
+    post:
+      operationId: "R403"
+      summary: "R403 - Mark All Notifications as Read Action"
+      description: "Mark All Notifications as Read Action. ACCESS: authenticated users"
+      tags:
+        - "M04: Notifications and Reports"
+
+      responses:
+        "302":
+          description: "All notifications marked as read successfully, redirecting to notifications page"
+          headers:
+            Location:
+              schema:
+                type: string
+              example:
+                description: "Successful action, redirecting to notifications page"
+                value: "/notifications"
+
+        "401":
+          description: "Unauthorized, user must be logged in to mark notifications as read"
+
+  /reports:
+    post:
+      operationId: "R404"
+      summary: "R404 - Submit Report Action"
+      description: "Submit Report Action. ACCESS: authenticated users"
+      tags:
+        - "M04: Notifications and Reports"
+
+      requestBody:
+        description: "Report details to be submitted"
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                reported_entity_id:
+                  type: integer
+                  description: "The ID of the entity being reported (user or article)"
+                reported_entity_type:
+                  type: string
+                  description: "The type of the entity being reported (user or article)"
+                reason:
+                  type: string
+                  description: "The reason for reporting the entity"
+              required:
+                - reported_entity_id
+                - reported_entity_type
+                - reason
+
+      responses:
+        "302":
+          description: "Report submitted successfully, redirecting to previous page"
+          headers:
+            Location:
+              schema:
+                type: string
+              example:
+                description: "Successful report submission, redirecting to previous page"
+                value: "/previous-page"
+
+        "401":
+          description: "Unauthorized, user must be logged in to submit reports"
+
+  /admin/reports:
+    get:
+      operationId: "R405"
+      summary: "R405 - View Reports (Admin)"
+      description: "Get Reports Page for Admins. ACCESS: admin users"
+      tags:
+        - "M04: Notifications and Reports"
+      responses:
+        "200":
+          description: "Reports retrieved successfully"
+        "403":
+          description: "Forbidden, user not authorized to view reports"
+  
+  /admin/reports/{report}:
+    put:
+      operationId: "R406"
+      summary: "R406 - Resolve Report Action (Admin)"
+      description: "Resolve Report Action for Admins. ACCESS: admin users"
+      tags:
+        - "M04: Notifications and Reports"
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "The ID of the report to be resolved"
+          schema:
+            type: integer
+
+      responses:
+        "302":
+          description: "Report resolved successfully, redirecting to reports page"
+          headers:
+            Location:
+              schema:
+                type: string
+              example:
+                description: "Successful report resolution, redirecting to reports page"
+                value: "/admin/reports"
+
+        "403":
+          description: "Forbidden, user not authorized to resolve reports"
+
+        "404":
+          description: "Report not found"
+##################### TAGS ###########################
+
+  /tags:
+    get:
+      operationId: "R500"
+      summary: "R500 - View All Tags"
+      description: "Get All Tags Page. ACCESS: public"
+      tags:
+        - "M05: Tags"
+      responses:
+        "200":
+          description: "All tags retrieved successfully"
+
+  /tags/{tag}:
+    get:
+      operationId: "R501"
+      summary: "R501 - View Articles by Tag"
+      description: "Get Articles by Tag Page. ACCESS: public"
+      tags:
+        - "M05: Tags"
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "The ID of the tag whose articles are to be retrieved"
+          schema:
+            type: integer
+
+      responses:
+        "200":
+          description: "Articles by tag retrieved successfully"
+        "404":
+          description: "Tag not found"
+
+  /tags/propose:
+    post:
+      operationId: "R502"
+      summary: "R502 - Propose New Tag Action"
+      description: "Propose New Tag Action. ACCESS: authenticated users"
+      tags:
+        - "M05: Tags"
+
+      requestBody:
+        description: "New tag details to be proposed"
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: "The name of the proposed tag"
+              required:
+                - name
+
+      responses:
+        "302":
+          description: "Tag proposed successfully, redirecting to tags page"
+          headers:
+            Location:
+              schema:
+                type: string
+              example:
+                description: "Successful tag proposal, redirecting to tags page"
+                value: "/tags"
+
+        "401":
+          description: "Unauthorized, user must be logged in to propose new tags"
+
+  /tags{tag}/follow:
+    post:
+      operationId: "R503"
+      summary: "R503 - Follow/Unfollow Tag Action"
+      description: "Follow a Tag Action. ACCESS: authenticated users"
+      tags:
+        - "M05: Tags"
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "The ID of the tag to follow or unfollow"
+          schema:
+            type: integer
+
+      responses:
+        "302":
+          description: "Follow/unfollow action completed successfully, redirecting to tag page"
+          headers:
+            Location:
+              schema:
+                type: string
+              example:
+                description: "Successful follow/unfollow, redirecting to tag page"
+                value: "/tags/{id}"
+
+        "401":
+          description: "Unauthorized, user must be logged in to follow/unfollow tags"
+
+        "404":
+          description: "Tag not found"
+
+    delete:
+      operationId: "R504"
+      summary: "R504 - Unfollow Tag Action"
+      description: "Unfollow a Tag Action. ACCESS: authenticated users"
+      tags:
+        - "M05: Tags"
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "The ID of the tag to unfollow"
+          schema:
+            type: integer
+
+      responses:
+        "302":
+          description: "Unfollow action completed successfully, redirecting to tag page"
+          headers:
+            Location:
+              schema:
+                type: string
+              example:
+                description: "Successful unfollow, redirecting to tag page"
+                value: "/tags/{id}"
+
+        "401":
+          description: "Unauthorized, user must be logged in to unfollow tags"
+
+        "404":
+          description: "Tag not found"
+
+##################### COMMENTS AND REACTIONS 
+
+  /articles/{article}/comments:
+    post:
+      operationId: "R601"
+      summary: "R601 - Add Comment to Article Action"
+      description: "Add Comment to Article Action. ACCESS: authenticated users"
+      tags:
+        - "M06: Comments and Reactions"
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "The ID of the article to which the comment is to be added"
+          schema:
+            type: integer
+
+      requestBody:
+        description: "Comment details to be added"
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                content:
+                  type: string
+                  description: "The content of the comment"
+              required:
+                - content
+
+      responses:
+        "302":
+          description: "Comment added successfully, redirecting to article page"
+          headers:
+            Location:
+              schema:
+                type: string
+              example:
+                description: "Successful comment addition, redirecting to article page"
+                value: "/articles/{id}"
+
+        "401":
+          description: "Unauthorized, user must be logged in to add comments"
+
+
+  /comments/{comment}:
+    put:
+      operationId: "R602"
+      summary: "R602 - Update Comment Action"
+      description: "Update Comment Action. ACCESS: authenticated users"
+      tags:
+        - "M06: Comments and Reactions"
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "The ID of the comment to be updated"
+          schema:
+            type: integer
+
+      requestBody:
+        description: "Updated comment details"
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                content:
+                  type: string
+                  description: "The updated content of the comment"
+              required:
+                - content
+      responses:
+        "302":
+          description: "Comment updated successfully, redirecting to article page"
+          headers:
+            Location:
+              schema:
+                type: string
+              example:
+                description: "Successful update, redirecting to article page"
+                value: "/articles/{article_id}"
+        "403":
+          description: "Forbidden, user not authorized to update this comment"
+        "404":
+          description: "Comment not found"
+
+    delete:
+      operationId: "R603"
+      summary: "R603 - Delete Comment Action"
+      description: "Delete Comment Action. ACCESS: authenticated users"
+      tags:
+        - "M06: Comments and Reactions"
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "The ID of the comment to be deleted"
+          schema:
+            type: integer
+
+      responses:
+        "302":
+          description: "Comment deleted successfully, redirecting to article page"
+          headers:
+            Location:
+              schema:
+                type: string
+              example:
+                description: "Successful deletion, redirecting to article page"
+                value: "/articles/{article_id}"
+
+        "403":
+          description: "Forbidden, user not authorized to delete this comment"
+
+        "404":
+          description: "Comment not found"
+
+  /articles/{article}/reactions:
+    post:
+      operationId: "R604"
+      summary: "R604 - Add Reaction to Article Action"
+      description: "Add Reaction to Article Action. ACCESS: authenticated users"
+      tags:
+        - "M06: Comments and Reactions"
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "The ID of the article to which the reaction is to be added"
+          schema:
+            type: integer
+
+      requestBody:
+        description: "Reaction details to be added"
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                type:
+                  type: string
+                  description: "The type of reaction (like, love, etc.)"
+              required:
+                - type
+
+      responses:
+        "302":
+          description: "Reaction added successfully, redirecting to article page"
+          headers:
+            Location:
+              schema:
+                type: string
+              example:
+                description: "Successful reaction addition, redirecting to article page"
+                value: "/articles/{id}"
+
+        "401":
+          description: "Unauthorized, user must be logged in to add reactions"
+   
+    delete:
+      operationId: "R605"
+      summary: "R605 - Remove Reaction from Article Action"
+      description: "Remove Reaction from Article Action. ACCESS: authenticated users"
+      tags:
+        - "M06: Comments and Reactions"
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "The ID of the article from which the reaction is to be removed"
+          schema:
+            type: integer
+
+      responses:
+        "302":
+          description: "Reaction removed successfully, redirecting to article page"
+          headers:
+            Location:
+              schema:
+                type: string
+              example:
+                description: "Successful reaction removal, redirecting to article page"
+                value: "/articles/{id}"
+
+        "401":
+          description: "Unauthorized, user must be logged in to remove reactions"
+
+  
+##################### ADMINISTRATION AND STATIC PAGES 
+
+  /main-features:
+    get:
+      operationId: "R701"
+      summary: "R701 - View Main Features Static Page"
+      description: "Get Main Features Static Page. ACCESS: public"
+      tags:
+        - "M07: Administration and static pages"
+      responses:
+        "200":
+          description: "Main Features static page retrieved successfully"
+
+  /about-us:
+    get:
+      operationId: "R702"
+      summary: "R702 - View About Us Static Page"
+      description: "Get About Us Static Page. ACCESS: public"
+      tags:
+        - "M07: Administration and static pages"
+      responses:
+        "200":
+          description: "About Us static page retrieved successfully"
+  
+  /contacts:
+    get:
+      operationId: "R703"
+      summary: "R703 - View Contacts Static Page"
+      description: "Get Contacts Static Page. ACCESS: public"
+      tags:
+        - "M07: Administration and static pages"
+      responses:
+        "200":
+          description: "Contacts static page retrieved successfully"
+
+  /users:
+    get:
+      operationId: "R704"
+      summary: "R704 - View All Users (Admin)"
+      description: "Get All Users Page for Admins. ACCESS: admin users"
+      tags:
+        - "M07: Administration and static pages"
+      responses:
+        "200":
+          description: "All users retrieved successfully"
+        "403":
+          description: "Forbidden, user not authorized to view all users"
+  
+  /users/{user}/promote-admin:
+    post:
+      operationId: "R705"
+      summary: "R705 - Promote User to Admin Action"
+      description: "Promote User to Admin Action. ACCESS: admin users"
+      tags:
+        - "M07: Administration and static pages"
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "The ID of the user to be promoted to admin"
+          schema:
+            type: integer
+
+      responses:
+        "302":
+          description: "User promoted to admin successfully, redirecting to all users page"
+          headers:
+            Location:
+              schema:
+                type: string
+              example:
+                description: "Successful promotion, redirecting to all users page"
+                value: "/users"
+
+        "403":
+          description: "Forbidden, user not authorized to promote users"
+
+        "404":
+          description: "User not found"
+
+  /users/{user}/block:
+    post:
+      operationId: "R706"
+      summary: "R706 - Block User Action"
+      description: "Block User Action. ACCESS: admin users"
+      tags:
+        - "M07: Administration and static pages"
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "The ID of the user to be blocked"
+          schema:
+            type: integer
+
+      responses:
+        "302":
+          description: "User blocked successfully, redirecting to all users page"
+          headers:
+            Location:
+              schema:
+                type: string
+              example:
+                description: "Successful block, redirecting to all users page"
+                value: "/users"
+
+        "403":
+          description: "Forbidden, user not authorized to block users"
+
+        "404":
+          description: "User not found"
+    
+  /users/{user}/unblock:
+    post:
+      operationId: "R707"
+      summary: "R707 - Unblock User Action"
+      description: "Unblock User Action. ACCESS: admin users"
+      tags:
+        - "M07: Administration and static pages"
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "The ID of the user to be unblocked"
+          schema:
+            type: integer
+
+      responses:
+        "302":
+          description: "User unblocked successfully, redirecting to all users page"
+          headers:
+            Location:
+              schema:
+                type: string
+              example:
+                description: "Successful unblock, redirecting to all users page"
+                value: "/users"
+
+        "403":
+          description: "Forbidden, user not authorized to unblock users"
+
+        "404":
+          description: "User not found"
+
+  /users/stats:
+    get:
+      operationId: "R708"
+      summary: "R708 - View User Statistics (Admin)"
+      description: "Get User Statistics Page for Admins. ACCESS: admin users"
+      tags:
+        - "M07: Administration and static pages"
+      responses:
+        "200":
+          description: "User statistics retrieved successfully"
+        "403":
+          description: "Forbidden, user not authorized to view user statistics"
+
+
+##################### NEWS CARDS COMPONENT
+  
+  /api/news-cards:
+    get:
+      operationId: "R801"
+      summary: "R801 - Get News Cards Component Data"
+      description: "Get News Cards Component Data. ACCESS: public"
+      tags:
+        - "M08: News Cards Component"
+      responses:
+        "200":
+          description: "News Cards data retrieved successfully"
+
+  /api/news-cards/{id}:
+    get:
+      operationId: "R802"
+      summary: "R802 - Get Specific News Card Data"
+      description: "Get Specific News Card Data by ID. ACCESS: public"
+      tags:
+        - "M08: News Cards Component"
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "The ID of the news card to be retrieved"
+          schema:
+            type: integer
+
+      responses:
+        "200":
+          description: "Specific news card data retrieved successfully"
+        "404":
+          description: "News card not found"
+  
+  /api/news-cards/compact:
+    get:
+      operationId: "R803"
+      summary: "R803 - Get Compact News Cards Data"
+      description: "Get Compact News Cards Data. ACCESS: public"
+      tags:
+        - "M08: News Cards Component"
+      responses:
+        "200":
+          description: "Compact news cards data retrieved successfully"
+  
+  /api/news-cards/compact/{id}:
+    get:
+      operationId: "R804"
+      summary: "R804 - Get Specific Compact News Card Data"
+      description: "Get Specific Compact News Card Data by ID. ACCESS: public"
+      tags:
+        - "M08: News Cards Component"
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "The ID of the compact news card to be retrieved"
+          schema:
+            type: integer
+
+      responses:
+        "200":
+          description: "Specific compact news card data retrieved successfully"
+        "404":
+          description: "Compact news card not found"

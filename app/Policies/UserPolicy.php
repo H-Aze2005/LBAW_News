@@ -24,7 +24,7 @@ class UserPolicy
 
     public function update(User $user): bool
     {
-        return Auth::check()->id === $user->id;
+        return auth()->id() === $user->id;
     }
 
     public function delete(User $user): bool
