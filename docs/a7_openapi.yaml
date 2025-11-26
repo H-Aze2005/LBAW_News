@@ -1087,7 +1087,7 @@ paths:
 
     delete:
       operationId: "R603"
-      summary: "R603 - Delete Comment Action"
+      summary: "R603 - Soft Delete Comment Action"
       description: "Delete Comment Action. ACCESS: authenticated users"
       tags:
         - "M06: Comments and Reactions"
@@ -1566,4 +1566,3 @@ paths:
 
         "404":
           description: "Comment not found"
-          
