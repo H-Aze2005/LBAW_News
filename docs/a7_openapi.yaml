@@ -15,12 +15,14 @@ externalDocs:
 tags:
   - name: "M01: Authentication, Home, Search"
   - name: "M02: Users"
-  - name: "M03: Articles and Search"
+  - name: "M03: Articles"
   - name: "M04: Notifications and Reports"
   - name: "M05: Tags"
   - name: "M06: Comments and Reactions"
   - name: "M07: Administration and static pages"
   - name: "M08: News Cards Component"
+  - name: "M09: Reactions"
+
 
 paths:
   /login:
@@ -1115,79 +1117,6 @@ paths:
         "404":
           description: "Comment not found"
 
-  /articles/{article}/reactions:
-    post:
-      operationId: "R604"
-      summary: "R604 - Add Reaction to Article Action"
-      description: "Add Reaction to Article Action. ACCESS: authenticated users"
-      tags:
-        - "M06: Comments and Reactions"
-
-      parameters:
-        - name: id
-          in: path
-          required: true
-          description: "The ID of the article to which the reaction is to be added"
-          schema:
-            type: integer
-
-      requestBody:
-        description: "Reaction details to be added"
-        required: true
-        content:
-          application/x-www-form-urlencoded:
-            schema:
-              type: object
-              properties:
-                type:
-                  type: string
-                  description: "The type of reaction (like, love, etc.)"
-              required:
-                - type
-
-      responses:
-        "302":
-          description: "Reaction added successfully, redirecting to article page"
-          headers:
-            Location:
-              schema:
-                type: string
-              example:
-                description: "Successful reaction addition, redirecting to article page"
-                value: "/articles/{id}"
-
-        "401":
-          description: "Unauthorized, user must be logged in to add reactions"
-   
-    delete:
-      operationId: "R605"
-      summary: "R605 - Remove Reaction from Article Action"
-      description: "Remove Reaction from Article Action. ACCESS: authenticated users"
-      tags:
-        - "M06: Comments and Reactions"
-
-      parameters:
-        - name: id
-          in: path
-          required: true
-          description: "The ID of the article from which the reaction is to be removed"
-          schema:
-            type: integer
-
-      responses:
-        "302":
-          description: "Reaction removed successfully, redirecting to article page"
-          headers:
-            Location:
-              schema:
-                type: string
-              example:
-                description: "Successful reaction removal, redirecting to article page"
-                value: "/articles/{id}"
-
-        "401":
-          description: "Unauthorized, user must be logged in to remove reactions"
-
   
 ##################### ADMINISTRATION AND STATIC PAGES 
 
@@ -1417,3 +1346,224 @@ paths:
           description: "Specific compact news card data retrieved successfully"
         "404":
           description: "Compact news card not found"
+
+  /articles/{article}/reactions:
+    post:
+      operationId: "R901"
+      summary: "R901 - Add Article Reaction Action"
+      description: "Add an Article Reaction Action. ACCESS: authenticated users"
+      tags:
+        - "M09: Reactions"
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "The ID of the article to add reaction"
+          schema:
+            type: integer
+
+      requestBody:
+        description: "Reaction details to be added"
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                type:
+                  type: string
+                  description: "The type of reaction, upVote and downVote"
+              required:
+                - type
+
+      responses:
+        "302":
+          description: "Reaction added successfully, redirecting to article page"
+          headers:
+            Location:
+              schema:
+                type: string
+              example:
+                description: "Successful reaction addition, redirecting to article page"
+                value: "/articles/{id}"
+
+        "401":
+          description: "Unauthorized, user must be logged in to add article reactions"
+
+  /articles/{article}/reactions/favorite:
+    post:
+      operationId: "R902"
+      summary: "R902 - Favorite Article Reaction Action"
+      description: "Favorite an Article Reaction Action. ACCESS: authenticated users"
+      tags:
+        - "M09: Reactions"
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "The ID of the article to favorite reaction"
+          schema:
+            type: integer
+
+      responses:
+        "302":
+          description: "Favorite reaction action completed successfully, redirecting to article page"
+          headers:
+            Location:
+              schema:
+                type: string
+              example:
+                description: "Successful favorite reaction, redirecting to article page"
+                value: "/articles/{id}"
+
+        "401":
+          description: "Unauthorized, user must be logged in to favorite article reactions"
+
+        "404":
+          description: "Article not found"
+
+  /articles/{article}/reactions/unfavorite:
+    post:
+      operationId: "R903"
+      summary: "R903 - Unfavorite Article Reaction Action"
+      description: "Unfavorite an Article Reaction Action. ACCESS: authenticated users"
+      tags:
+        - "M09: Reactions"
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "The ID of the article to unfavorite reaction"
+          schema:
+            type: integer
+
+      responses:
+        "302":
+          description: "Unfavorite reaction action completed successfully, redirecting to article page"
+          headers:
+            Location:
+              schema:
+                type: string
+              example:
+                description: "Successful unfavorite reaction, redirecting to article page"
+                value: "/articles/{id}"
+
+        "401":
+          description: "Unauthorized, user must be logged in to unfavorite article reactions"
+
+        "404":
+          description: "Article not found"
+
+  /comments/{comment}/reactions:
+    post:
+      operationId: "R904"
+      summary: "R904 - Add Comment Reaction Action"
+      description: "Add a Comment Reaction Action. ACCESS: authenticated users"
+      tags:
+        - "M09: Reactions"
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "The ID of the comment to add reaction"
+          schema:
+            type: integer
+
+      requestBody:
+        description: "Reaction details to be added"
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                type:
+                  type: string
+                  description: "The type of reaction, upVote and downVote"
+              required:
+                - type
+
+      responses:
+        "302":
+          description: "Reaction added successfully, redirecting to article page"
+          headers:
+            Location:
+              schema:
+                type: string
+              example:
+                description: "Successful reaction addition, redirecting to article page"
+                value: "/articles/{article_id}"
+
+        "401":
+          description: "Unauthorized, user must be logged in to add comment reactions"
+
+  /comments/{comment}/reactions/favorite:
+    post:
+      operationId: "R905"
+      summary: "R905 - Favorite Comment Reaction Action"
+      description: "Favorite a Comment Reaction Action. ACCESS: authenticated users"
+      tags:
+        - "M09: Reactions"
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "The ID of the comment to favorite reaction"
+          schema:
+            type: integer
+
+      responses:
+        "302":
+          description: "Favorite reaction action completed successfully, redirecting to article page"
+          headers:
+            Location:
+              schema:
+                type: string
+              example:
+                description: "Successful favorite reaction, redirecting to article page"
+                value: "/articles/{article_id}"
+
+        "401":
+          description: "Unauthorized, user must be logged in to favorite comment reactions"
+
+        "404":
+          description: "Comment not found"
+
+  /comments/{comment}/reactions/unfavorite:
+    post:
+      operationId: "R906"
+      summary: "R906 - Unfavorite Comment Reaction Action"
+      description: "Unfavorite a Comment Reaction Action. ACCESS: authenticated users"
+      tags:
+        - "M09: Reactions"
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: "The ID of the comment to unfavorite reaction"
+          schema:
+            type: integer
+
+      responses:
+        "302":
+          description: "Unfavorite reaction action completed successfully, redirecting to article page"
+          headers:
+            Location:
+              schema:
+                type: string
+              example:
+                description: "Successful unfavorite reaction, redirecting to article page"
+                value: "/articles/{article_id}"
+
+        "401":
+          description: "Unauthorized, user must be logged in to unfavorite comment reactions"
+
+        "404":
+          description: "Comment not found"
+          
