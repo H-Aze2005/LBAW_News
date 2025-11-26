@@ -6,6 +6,7 @@ use App\Models\Comment;
 use App\Models\Article;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 
 class CommentController extends Controller
 {
@@ -35,10 +36,7 @@ class CommentController extends Controller
     public function update(Request $request, $id)
     {
         $comment = Comment::findOrFail($id);
-
-        // Temporário: ignorar autorização
-        // $this->authorize('update', $comment);
-
+        Gate::authorize('update-comment', $comment);
         $comment->content = $request->input('content');
         $comment->last_update = now();
         $comment->save();
@@ -50,9 +48,8 @@ class CommentController extends Controller
 
     public function destroy($id)
     {
-        $comment = Comment::findOrFail($id);
-    
-        // Marcar somente este comentário como deletado
+        $comment = Comment::findOrFail($id);  
+        Gate::authorize('delete-comment', $comment);
         $comment->update(['status' => 'deleted']);
     
         return response()->json(['success' => true]);

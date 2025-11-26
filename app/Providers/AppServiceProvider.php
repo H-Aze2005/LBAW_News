@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Policies\ArticlePolicy;
 use App\Policies\UserPolicy;
+use App\Policies\CommentPolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -28,5 +29,9 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('create-profile', [UserPolicy::class, 'create']);
         Gate::define('update-profile', [UserPolicy::class, 'update']);
         Gate::define('delete-profile', [UserPolicy::class, 'delete']);
+        Gate::define('create-comment', [CommentPolicy::class, 'create']);
+        Gate::define('update-comment', [CommentPolicy::class, 'update']);
+        Gate::define('delete-comment', [CommentPolicy::class, 'delete']);
+
     }
 }
