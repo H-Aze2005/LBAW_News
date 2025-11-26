@@ -62,7 +62,6 @@
                 id="summary" 
                 name="summary" 
                 rows="3"
-                required
                 class="w-full px-4 py-2 border rounded-xl focus:ring-2 focus:ring-black focus:outline-none"
             >{{ old('summary') }}</textarea>
             @error('summary')

@@ -81,6 +81,11 @@ $published = $user->articles->where('status', 'published');
                    class="bg-orange-600 text-white px-4 py-2 rounded hover:bg-black text-center">
                     Edit Profile
                 </a>
+
+                <form method="POST" action="{{ route('users.destroy', $user->id)}}" onsubmit="return confirm('Are you sure you want to delete your account? This action cannot be undone.');">
+                    @csrf
+                    <button type="submit">Delete Account</button>
+                </form>
     
             </div>
         @endif

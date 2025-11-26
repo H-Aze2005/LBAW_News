@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\DB;
+
 
 class UserController extends Controller
 {
@@ -88,5 +90,18 @@ class UserController extends Controller
         return view('pages.users.following', compact('user', 'following'));
     }
 
+    public function destroy($id)
+    {
+
+        $user = User::findOrFail($id);
+
+        Gate::authorize('delete', $user);
+
+        DB::select('SELECT soft_delete_user(?)', [$id]);
+
+        Auth::logout();
+
+        return redirect()->route('home')->with('success', 'Your account has been deleted and you have been logged out.');
+    }
     
 }

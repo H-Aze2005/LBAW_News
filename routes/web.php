@@ -94,6 +94,7 @@ Route::middleware(['auth'])->prefix('admin')->group(function () {
 Route::get('/users/{user}', [UserController::class, 'show'])->name('users.show');
 Route::get('/users/edit/{user}', [UserController::class, 'edit'])->name('users.edit')->middleware('auth');
 Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update')->middleware('auth');
+Route::post('/users/{user}/delete' , [UserController::class, 'destroy'])->name('users.destroy')->middleware('auth');
 Route::post('/users/{user}/follow', [UserController::class, 'follow'])->name('users.follow')->middleware('auth');
 Route::delete('/users/{user}/follow', [UserController::class, 'unfollow'])->name('users.unfollow')->middleware('auth');
 Route::get('/users/{user}/followers', [UserController::class, 'followers'])->name('users.followers');
