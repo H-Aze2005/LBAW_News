@@ -106,13 +106,11 @@
         
             <div id="comments-list">
                 @foreach($article->comments->whereNull('parent_comment_id') as $comment)
-                    @if($comment->isVisible())
-                        @include('components.comment-compact', [
-                            'comment' => $comment,
-                            'currentUser' => $currentUser,
-                            'storeRoute' => route('comments.store', $article->id)
-                        ])
-                    @endif
+                    @include('components.comment-compact', [
+                        'comment' => $comment,
+                        'currentUser' => $currentUser,
+                        'storeRoute' => route('comments.store', $article->id)
+                    ])
                 @endforeach
             </div>
         
@@ -187,40 +185,39 @@ document.addEventListener('DOMContentLoaded', function () {
     // --- COMMENT REACTIONS
     document.querySelectorAll(".comment-react").forEach(btn => {
         btn.addEventListener("click", () => {
+            const container = btn.closest('.comment-container');
+            if(container.dataset.commentStatus === 'deleted'){
+                alert('This comment is deleted and cannot be reacted to.');
+                return;
+            }
+        
             const id = btn.dataset.id;
             const type = btn.dataset.type;
-            let url;
-
-            if (type === 'favorite') {
-                const isFavorited = btn.classList.contains('bg-yellow-300');
-                url = isFavorited
+            let url = type === 'favorite'
+                ? btn.classList.contains('bg-yellow-300')
                     ? `/comments/${id}/reactions/unfavorite`
-                    : `/comments/${id}/reactions/favorite`;
-            } else {
-                url = `/comments/${id}/reactions`;
-            }
-
-            fetch(url, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': "{{ csrf_token() }}"
-                },
-                body: type === 'favorite' ? null : JSON.stringify({ type })
+                    : `/comments/${id}/reactions/favorite`
+                : `/comments/${id}/reactions`;
+        
+            fetch(url, { 
+                method:'POST', 
+                headers:{'Content-Type':'application/json','X-CSRF-TOKEN':'{{ csrf_token() }}'}, 
+                body: type==='favorite' ? null : JSON.stringify({type}) 
             })
             .then(res => res.json())
             .then(data => {
-                if (type === 'favorite') {
+                if(type==='favorite'){
                     btn.classList.toggle('bg-yellow-300');
                     btn.classList.toggle('bg-gray-100');
-                } else if (data.score !== undefined) {
-                    const scoreEl = btn.closest('.comment-container').querySelector('.comment-score');
-                    if (scoreEl) scoreEl.innerText = data.score;
+                } else if(data.score!==undefined){
+                    const scoreEl = container.querySelector('.comment-score');
+                    if(scoreEl) scoreEl.innerText = data.score;
                 }
             })
             .catch(err => console.error(err));
         });
     });
+
 
     // --- COMMENTS EVENTS
     document.addEventListener('click', function(e) {
@@ -305,14 +302,15 @@ document.addEventListener('DOMContentLoaded', function () {
             .catch(err => console.error(err));
             return;
         }
-
-        // --- DELETE 
+        // DELETE ---
         if(target.classList.contains('delete-button')) {
             const id = target.dataset.id;
             if(!confirm('Delete this comment?')) return;
         
-            const url = routeWithId(deleteRouteTemplate, id);
-            fetch(url, {
+            const container = document.querySelector(`.comment-container[data-comment-id="${id}"]`);
+            if(!container) return;
+        
+            fetch(routeWithId(deleteRouteTemplate, id), {
                 method: "DELETE",
                 headers: {
                     "Content-Type": "application/json",
@@ -321,29 +319,29 @@ document.addEventListener('DOMContentLoaded', function () {
             })
             .then(res => res.json())
             .then(data => {
-                if(data.success) {
-                    const container = document.querySelector(`.comment-container[data-comment-id="${id}"]`);
-                    if(container){
-                        const textEl = container.querySelector('.comment-text');
-                        if(textEl) textEl.remove();
-                    
-                        const textarea = container.querySelector(`textarea.edit-box[data-id="${id}"]`);
-                        if(textarea) textarea.remove();                    
-                        const saveBtn = container.querySelector(`button.save-edit[data-id="${id}"]`);
-                        if(saveBtn) saveBtn.remove();                    
-                        const cancelBtn = container.querySelector(`button.cancel-edit[data-id="${id}"]`);
-                        if(cancelBtn) cancelBtn.remove();
-                        const actions = container.querySelector('.mt-2.flex.gap-3');
-                        if(actions){
-                            actions.innerHTML = '<p class="text-gray-400 italic">Comment deleted</p>';
-                        }
+                if(data.success){
+                    container.dataset.commentStatus = 'deleted'; 
+                
+                    container.querySelectorAll(
+                        '.comment-react, .edit-box, .save-edit, .cancel-edit, .reply-button, .edit-button, .delete-button, .comment-score'
+                    ).forEach(el => el.remove());
+                
+                    const textEl = container.querySelector('.comment-text');
+                    if(textEl){
+                        textEl.textContent = 'Comment deleted';
+                        textEl.classList.add('text-gray-400', 'italic');
+                    } else {
+                        const p = document.createElement('p');
+                        p.textContent = 'Comment deleted';
+                        p.classList.add('text-gray-400', 'italic');
+                        container.prepend(p);
                     }
+                    location.reload();
                 } else {
                     alert('Could not delete comment');
                 }
             })
             .catch(err => console.error(err));
-            return;
         }
 
     });
