@@ -18,7 +18,7 @@ tags:
   - name: "M03: Articles"
   - name: "M04: Notifications and Reports"
   - name: "M05: Tags"
-  - name: "M06: Comments and Reactions"
+  - name: "M06: Comments"
   - name: "M07: Administration and static pages"
   - name: "M08: News Cards Component"
   - name: "M09: Reactions"
@@ -1002,7 +1002,7 @@ paths:
       summary: "R601 - Add Comment to Article Action"
       description: "Add Comment to Article Action. ACCESS: authenticated users"
       tags:
-        - "M06: Comments and Reactions"
+        - "M06: Comments"
 
       parameters:
         - name: id
@@ -1047,7 +1047,7 @@ paths:
       summary: "R602 - Update Comment Action"
       description: "Update Comment Action. ACCESS: authenticated users"
       tags:
-        - "M06: Comments and Reactions"
+        - "M06: Comments"
 
       parameters:
         - name: id
@@ -1090,7 +1090,7 @@ paths:
       summary: "R603 - Soft Delete Comment Action"
       description: "Delete Comment Action. ACCESS: authenticated users"
       tags:
-        - "M06: Comments and Reactions"
+        - "M06: Comments"
 
       parameters:
         - name: id
