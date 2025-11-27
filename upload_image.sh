@@ -21,7 +21,7 @@
 # Stop execution if a step fails
 set -euo pipefail
 
-IMAGE_NAME=gitlab.up.pt:5050/lbaw/lbaw25121/lbaw25121
+IMAGE_NAME=gitlab.up.pt:5050/lbaw/lbaw2526/lbaw25121
 
 # Ensure that dependencies are available
 composer install
