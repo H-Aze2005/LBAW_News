@@ -29,7 +29,7 @@ paths:
     get:
       operationId: "R101"
       summary: "R101 - Login Page"
-      description: "Get Login Form. ACCESS: public"
+      description: "Get Login Form. ACCESS: PUB"
       tags:
         - "M01: Authentication, Home, Search"
       responses:
@@ -38,7 +38,7 @@ paths:
     post:
       operationId: "R102"
       summary: "R102 - User Login Action"
-      description: "Authenticate User Action. ACCESS: public"
+      description: "Authenticate User Action. ACCESS: PUB"
       tags:
         - "M01: Authentication, Home, Search"
 
@@ -86,7 +86,7 @@ paths:
     post:
       operationId: "R103"
       summary: "R103 - User Logout Action"
-      description: "Logout User Action. ACCESS: authenticated users"
+      description: "Logout User Action. ACCESS:AUTH"
       tags:
         - "M01: Authentication, Home, Search"
       responses:
@@ -104,7 +104,7 @@ paths:
     get:
       operationId: "R104"
       summary: "R104 - Registration Page"
-      description: "Get Registration Form. ACCESS: public"
+      description: "Get Registration Form. ACCESS: PUB"
       tags:
         - "M01: Authentication, Home, Search"
       responses:
@@ -113,7 +113,7 @@ paths:
     post:
       operationId: "R105"
       summary: "R105 - User Registration Action"
-      description: "Register New User Action. ACCESS: public"
+      description: "Register New User Action. ACCESS: PUB"
       tags:
         - "M01: Authentication, Home, Search"
 
@@ -163,7 +163,7 @@ paths:
     get:
       operationId: "R106"
       summary: "R106 - Homepage"
-      description: "Get Homepage. ACCESS: public"
+      description: "Get Homepage. ACCESS: PUB"
       tags:
         - "M01: Authentication, Home, Search"
       responses:
@@ -182,7 +182,7 @@ paths:
     get:
       operationId: "R107"
       summary: "R107 - Search Articles"
-      description: "Search Articles by keywords. ACCESS: public"
+      description: "Search Articles by keywords. ACCESS: PUB"
       tags:
         - "M01: Authentication, Home, Search"
 
@@ -202,7 +202,7 @@ paths:
     get:
       operationId: "R108"
       summary: "R108 - API Search Articles"
-      description: "Search Articles by keywords via API. ACCESS: public"
+      description: "Search Articles by keywords via API. ACCESS: PUB"
       tags:
         - "M01: Authentication, Home, Search"
 
@@ -224,7 +224,7 @@ paths:
     get:
       operationId: "R201"
       summary: "R201 - View User Profile"
-      description: "Get User Profile Page. ACCESS: public"
+      description: "Get User Profile Page. ACCESS: PUB"
       tags:
         - "M02: Users"
 
@@ -247,7 +247,7 @@ paths:
     get:
       operationId: "R202"
       summary: "R202 - Edit User Profile Page"
-      description: "Get Edit User Profile Form. ACCESS: authenticated users"
+      description: "Get Edit User Profile Form. ACCESS:OWN"
       tags:
         - "M02: Users"
 
@@ -270,7 +270,7 @@ paths:
     put:
       operationId: "R203"
       summary: "R203 - Update User Profile Action"
-      description: "Update User Profile Action. ACCESS: authenticated users"
+      description: "Update User Profile Action. ACCESS:AUTH"
       tags:
         - "M02: Users"
 
@@ -315,7 +315,7 @@ paths:
     post:
       operationId: "R204"
       summary: "R204 - Follow/Unfollow User Action"
-      description: "Follow a User Action. ACCESS: authenticated users"
+      description: "Follow a User Action. ACCESS:AUTH"
       tags:
         - "M02: Users"
 
@@ -346,7 +346,7 @@ paths:
     delete:
       operationId: "R205"
       summary: "R205 - Unfollow User Action"
-      description: "Unfollow a User Action. ACCESS: authenticated users"
+      description: "Unfollow a User Action. ACCESS:OWN"
       tags:
         - "M02: Users"
 
@@ -380,7 +380,7 @@ paths:
     get:
       operationId: "R206"
       summary: "R206 - View User Followers"
-      description: "Get list of followers for a user. ACCESS: public"
+      description: "Get list of followers for a user. ACCESS: PUB"
       tags:
         - "M02: Users"
 
@@ -402,7 +402,7 @@ paths:
     get:
       operationId: "R207"
       summary: "R207 - View Followed Users"
-      description: "Get list of users being followed by a user. ACCESS: public"
+      description: "Get list of users being followed by a user. ACCESS: PUB"
       tags:
         - "M02: Users"
 
@@ -426,7 +426,7 @@ paths:
     get:
       operationId: "R301"
       summary: "R301 - View Articles Feed"
-      description: "Get Articles. ACCESS: public"
+      description: "Get Articles. ACCESS: PUB"
       tags:
         - "M03: Articles"
       responses:
@@ -435,7 +435,7 @@ paths:
     post:
       operationId: "R302"
       summary: "R302 - Store Article Action"
-      description: "Store Article Action. ACCESS: authenticated users"
+      description: "Store Article Action. ACCESS:AUTH"
       tags:
         - "M03: Articles"
       requestBody:
@@ -480,7 +480,7 @@ paths:
     get:
       operationId: "R303"
       summary: "R303 - View Article"
-      description: "Get Article Page. ACCESS: public"
+      description: "Get Article Page. ACCESS: PUB"
       tags:
         - "M03: Articles"
 
@@ -502,7 +502,7 @@ paths:
     get:
       operationId: "R304"
       summary: "R304 - Create Article Page"
-      description: "Get Create Article Form. ACCESS: authenticated users"
+      description: "Get Create Article Form. ACCESS:AUTH"
       tags:
         - "M03: Articles"
       responses:
@@ -514,7 +514,7 @@ paths:
     get:
       operationId: "R305"
       summary: "R305 - Edit Article Page"
-      description: "Get Edit Article Form. ACCESS: authenticated users"
+      description: "Get Edit Article Form. ACCESS:OWN"
       tags:
         - "M03: Articles"
 
@@ -536,7 +536,7 @@ paths:
     put:
       operationId: "R306"
       summary: "R306 - Update Article Action"
-      description: "Update Article Action. ACCESS: authenticated users"
+      description: "Update Article Action. ACCESS:AUTH"
       tags:
         - "M03: Articles"
 
@@ -586,7 +586,7 @@ paths:
     get:
       operationId: "R307"
       summary: "R307 - Search Articles"
-      description: "Search Articles by keywords. ACCESS: public"
+      description: "Search Articles by keywords. ACCESS: PUB"
       tags:
         - "M03: Articles"
 
@@ -606,7 +606,7 @@ paths:
     delete:
       operationId: "R308"
       summary: "R308 - Delete Article Action"
-      description: "Delete Article Action. ACCESS: authenticated users"
+      description: "Delete Article Action. ACCESS:OWN, ADM"
       tags:
         - "M03: Articles"
 
@@ -639,7 +639,7 @@ paths:
     post:
       operationId: "R309"
       summary: "R309 - Favorite/Unfavorite Article Action"
-      description: "Favorite an Article Action. ACCESS: authenticated users"
+      description: "Favorite an Article Action. ACCESS:AUTH"
       tags:
         - "M03: Articles"
 
@@ -670,7 +670,7 @@ paths:
     delete:
       operationId: "R310"
       summary: "R310 - Unfavorite Article Action"
-      description: "Unfavorite an Article Action. ACCESS: authenticated users"
+      description: "Unfavorite an Article Action. ACCESS:OWN"
       tags:
         - "M03: Articles"
 
@@ -705,7 +705,7 @@ paths:
     get:
       operationId: "R401"
       summary: "R401 - View Notifications"
-      description: "Get Notifications Page. ACCESS: authenticated users"
+      description: "Get Notifications Page. ACCESS:AUTH"
       tags:
         - "M04: Notifications and Reports"
       responses:
@@ -718,7 +718,7 @@ paths:
     post:
       operationId: "R402"
       summary: "R402 - Mark Notification as Read Action"
-      description: "Mark Notification as Read Action. ACCESS: authenticated users"
+      description: "Mark Notification as Read Action. ACCESS:AUTH"
       tags:
         - "M04: Notifications and Reports"
 
@@ -751,7 +751,7 @@ paths:
     post:
       operationId: "R403"
       summary: "R403 - Mark All Notifications as Read Action"
-      description: "Mark All Notifications as Read Action. ACCESS: authenticated users"
+      description: "Mark All Notifications as Read Action. ACCESS:AUTH"
       tags:
         - "M04: Notifications and Reports"
 
@@ -773,7 +773,7 @@ paths:
     post:
       operationId: "R404"
       summary: "R404 - Submit Report Action"
-      description: "Submit Report Action. ACCESS: authenticated users"
+      description: "Submit Report Action. ACCESS:AUTH"
       tags:
         - "M04: Notifications and Reports"
 
@@ -817,7 +817,7 @@ paths:
     get:
       operationId: "R405"
       summary: "R405 - View Reports (Admin)"
-      description: "Get Reports Page for Admins. ACCESS: admin users"
+      description: "Get Reports Page for Admins. ACCESS: ADM"
       tags:
         - "M04: Notifications and Reports"
       responses:
@@ -830,7 +830,7 @@ paths:
     put:
       operationId: "R406"
       summary: "R406 - Resolve Report Action (Admin)"
-      description: "Resolve Report Action for Admins. ACCESS: admin users"
+      description: "Resolve Report Action for Admins. ACCESS: ADM"
       tags:
         - "M04: Notifications and Reports"
 
@@ -864,7 +864,7 @@ paths:
     get:
       operationId: "R500"
       summary: "R500 - View All Tags"
-      description: "Get All Tags Page. ACCESS: public"
+      description: "Get All Tags Page. ACCESS: PUB"
       tags:
         - "M05: Tags"
       responses:
@@ -875,7 +875,7 @@ paths:
     get:
       operationId: "R501"
       summary: "R501 - View Articles by Tag"
-      description: "Get Articles by Tag Page. ACCESS: public"
+      description: "Get Articles by Tag Page. ACCESS: PUB"
       tags:
         - "M05: Tags"
 
@@ -897,7 +897,7 @@ paths:
     post:
       operationId: "R502"
       summary: "R502 - Propose New Tag Action"
-      description: "Propose New Tag Action. ACCESS: authenticated users"
+      description: "Propose New Tag Action. ACCESS:AUTH"
       tags:
         - "M05: Tags"
 
@@ -933,7 +933,7 @@ paths:
     post:
       operationId: "R503"
       summary: "R503 - Follow/Unfollow Tag Action"
-      description: "Follow a Tag Action. ACCESS: authenticated users"
+      description: "Follow a Tag Action. ACCESS:AUTH"
       tags:
         - "M05: Tags"
 
@@ -965,7 +965,7 @@ paths:
     delete:
       operationId: "R504"
       summary: "R504 - Unfollow Tag Action"
-      description: "Unfollow a Tag Action. ACCESS: authenticated users"
+      description: "Unfollow a Tag Action. ACCESS:OWN"
       tags:
         - "M05: Tags"
 
@@ -1000,7 +1000,7 @@ paths:
     post:
       operationId: "R601"
       summary: "R601 - Add Comment to Article Action"
-      description: "Add Comment to Article Action. ACCESS: authenticated users"
+      description: "Add Comment to Article Action. ACCESS:AUTH"
       tags:
         - "M06: Comments"
 
@@ -1045,7 +1045,7 @@ paths:
     put:
       operationId: "R602"
       summary: "R602 - Update Comment Action"
-      description: "Update Comment Action. ACCESS: authenticated users"
+      description: "Update Comment Action. ACCESS:AUTH"
       tags:
         - "M06: Comments"
 
@@ -1088,7 +1088,7 @@ paths:
     delete:
       operationId: "R603"
       summary: "R603 - Soft Delete Comment Action"
-      description: "Delete Comment Action. ACCESS: authenticated users"
+      description: "Delete Comment Action. ACCESS:OWN, ADM"
       tags:
         - "M06: Comments"
 
@@ -1124,7 +1124,7 @@ paths:
     get:
       operationId: "R701"
       summary: "R701 - View Main Features Static Page"
-      description: "Get Main Features Static Page. ACCESS: public"
+      description: "Get Main Features Static Page. ACCESS: PUB"
       tags:
         - "M07: Administration and static pages"
       responses:
@@ -1135,7 +1135,7 @@ paths:
     get:
       operationId: "R702"
       summary: "R702 - View About Us Static Page"
-      description: "Get About Us Static Page. ACCESS: public"
+      description: "Get About Us Static Page. ACCESS: PUB"
       tags:
         - "M07: Administration and static pages"
       responses:
@@ -1146,7 +1146,7 @@ paths:
     get:
       operationId: "R703"
       summary: "R703 - View Contacts Static Page"
-      description: "Get Contacts Static Page. ACCESS: public"
+      description: "Get Contacts Static Page. ACCESS: PUB"
       tags:
         - "M07: Administration and static pages"
       responses:
@@ -1157,7 +1157,7 @@ paths:
     get:
       operationId: "R704"
       summary: "R704 - View All Users (Admin)"
-      description: "Get All Users Page for Admins. ACCESS: admin users"
+      description: "Get All Users Page for Admins. ACCESS: ADM"
       tags:
         - "M07: Administration and static pages"
       responses:
@@ -1170,7 +1170,7 @@ paths:
     post:
       operationId: "R705"
       summary: "R705 - Promote User to Admin Action"
-      description: "Promote User to Admin Action. ACCESS: admin users"
+      description: "Promote User to Admin Action. ACCESS: ADM"
       tags:
         - "M07: Administration and static pages"
 
@@ -1203,7 +1203,7 @@ paths:
     post:
       operationId: "R706"
       summary: "R706 - Block User Action"
-      description: "Block User Action. ACCESS: admin users"
+      description: "Block User Action. ACCESS: ADM"
       tags:
         - "M07: Administration and static pages"
 
@@ -1236,7 +1236,7 @@ paths:
     post:
       operationId: "R707"
       summary: "R707 - Unblock User Action"
-      description: "Unblock User Action. ACCESS: admin users"
+      description: "Unblock User Action. ACCESS: ADM"
       tags:
         - "M07: Administration and static pages"
 
@@ -1269,7 +1269,7 @@ paths:
     get:
       operationId: "R708"
       summary: "R708 - View User Statistics (Admin)"
-      description: "Get User Statistics Page for Admins. ACCESS: admin users"
+      description: "Get User Statistics Page for Admins. ACCESS: ADM"
       tags:
         - "M07: Administration and static pages"
       responses:
@@ -1285,7 +1285,7 @@ paths:
     get:
       operationId: "R801"
       summary: "R801 - Get News Cards Component Data"
-      description: "Get News Cards Component Data. ACCESS: public"
+      description: "Get News Cards Component Data. ACCESS: PUB"
       tags:
         - "M08: News Cards Component"
       responses:
@@ -1296,7 +1296,7 @@ paths:
     get:
       operationId: "R802"
       summary: "R802 - Get Specific News Card Data"
-      description: "Get Specific News Card Data by ID. ACCESS: public"
+      description: "Get Specific News Card Data by ID. ACCESS: PUB"
       tags:
         - "M08: News Cards Component"
 
@@ -1318,7 +1318,7 @@ paths:
     get:
       operationId: "R803"
       summary: "R803 - Get Compact News Cards Data"
-      description: "Get Compact News Cards Data. ACCESS: public"
+      description: "Get Compact News Cards Data. ACCESS: PUB"
       tags:
         - "M08: News Cards Component"
       responses:
@@ -1329,7 +1329,7 @@ paths:
     get:
       operationId: "R804"
       summary: "R804 - Get Specific Compact News Card Data"
-      description: "Get Specific Compact News Card Data by ID. ACCESS: public"
+      description: "Get Specific Compact News Card Data by ID. ACCESS: PUB"
       tags:
         - "M08: News Cards Component"
 
@@ -1351,7 +1351,7 @@ paths:
     post:
       operationId: "R901"
       summary: "R901 - Add Article Reaction Action"
-      description: "Add an Article Reaction Action. ACCESS: authenticated users"
+      description: "Add an Article Reaction Action. ACCESS:AUTH"
       tags:
         - "M09: Reactions"
 
@@ -1395,7 +1395,7 @@ paths:
     post:
       operationId: "R902"
       summary: "R902 - Favorite Article Reaction Action"
-      description: "Favorite an Article Reaction Action. ACCESS: authenticated users"
+      description: "Favorite an Article Reaction Action. ACCESS:AUTH"
       tags:
         - "M09: Reactions"
 
@@ -1428,7 +1428,7 @@ paths:
     post:
       operationId: "R903"
       summary: "R903 - Unfavorite Article Reaction Action"
-      description: "Unfavorite an Article Reaction Action. ACCESS: authenticated users"
+      description: "Unfavorite an Article Reaction Action. ACCESS:AUTH"
       tags:
         - "M09: Reactions"
 
@@ -1461,7 +1461,7 @@ paths:
     post:
       operationId: "R904"
       summary: "R904 - Add Comment Reaction Action"
-      description: "Add a Comment Reaction Action. ACCESS: authenticated users"
+      description: "Add a Comment Reaction Action. ACCESS:AUTH"
       tags:
         - "M09: Reactions"
 
@@ -1505,7 +1505,7 @@ paths:
     post:
       operationId: "R905"
       summary: "R905 - Favorite Comment Reaction Action"
-      description: "Favorite a Comment Reaction Action. ACCESS: authenticated users"
+      description: "Favorite a Comment Reaction Action. ACCESS:AUTH"
       tags:
         - "M09: Reactions"
 
@@ -1538,7 +1538,7 @@ paths:
     post:
       operationId: "R906"
       summary: "R906 - Unfavorite Comment Reaction Action"
-      description: "Unfavorite a Comment Reaction Action. ACCESS: authenticated users"
+      description: "Unfavorite a Comment Reaction Action. ACCESS:AUTH"
       tags:
         - "M09: Reactions"
 
