@@ -270,7 +270,7 @@ paths:
     put:
       operationId: "R203"
       summary: "R203 - Update User Profile Action"
-      description: "Update User Profile Action. ACCESS:AUTH"
+      description: "Update User Profile Action. ACCESS:OWN"
       tags:
         - "M02: Users"
 
@@ -510,6 +510,7 @@ paths:
           description: "Create article form retrieved successfully"
         "401":
           description: "Unauthorized, user must be logged in to create articles"
+
   /articles/edit/{article}:
     get:
       operationId: "R305"
@@ -536,7 +537,7 @@ paths:
     put:
       operationId: "R306"
       summary: "R306 - Update Article Action"
-      description: "Update Article Action. ACCESS:AUTH"
+      description: "Update Article Action. ACCESS:OWN"
       tags:
         - "M03: Articles"
 
