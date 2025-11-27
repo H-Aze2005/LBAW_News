@@ -4,7 +4,7 @@
     <div class="text-center">
         <h1 class="text-4xl font-bold text-gray-800 mb-6">Contact Us</h1>
         <p class="text-lg text-gray-600 leading-relaxed">
-            Have questions, feedback, or just want to say hello? We'd love to hear from you! Reach out to us using the form below or through our contact details.
+            Connecting communities through news, giving voices to local stories and hosting meaningful conversations on topics that impact people's lives.
         </p>
     </div>
 
@@ -15,9 +15,7 @@
                 Feel free to contact us via email or phone. Our team is here to assist you with any inquiries or concerns.
             </p>
             <ul class="text-gray-600 leading-relaxed">
-                <li><strong>Email:</strong> support@newshive.com</li>
-                <li><strong>Phone:</strong> </li>
-                
+                <li><strong>Email:</strong> support@newshive.com</li>          
             </ul>
         </div>  
 </section>
