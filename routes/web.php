@@ -30,9 +30,9 @@ Route::get('/articles/search', [ArticleController::class, 'search'])->name('arti
 Route::get('/articles/create', [ArticleController::class, 'create'])->name('articles.create')->middleware('auth');
 Route::post('/articles', [ArticleController::class, 'store'])->name('articles.store')->middleware('auth');
 Route::resource('articles', ArticleController::class)->except(['index']);
-Route::delete('/articles/delete/{article}', [ArticleController::class, 'destroy'])->name('articles.destroy')->middleware('auth');
-Route::get('/articles/edit/{article}', [ArticleController::class, 'edit'])->name('articles.edit')->middleware('auth');
-Route::get('/articles/{article}', [ArticleController::class, 'show'])->name('articles.show');
+// Route::delete('/articles/delete/{article}', [ArticleController::class, 'destroy'])->name('articles.destroy')->middleware('auth');
+// Route::get('/articles/edit/{article}', [ArticleController::class, 'edit'])->name('articles.edit')->middleware('auth');
+// Route::get('/articles/{article}', [ArticleController::class, 'show'])->name('articles.show');
 
 // News Cards (lightweight article listings)
 Route::get('/api/news-cards', [NewsCardController::class, 'index'])->name('news-cards.index');
