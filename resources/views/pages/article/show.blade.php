@@ -54,7 +54,23 @@
                 <p class="text-gray-700">{{ $article->summary }}</p>
             </div>
             @endif
-        
+
+            {{-- Tags --}}
+            @if($currentUser && $currentUser->id === $article->author_id)
+            <div class="mt-6">
+                <input type="text" id="new-tag-name" placeholder="New tag" class="w-full p-3 border rounded mb-2">
+                <button id="submit-tag" class="bg-green-600 text-white px-4 py-2 rounded">Add Tag</button>
+            </div>
+            @endif
+
+            <div class="mt-4 flex flex-wrap gap-2 article-tags">
+                @foreach($article->tags as $tag)
+                    <a href="{{ route('tags.show', $tag->id) }}" class="px-3 py-1 rounded-full bg-gray-200 text-gray-700 hover:bg-gray-300 transition">
+                        {{ $tag->name }}
+                    </a>
+                @endforeach
+            </div>
+
         {{-- Content --}}
         <section class="p-6 prose prose-lg text-gray-700">
             {!! nl2br(e($article->content)) !!}
@@ -142,6 +158,39 @@ document.addEventListener('DOMContentLoaded', function () {
     const storeRouteTemplate = "{{ route('comments.store', $article->id) }}";
     const updateRouteTemplate = "{{ route('comments.update', ['comment' => 'COMMENT_ID']) }}";
     const deleteRouteTemplate = "{{ route('comments.destroy', ['comment' => 'COMMENT_ID']) }}";
+
+    const submitTagBtn = document.getElementById('submit-tag');
+    const newTagInput = document.getElementById('new-tag-name');
+    // TAG ADDITION
+    if(submitTagBtn){
+        submitTagBtn.addEventListener('click', () => {
+            const name = newTagInput.value.trim();
+            if(!name) return alert('Tag name cannot be empty');
+
+            fetch("{{ route('articles.addTag', $article->id) }}", {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({ name })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(data.success){
+                    const tagContainer = document.querySelector('.article-tags');
+                    const span = document.createElement('a');
+                    span.href = "/tags/" + data.tag.id;
+                    span.classList.add('px-3','py-1','rounded-full','bg-gray-200','text-gray-700','hover:bg-gray-300','transition');
+                    span.textContent = data.tag.name;
+                    tagContainer.appendChild(span);
+
+                    newTagInput.value = '';
+                }
+            })
+            .catch(err => console.error(err));
+        });
+    }
 
     function routeWithId(template, id) {
         return template.replace('COMMENT_ID', id);
