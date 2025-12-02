@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Article;
+use App\Models\Tag;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -140,5 +141,32 @@ class ArticleController extends Controller
             ->paginate(10);
         
         return view('pages.articles.search', compact('articles', 'query'));
+    }
+    public function addTag(Request $request, $articleId)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+        ]);
+
+        $article = Article::findOrFail($articleId);
+        $user = Auth::user();
+
+
+        $tag = Tag::firstOrCreate(
+            ['name' => $request->name],
+            [
+                'description' => $request->description ?? '',
+                'created_by' => $user->id,
+                'requires_trust_score' => false,
+                'created_at' => now(),
+            ]
+        );
+
+        $article->tags()->syncWithoutDetaching([$tag->id]);
+
+        return response()->json([
+            'success' => true,
+            'tag' => $tag,
+        ]);
     }
 }
