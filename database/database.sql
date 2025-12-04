@@ -56,6 +56,7 @@ CREATE TABLE users (
     profile_banner_id INTEGER REFERENCES image(id) ON UPDATE CASCADE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT now(),
     last_login TIMESTAMP WITH TIME ZONE,
+    remember_token VARCHAR(100),
     CHECK (last_login IS NULL OR created_at <= last_login)
 );
 

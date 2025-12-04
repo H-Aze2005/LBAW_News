@@ -46,9 +46,12 @@ class LoginController extends Controller
             'email' => ['required', 'email'],
             'password' => ['required'],
         ]);
+        
+        // Check if remember me checkbox is checked
+        $remember = $request->has('remember') && $request->input('remember') == '1';
  
         // Attempt to authenticate and log in the user.
-        if (Auth::attempt($credentials, $request->filled('remember'))) {
+        if (Auth::attempt($credentials, $remember)) {
             $user = Auth::user();
             
             // Check if user is blocked or deleted

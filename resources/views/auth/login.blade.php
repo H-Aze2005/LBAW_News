@@ -41,8 +41,8 @@
             </div>
 
             <div class="flex items-center justify-between">
-                <label class="flex items-center text-sm text-gray-700 dark:text-gray-300">
-                    <input type="checkbox" name="remember" value="1" @checked(old('remember')) class="rounded border-gray-300 dark:border-gray-700 text-orange-500 focus:ring-orange-500">
+                <label for="remember" class="flex items-center text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
+                    <input type="checkbox" id="remember" name="remember" value="1" @checked(old('remember')) class="rounded border-gray-300 dark:border-gray-700 text-orange-500 focus:ring-orange-500">
                     <span class="ml-2">Remember me</span>
                 </label>
                 <a href="#" class="text-sm text-orange-500 hover:underline">Forgot password?</a>
