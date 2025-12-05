@@ -75,6 +75,61 @@
         <section class="p-6 prose prose-lg text-gray-700">
             {!! nl2br(e($article->content)) !!}
         </section>
+
+        {{-- Trust Score Analysis --}}
+        @if($article->trustAnalysis)
+        @php
+            $score = $article->trustAnalysis->score;
+            if($score >= 85) {
+                $borderColor = 'border-green-600';
+                $bgColor = 'bg-green-50';
+                $badgeColor = 'bg-green-600';
+                $textColor = 'text-green-800';
+                $trustLevel = 'Excellent Trust';
+            } elseif($score >= 70) {
+                $borderColor = 'border-green-400';
+                $bgColor = 'bg-green-50';
+                $badgeColor = 'bg-green-400';
+                $textColor = 'text-green-700';
+                $trustLevel = 'High Trust';
+            } elseif($score >= 50) {
+                $borderColor = 'border-yellow-500';
+                $bgColor = 'bg-yellow-50';
+                $badgeColor = 'bg-yellow-500';
+                $textColor = 'text-yellow-700';
+                $trustLevel = 'Moderate Trust';
+            } elseif($score >= 30) {
+                $borderColor = 'border-orange-500';
+                $bgColor = 'bg-orange-50';
+                $badgeColor = 'bg-orange-500';
+                $textColor = 'text-orange-700';
+                $trustLevel = 'Low Trust';
+            } else {
+                $borderColor = 'border-red-500';
+                $bgColor = 'bg-red-50';
+                $badgeColor = 'bg-red-500';
+                $textColor = 'text-red-700';
+                $trustLevel = 'Very Low Trust';
+            }
+        @endphp
+        <div class="mx-6 mb-6 p-4 {{ $bgColor }} border-l-4 {{ $borderColor }} rounded-lg">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-lg font-bold {{ $textColor }}">Trust Score Analysis</h3>
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl font-bold {{ $textColor }}">{{ $score }}/100</span>
+                    <span class="px-3 py-1 {{ $badgeColor }} text-white text-sm font-semibold rounded-full">
+                        {{ $trustLevel }}
+                    </span>
+                </div>
+            </div>
+            <p class="text-gray-700 leading-relaxed">
+                {{ $article->trustAnalysis->description }}
+            </p>
+            <p class="text-xs text-gray-500 mt-3">
+                AI-analyzed on {{ $article->trustAnalysis->created_at->format('F j, Y \a\t g:i A') }}
+            </p>
+        </div>
+        @endif
         
         {{-- Reactions --}}
         <div class="p-6 border-t border-gray-200 flex items-center gap-4">

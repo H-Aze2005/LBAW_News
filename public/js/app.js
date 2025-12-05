@@ -357,3 +357,52 @@ function toggleModal(modalId) {
         modal.classList.remove('hidden');
     }
 }
+
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('article-form');
+    const statusSelect = document.getElementById('status');
+    const contentTextarea = document.getElementById('content');
+    const loadingPopup = document.getElementById('loading-popup');
+
+    if (!form || !loadingPopup) return;
+
+    // Get original values from data attributes
+    const originalStatus = form.dataset.originalStatus;
+    const requiresTrust = form.dataset.requiresTrust === '1';
+    let originalContent = '';
+    
+    try {
+        originalContent = form.dataset.originalContent ? atob(form.dataset.originalContent) : '';
+    } catch (e) {
+        console.error('Error decoding original content:', e);
+    }
+
+    form.addEventListener('submit', function() {
+        // Only check if article requires trust score and is being published
+        if (!requiresTrust || !statusSelect || statusSelect.value !== 'published') {
+            return;
+        }
+
+        let shouldShowPopup = false;
+
+        // Show popup when publishing for the first time
+        if (!originalStatus || originalStatus !== 'published') {
+            shouldShowPopup = true;
+        }
+        // Show popup if content changed significantly on already published article
+        else if (contentTextarea && originalContent) {
+            const currentContent = contentTextarea.value || '';
+            const oldLength = originalContent.length;
+            const newLength = currentContent.length;
+            
+            if (oldLength > 0) {
+                const lengthDiff = Math.abs(oldLength - newLength) / oldLength;
+                shouldShowPopup = lengthDiff > 0.05; // More than 5% change
+            }
+        }
+
+        if (shouldShowPopup) {
+            loadingPopup.classList.remove('hidden');
+        }
+    });
+});

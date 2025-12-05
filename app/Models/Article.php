@@ -7,11 +7,17 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use App\Services\TrustScoreService;
 
 class Article extends Model
 {
     // Disable default created_at and updated_at timestamps
     public $timestamps = false;
+
+    /**
+     * Temporary flag for trust score regeneration (not saved to database)
+     */
+    public bool $needsTrustRegeneration = false;
 
     /**
      * The table associated with the model.
@@ -134,5 +140,69 @@ class Article extends Model
     public function incrementViewCount(): void
     {
         $this->increment('view_count');
+    }
+
+    /**
+     * Check if the content has changed significantly.
+     * Uses 5% character length difference as threshold.
+     *
+     * @param string $oldContent
+     * @param string $newContent
+     * @return bool
+     */
+    public function hasContentChangedSignificantly(string $oldContent, string $newContent): bool
+    {
+        $oldLength = strlen($oldContent);
+        $newLength = strlen($newContent);
+        
+        if ($oldLength === 0) {
+            return $newLength > 0;
+        }
+
+        // Check if content length differs by more than 5%
+        $lengthDiff = abs($oldLength - $newLength) / $oldLength;
+        
+        return $lengthDiff > 0.05;
+    }
+
+    /**
+     * On article update generate trust score.
+     */
+    protected static function booted(): void
+    {
+        // Listen for article updates (after they're saved)
+        static::updated(function (Article $article) {
+            $trustScoreService = app(TrustScoreService::class);
+            
+            // Only proceed if article is published and requires trust score
+            if ($article->status !== 'published' || !$trustScoreService->requiresTrustScore($article)) {
+                return;
+            }
+
+            $shouldRegenerate = false;
+
+            // Check if content changed significantly
+            if ($article->wasChanged('content')) {
+                $oldContent = $article->getOriginal('content') ?? '';
+                $newContent = $article->content;
+                
+                if ($article->hasContentChangedSignificantly($oldContent, $newContent)) {
+                    $shouldRegenerate = true;
+                }
+            }
+            
+            // Also check if just published (status change to published)
+            if ($article->wasChanged('status')) {
+                $originalStatus = $article->getOriginal('status');
+                if ($originalStatus !== 'published' && $article->status === 'published') {
+                    $shouldRegenerate = true;
+                }
+            }
+
+            // Regenerate trust score if needed
+            if ($shouldRegenerate) {
+                $trustScoreService->generateTrustScore($article, true);
+            }
+        });
     }
 }
