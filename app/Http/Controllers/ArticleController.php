@@ -83,10 +83,12 @@ class ArticleController extends Controller
             $article->tags()->attach($validated['tags']);
         }
 
-        // Generate trust score if needed (for published articles)
+        // Generate trust score if needed (handled by model events after tags are attached)
         if ($validated['status'] === 'published') {
             $trustScoreService = app(TrustScoreService::class);
-            $trustScoreService->generateTrustScoreIfNeeded($article);
+            if ($trustScoreService->requiresTrustScore($article)) {
+                $trustScoreService->generateTrustScore($article);
+            }
         }
 
         return redirect()->route('articles.show', $article->id)
@@ -123,11 +125,6 @@ class ArticleController extends Controller
         $article->update(array_merge($validated, [
             'last_update' => now(),
         ]));
-
-        if ($article->status !== $validated['status'] && $validated['status'] === 'published') {
-            $trustScoreService = app(TrustScoreService::class);
-            $trustScoreService->generateTrustScoreIfNeeded($article);
-        }
 
         return redirect()->route('articles.show', $article->id)
             ->with('success', 'Article updated successfully!');

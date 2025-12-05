@@ -10,18 +10,24 @@ use Illuminate\Support\Facades\Log;
 class TrustScoreService
 {
     /**
-     * Generate trust score for an article
+     * Generate or regenerate trust score for an article
      *
      * @param Article $article
+     * @param bool $forceRegenerate Whether to delete existing analysis and create new
      * @return TrustAnalysis|null
      */
-    public function generateTrustScore(Article $article): ?TrustAnalysis
+    public function generateTrustScore(Article $article, bool $forceRegenerate = false): ?TrustAnalysis
     {
         try {
-            // Check if article already has a trust analysis
+            // Check if we need to regenerate
             if ($article->trustAnalysis()->exists()) {
-                Log::info("Article {$article->id} already has a trust analysis");
-                return $article->trustAnalysis;
+                if ($forceRegenerate) {
+                    Log::info("Regenerating trust analysis for article {$article->id}");
+                    $article->trustAnalysis()->delete();
+                } else {
+                    Log::info("Article {$article->id} already has a trust analysis");
+                    return $article->trustAnalysis;
+                }
             }
 
             // Prepare the prompt for Gemini
@@ -184,21 +190,5 @@ PROMPT;
     {
         // Check if any of the article's tags require trust score
         return $article->tags()->where('requires_trust_score', true)->exists();
-    }
-
-    /**
-     * Generate trust score if the article requires it
-     *
-     * @param Article $article
-     * @return TrustAnalysis|null
-     */
-    public function generateTrustScoreIfNeeded(Article $article): ?TrustAnalysis
-    {
-        if (!$this->requiresTrustScore($article)) {
-            Log::info("Article {$article->id} does not require trust score");
-            return null;
-        }
-
-        return $this->generateTrustScore($article);
     }
 }
