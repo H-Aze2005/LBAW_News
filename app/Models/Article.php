@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use App\Services\TrustScoreService;
 
 class Article extends Model
 {
@@ -134,5 +135,20 @@ class Article extends Model
     public function incrementViewCount(): void
     {
         $this->increment('view_count');
+    }
+
+    /**
+     * On article update generate trust score.
+     */
+    protected static function booted(): void
+    {
+        // Listen for article updates
+        static::updated(function (Article $article) {
+            // Check if status changed to 'published'
+            if ($article->isDirty('status') && $article->status === 'published') {
+                // Generate trust score if needed
+                app(TrustScoreService::class)->generateTrustScoreIfNeeded($article);
+            }
+        });
     }
 }

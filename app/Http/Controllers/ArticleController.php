@@ -7,6 +7,7 @@ use App\Models\Tag;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use App\Services\TrustScoreService;
 
 class ArticleController extends Controller
 {
@@ -60,6 +61,8 @@ class ArticleController extends Controller
             'content' => 'required|string',
             'cover_img_id' => 'nullable|exists:image,id',
             'status' => 'required|in:draft,published',
+            'tags' => 'nullable|array',
+            'tags.*' => 'exists:tag,id',
         ]);
 
         $article = Article::create([
@@ -73,6 +76,18 @@ class ArticleController extends Controller
             'created_at' => now(),
             'publish_date' => $validated['status'] === 'published' ? now() : null,
         ]);
+
+
+        // Attach tags if provided
+        if (!empty($validated['tags'])) {
+            $article->tags()->attach($validated['tags']);
+        }
+
+        // Generate trust score if needed (for published articles)
+        if ($validated['status'] === 'published') {
+            $trustScoreService = app(TrustScoreService::class);
+            $trustScoreService->generateTrustScoreIfNeeded($article);
+        }
 
         return redirect()->route('articles.show', $article->id)
             ->with('success', 'Article created successfully!');
@@ -108,6 +123,11 @@ class ArticleController extends Controller
         $article->update(array_merge($validated, [
             'last_update' => now(),
         ]));
+
+        if ($article->status !== $validated['status'] && $validated['status'] === 'published') {
+            $trustScoreService = app(TrustScoreService::class);
+            $trustScoreService->generateTrustScoreIfNeeded($article);
+        }
 
         return redirect()->route('articles.show', $article->id)
             ->with('success', 'Article updated successfully!');
