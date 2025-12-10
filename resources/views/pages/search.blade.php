@@ -249,12 +249,12 @@
                     @foreach ($results as $user)
                         <li class="border rounded-lg p-4 hover:shadow-md transition">
                             <div class="flex items-center gap-4">
-                                <img src="{{ $user->profileImage ? asset('storage/' . $user->profileImage->file_path) : asset('default-avatar.png') }}" 
+                                <img src="{{ $user->profileImage ? asset($user->profileImage->file_path) : asset('fallback.jpg') }}"
                                     alt="{{ $user->name }}"
                                     class="w-16 h-16 rounded-full object-cover">
                                 <div class="flex-1">
                                     <h3 class="font-semibold text-lg">{{ $user->name }}</h3>
-                                    <p class="text-gray-600">@&commat;{{ $user->username }}</p>
+                                    <p class="text-gray-600">&commat;{{ $user->username }}</p>
                                     @if($user->bio)
                                         <p class="text-gray-700 mt-2">{{ Str::limit($user->bio, 100) }}</p>
                                     @endif
@@ -270,7 +270,7 @@
                     @foreach ($results as $comment)
                         <li class="border rounded-lg p-4 hover:shadow-md transition">
                             <div class="flex gap-4">
-                                <img src="{{ $comment->user->profileImage ? asset('storage/' . $comment->user->profileImage->file_path) : asset('default-avatar.png') }}" 
+                                <img src="{{ $comment->user->profileImage ? asset($comment->user->profileImage->file_path) : asset('fallback.jpg') }}"
                                     alt="{{ $comment->user->name }}"
                                     class="w-10 h-10 rounded-full object-cover">
                                 <div class="flex-1">

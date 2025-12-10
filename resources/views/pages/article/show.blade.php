@@ -40,11 +40,13 @@
             </div>
 
             
-            @if($article->cover_img_id)
-            <div class="mt-4">
-                <img src="{{ $article->coverImage->file_path }}" alt="{{ $article->coverImage->alt_text }}" class="w-full max-h-96 object-cover rounded-lg shadow-sm"
-                >
-            </div>
+            @if($article->coverImage)
+                <div class="mt-4">
+                    <img src="{{ $article->coverImage ? asset($article->coverImage->file_path) : asset('fallback.jpg') }}"  
+                        alt="{{ $article->coverImage->alt_text }}" 
+                        class="w-full max-h-96 object-cover rounded-lg shadow-sm"
+                    >
+                </div>
             @endif
         </header>
             {{-- TL;DR Summary --}}

@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Article;
 use App\Models\Tag;
+use Illuminate\Support\Facades\Storage;
+use App\Models\Image;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -65,13 +67,32 @@ class ArticleController extends Controller
             'tags.*' => 'exists:tag,id',
         ]);
 
+        // Handle cover image upload
+        $coverImgId = null;
+        if ($request->hasFile('cover_image')) {
+            $file = $request->file('cover_image');
+            $fileName = $file->hashName();
+            
+            // Store new image
+            $file->storeAs('post', $fileName, 'NewsHive');
+            
+            // Create image record
+            $image = Image::create([
+                'file_path' => 'post/' . $fileName,
+                'uploader_id' => Auth::id(),
+                'alt_text' => $validated['title'] ?? 'Article cover image'
+            ]);
+            
+            $coverImgId = $image->id;
+        }
+
         $article = Article::create([
             'author_id' => Auth::id(),
             'title' => $validated['title'],
             'subtitle' => $validated['subtitle'] ?? null,
             'summary' => $validated['summary'] ?? null,
             'content' => $validated['content'],
-            'cover_img_id' => $validated['cover_img_id'] ?? null,
+            'cover_img_id' => $coverImgId,
             'status' => $validated['status'],
             'created_at' => now(),
             'publish_date' => $validated['status'] === 'published' ? now() : null,
@@ -113,10 +134,43 @@ class ArticleController extends Controller
             'subtitle' => 'nullable|string|max:255',
             'summary' => 'nullable|string',
             'content' => 'required|string',
-            'cover_img_id' => 'nullable|exists:image,id',
+            'cover_img_id' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'status' => 'required|in:draft,published,archived',
             'read_time' => 'nullable|integer|min:1',
         ]);
+
+        // Handle cover image upload
+        if ($request->hasFile('cover_image')) {
+            $file = $request->file('cover_image');
+            $fileName = $file->hashName();
+            
+            // Store old image ID to delete later
+            $oldImageId = $article->cover_img_id;
+            
+            // Store new image
+            $file->storeAs('post', $fileName, 'NewsHive');
+            
+            // Create image record
+            $image = Image::create([
+                'file_path' => 'post/' . $fileName,
+                'uploader_id' => Auth::id(),
+                'alt_text' => $validated['title'] ?? 'Article cover image'
+            ]);
+            
+            $validated['cover_img_id'] = $image->id;
+            
+            // Update article first to remove the foreign key reference
+            $article->update(['cover_img_id' => $image->id]);
+            
+            // Now delete old cover image if exists
+            if ($oldImageId) {
+                $oldImage = Image::find($oldImageId);
+                if ($oldImage) {
+                    Storage::disk('NewsHive')->delete('post/' . basename($oldImage->file_path));
+                    $oldImage->delete();
+                }
+            }
+        }
 
         if ($validated['status'] === 'published' && $article->status !== 'published') {
             $validated['publish_date'] = now();

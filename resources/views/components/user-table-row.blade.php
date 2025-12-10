@@ -3,10 +3,10 @@
 <tr data-user-id="{{ $user->id }}">
     <td class="px-6 py-4">
         <div class="flex items-center gap-3">
-            <img src="{{ asset('storage/' . $user->profile_image_id) }}" 
-                 alt="{{ $user->name }}" 
-                 class="w-8 h-8 rounded-full object-cover"
-                 onerror="this.src='{{ asset('fallback.jpg') }}'">
+            <img src="{{ $user->profileImage ? asset($user->profileImage->file_path) : asset('fallback.jpg') }}" 
+                alt="{{ $user->name }}" 
+                class="w-8 h-8 rounded-full object-cover"
+            >
             <a href="/users/{{ $user->id }}" class="text-sm font-medium text-gray-900 hover:text-orange-600">
                 {{ $user->name }}
             </a>

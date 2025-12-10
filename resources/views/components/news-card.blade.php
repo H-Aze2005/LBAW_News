@@ -64,10 +64,9 @@
             @if($article->coverImage && !$compact)
                 <div class="relative h-48 overflow-hidden">
                     <img 
-                        src="{{ asset('storage/' . $article->coverImage->filepath) }}" 
+                        src="{{ $article->coverImage ? asset($article->coverImage->file_path) : asset('fallback.jpg') }}" 
                         alt="{{ $article->title }}"
                         class="w-full h-full object-cover"
-                        onerror="this.src='{{ asset('fallback.jpg') }}'"
                     />
                 </div>
             @endif
