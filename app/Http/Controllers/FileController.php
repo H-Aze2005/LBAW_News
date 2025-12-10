@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use App\Models\User;
+use App\Models\Image;
 
 class FileController extends Controller
 {   
@@ -42,7 +43,11 @@ class FileController extends Controller
                 $fileName = User::find($id)->profile_image; // can be null as well
                 break;
             case 'post':
-                // other models
+                $image = Image::where('uploader_id', $id)
+                            ->where('file_path', 'like', 'post/%')
+                            ->latest()
+                            ->first();
+                $fileName = $image ? basename($image->file_path) : null;
                 break;
             default:
                 return null;

@@ -4,7 +4,7 @@
 <div class="max-w-4xl mx-auto py-8">
     <h1 class="text-3xl font-semibold mb-8 text-gray-800">Edit Profile</h1>
 
-    <form action="{{ route('users.update', $user->id) }}" method="POST" class="space-y-6">
+    <form action="{{ route('users.update', $user->id) }}" method="POST" enctype="multipart/form-data" class="space-y-6">
         @csrf
         @method('PUT')
 
@@ -80,11 +80,11 @@
             <label for="avatar" class="block text-sm font-medium text-gray-700 mb-2">Profile Picture</label>
             <input
                 type="file"
-                id="avatar"
-                name="avatar"
+                id="profile_image"
+                name="profile_image"
                 class="w-full text-gray-700 text-sm file:px-4 file:py-2 file:rounded-xl file:border-0 file:bg-black file:text-white hover:file:bg-gray-800"
             >
-            @error('avatar')
+            @error('profile_image')
                 <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
             @enderror
         </div>

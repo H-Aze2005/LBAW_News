@@ -16,6 +16,7 @@ use App\Http\Controllers\SearchController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\FileController;
 
 // Home Page
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -30,6 +31,7 @@ Route::get('/articles/search', [ArticleController::class, 'search'])->name('arti
 Route::get('/articles/create', [ArticleController::class, 'create'])->name('articles.create')->middleware('auth');
 Route::post('/articles', [ArticleController::class, 'store'])->name('articles.store')->middleware('auth');
 Route::post('/articles/{article}/tags', [ArticleController::class, 'addTag'])->middleware('auth')->name('articles.addTag');
+Route::put('/articles/{article}', [ArticleController::class, 'update'])->name('articles.update')->middleware('auth');
 Route::resource('articles', ArticleController::class)->except(['index']);
 
 // News Cards (lightweight article listings)
@@ -109,3 +111,5 @@ Route::get('/main-features', [App\Http\Controllers\StaticPageController::class, 
 Route::get('/aboutUs', [App\Http\Controllers\StaticPageController::class, 'aboutUs'])->name('aboutUs');
 Route::get('/contacts', [App\Http\Controllers\StaticPageController::class, 'contacts'])->name('contacts');
 
+//File Storage
+Route::post('/file/upload', [FileController::class, 'upload']);
