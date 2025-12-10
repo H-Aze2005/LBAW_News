@@ -21,7 +21,7 @@ $published = $user->articles->where('status', 'published');
             >
         </div>
 
-        <div class="relative mx-4 sm:mx-6 lg:mx-8 bottom-8">
+        <div class="relative mx-4 sm:mx-6 lg:mx-8 bottom-12">
             <div class="space-y-0 pt-2">
                 <h1 class="text-3xl font-bold text-gray-800">{{ $user->name }}</h1>
                 <p>{{"@".$user->username }}</p>
