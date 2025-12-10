@@ -226,11 +226,4 @@ class User extends Authenticatable
         return $this->hasRole('contributor');
     }
 
-    /**
-     * Fetch profile image
-     */
-    public function getProfileImage() {
-        return FileController::get('profile', $this->id);
-    }
-
 }
