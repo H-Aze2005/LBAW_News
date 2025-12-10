@@ -10,7 +10,9 @@ $published = $user->articles->where('status', 'published');
     <section>
         {{-- Header --}}
         <div class="w-full h-48 bg-gray-200">
-            <img src="{{ asset('storage/' . $user->banner_image_id) }}" alt="Banner Image" class="w-full h-48 object-cover"onerror="this.src='{{ asset('fallback.jpg') }}'"
+            <img src="{{ $user->profileBanner ? asset($user->profileBanner->file_path) : asset('fallback.jpg') }}"
+                alt="Banner Image"    
+                class="w-full h-48 object-cover"
             >
         </div>
 

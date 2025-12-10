@@ -27,10 +27,9 @@
             <div class="relative h-full min-h-24 overflow-hidden rounded-l-lg {{ $article->coverImage ? '' : 'flex items-center justify-center bg-gray-100' }}">
                 @if($article->coverImage)
                     <img 
-                        src="{{ asset('storage/' . $article->coverImage->filepath) }}" 
+                        src="{{ $article->coverImage ? asset($article->coverImage->file_path) : asset('fallback.jpg') }}" 
                         alt="{{ $article->title }}"
-                        class="w-full h-full object-cover"
-                        onerror="this.src='{{ asset('fallback.jpg') }}'"
+                        class="w-full h-32 object-cover"
                     />
                 @else
                     <svg class="text-gray-400" fill="currentColor" height="48" icon-name="text-post" viewBox="0 0 20 20" width="48" xmlns="http://www.w3.org/2000/svg">

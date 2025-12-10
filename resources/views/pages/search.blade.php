@@ -270,7 +270,7 @@
                     @foreach ($results as $comment)
                         <li class="border rounded-lg p-4 hover:shadow-md transition">
                             <div class="flex gap-4">
-                                <img src="{{ $comment->user->profileImage ? asset('storage/' . $comment->user->profileImage->file_path) : asset('default-avatar.png') }}" 
+                                <img src="{{ $comment->user->profileImage ? asset($comment->user->profileImage->file_path) : asset('fallback.jpg') }}"
                                     alt="{{ $comment->user->name }}"
                                     class="w-10 h-10 rounded-full object-cover">
                                 <div class="flex-1">
