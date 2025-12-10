@@ -29,10 +29,8 @@ Route::get('/articles', [ArticleController::class, 'index'])->name('articles.ind
 Route::get('/articles/search', [ArticleController::class, 'search'])->name('articles.search');
 Route::get('/articles/create', [ArticleController::class, 'create'])->name('articles.create')->middleware('auth');
 Route::post('/articles', [ArticleController::class, 'store'])->name('articles.store')->middleware('auth');
+Route::post('/articles/{article}/tags', [ArticleController::class, 'addTag'])->middleware('auth')->name('articles.addTag');
 Route::resource('articles', ArticleController::class)->except(['index']);
-// Route::delete('/articles/delete/{article}', [ArticleController::class, 'destroy'])->name('articles.destroy')->middleware('auth');
-// Route::get('/articles/edit/{article}', [ArticleController::class, 'edit'])->name('articles.edit')->middleware('auth');
-// Route::get('/articles/{article}', [ArticleController::class, 'show'])->name('articles.show');
 
 // News Cards (lightweight article listings)
 Route::get('/api/news-cards', [NewsCardController::class, 'index'])->name('news-cards.index');
@@ -53,7 +51,6 @@ Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->nam
 // Tags
 Route::get('/tags', [TagController::class, 'index'])->name('tags.index');
 Route::get('/tags/{tag}', [TagController::class, 'show'])->name('tags.show');
-Route::post('/articles/{article}/tags', [ArticleController::class, 'addTag'])->middleware('auth')->name('articles.addTag');
 Route::post('/tags/propose', [TagController::class, 'propose'])->name('tags.propose')->middleware('auth');
 Route::post('/tags/{tag}/follow', [TagController::class, 'follow'])->name('tags.follow')->middleware('auth');
 Route::delete('/tags/{tag}/follow', [TagController::class, 'unfollow'])->name('tags.unfollow')->middleware('auth');
