@@ -14,8 +14,11 @@ $published = $user->articles->where('status', 'published');
         >
     </div>
 
-    <img src="{{ asset('storage/' . $user->profile_image_id) }}" alt="Profile Picture"class="w-32 h-32 rounded-full object-cover shadow-lg border-4 border-white absolute top-32 left-6"onerror="this.src='{{ asset('fallback.jpg') }}'"
+    <img src="{{ $user->profileImage ? asset($user->profileImage->file_path) : asset('fallback.jpg') }}" 
+        alt="Profile Picture"
+        class="w-32 h-32 rounded-full object-cover shadow-lg border-4 border-white absolute top-32 left-6"
     >
+
     <div class="space-y-0 pt-2">
         <h1 class="text-3xl font-bold text-gray-800">{{ $user->name }}</h1>
         <p>{{"@".$user->username }}</p>

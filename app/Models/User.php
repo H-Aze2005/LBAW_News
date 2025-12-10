@@ -10,6 +10,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use App\Http\Controllers\FileController;
 
 class User extends Authenticatable
 {
@@ -224,4 +225,12 @@ class User extends Authenticatable
     {
         return $this->hasRole('contributor');
     }
+
+    /**
+     * Fetch profile image
+     */
+    public function getProfileImage() {
+        return FileController::get('profile', $this->id);
+    }
+
 }
