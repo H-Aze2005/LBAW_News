@@ -75,7 +75,7 @@
             
         </div>
 
-        {{-- Avatar (upload) --}}
+        {{-- Profile Picture (upload) --}}
         <div>
             <label for="avatar" class="block text-sm font-medium text-gray-700 mb-2">Profile Picture</label>
             <input
@@ -85,6 +85,20 @@
                 class="w-full text-gray-700 text-sm file:px-4 file:py-2 file:rounded-xl file:border-0 file:bg-black file:text-white hover:file:bg-gray-800"
             >
             @error('profile_image')
+                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+            @enderror
+        </div>
+
+        {{-- Profile Banner (upload) --}}
+        <div>
+            <label for="profile_banner" class="block text-sm font-medium text-gray-700 mb-2">Profile Banner</label>
+            <input
+                type="file"
+                id="profile_banner"
+                name="profile_banner"
+                class="w-full text-gray-700 text-sm file:px-4 file:py-2 file:rounded-xl file:border-0 file:bg-black file:text-white hover:file:bg-gray-800"
+            >
+            @error('profile_banner')
                 <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
             @enderror
         </div>
