@@ -77,7 +77,7 @@ Route::post('/notifications/read-all', [NotificationController::class, 'markAllA
 
 // Reports
 Route::post('/reports', [ReportController::class, 'store'])->name('reports.store')->middleware('auth');
-Route::get('/admin/reports', [ReportController::class, 'index'])->name('admin.reports')->middleware('auth');
+Route::get('/admin/reports', [ReportController::class, 'report'])->name('admin.reports')->middleware('auth');
 Route::put('/admin/reports/{report}', [ReportController::class, 'update'])->name('admin.reports.update')->middleware('auth');
 
 // Admin - User Management
