@@ -126,18 +126,18 @@
                     </svg>
                     Sort by:
                 </div>
-                <div id="filter-buttons" class="flex gap-2" data-active-filter="{{ $sort ?? 'relevance' }}">
+                <div id="filter-buttons" class="flex gap-2" data-active-filter="{{ $sort ?? 'trending' }}">
                     @php
                         // Build sorting URLs with all current filters
-                        $sortParams = array_merge(request()->all(), ['sort' => 'relevance']);
+                        $sortParams = array_merge(request()->all(), ['sort' => 'trending']);
                         $sortParamsRecent = array_merge(request()->all(), ['sort' => 'recent']);
                         $sortParamsPopular = array_merge(request()->all(), ['sort' => 'popular']);
                     @endphp
                     
                     <a href="{{ route('search.index', $sortParams) }}" 
                     class="filter-btn px-4 py-2 rounded-md border text-gray-700 hover:bg-gray-100"
-                    data-filter="relevance">
-                        Relevance
+                    data-filter="trending">
+                        Trending
                     </a>
                     <a href="{{ route('search.index', $sortParamsRecent) }}" 
                     class="filter-btn px-4 py-2 rounded-md border text-gray-700 hover:bg-gray-100"
@@ -157,7 +157,7 @@
         <!-- Tabs -->
         <div class="flex gap-4 border-b mb-6 justify-between items-center">
             <div class="flex gap-4">
-                <a href="{{ route('search.index', ['q' => $query, 'tab' => 'articles', 'sort' => $sort ?? 'relevance']) }}" 
+                <a href="{{ route('search.index', ['q' => $query, 'tab' => 'articles', 'sort' => $sort ?? 'trending']) }}" 
                 class="px-4 py-2 text-gray-700 border-b-2 {{ $tab === 'articles' ? 'border-black' : '' }}">
                     Articles ({{ $counts['articles'] }})
                 </a>

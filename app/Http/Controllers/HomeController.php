@@ -10,7 +10,7 @@ class HomeController extends Controller
 {
     public function index(Request $request)
     {
-        $type = $request->get('type', 'relevance');
+        $type = $request->get('type', 'trending');
         $selectedTag = $request->get('tag'); // Get the selected tag from the request
         $tagLimit = 10;
 
@@ -40,7 +40,7 @@ class HomeController extends Controller
                 // Sort by publish date (most recent first)
                 $filteredArticles = $query->orderBy('publish_date', 'DESC')->get();
             } else {
-                // Default: Sort by relevance (score/time ratio)
+                // Default: Sort by trending (score/time ratio)
                 $filteredArticles = $query->withCount([
                     'reactions as upvotes' => function ($q) {
                         $q->where('type', 'upvote');

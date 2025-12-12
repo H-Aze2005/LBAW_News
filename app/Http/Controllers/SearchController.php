@@ -13,7 +13,7 @@ class SearchController extends Controller
     {
         $query = $request->input('q');
         $tab = $request->input('tab', 'articles');
-        $sort = $request->input('sort', 'relevance');
+        $sort = $request->input('sort', 'trending');
 
         // Initialize counts for all tabs
         $counts = [
@@ -147,7 +147,7 @@ class SearchController extends Controller
                     case 'popular':
                         $articlesQuery->orderBy('view_count', 'DESC');
                         break;
-                    case 'relevance':
+                    case 'trending':
                     default:
                         // Sort by score/time ratio
                         $articlesQuery->orderByRaw('
