@@ -1,5 +1,9 @@
 <!-- Username Setup Modal - shown when OAuth user logs in for the first time -->
-<div id="usernameSetupModal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50" style="display: {{ session('showUsernameModal') ? 'flex' : 'none' }};">
+@php
+    $needsUsername = auth()->check() && empty(auth()->user()->username);
+    $showModal = session('showUsernameModal') || $errors->has('username') || $needsUsername;
+@endphp
+<div id="usernameSetupModal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50" style="display: {{ $showModal ? 'flex' : 'none' }};">
     <div class="w-full max-w-md bg-white dark:bg-gray-800 rounded-lg shadow-md p-8 relative">
         <h2 class="text-2xl font-bold text-gray-900 dark:text-gray-100 text-center mb-4">Complete Your Profile</h2>
         <p class="text-sm text-gray-600 dark:text-gray-400 text-center mb-6">
@@ -24,6 +28,7 @@
                     class="mt-1 block w-full px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-md shadow-sm focus:ring-orange-500 focus:border-orange-500 dark:bg-gray-700 dark:text-gray-300"
                     placeholder="Choose a unique username"
                 >
+                <span id="usernameAvailability" class="text-sm mt-1 block"></span>
                 @error('username')
                     <span class="text-sm text-red-500">{{ $message }}</span>
                 @enderror

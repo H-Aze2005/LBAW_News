@@ -50,6 +50,10 @@ class GoogleController extends Controller
     public function setupUsername(Request $request) {
         $request->validate([
             'username' => ['required', 'string', 'max:255', 'unique:users', 'regex:/^[a-zA-Z0-9_]+$/'],
+        ], [
+            'username.required' => 'Username is required.',
+            'username.unique' => 'This username is already taken.',
+            'username.regex' => 'Username can only contain letters, numbers, and underscores.',
         ]);
 
         $user = Auth::user();

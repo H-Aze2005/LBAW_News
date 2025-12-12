@@ -175,5 +175,24 @@ class UserController extends Controller
 
         return redirect()->route('home')->with('success', 'Your account has been deleted and you have been logged out.');
     }
+
+    public function checkUsername(Request $request)
+    {
+        $username = $request->query('username');
+        
+        if (empty($username) || strlen($username) < 3) {
+            return response()->json(['available' => false]);
+        }
+
+        // Check if username matches pattern
+        if (!preg_match('/^[a-zA-Z0-9_]+$/', $username)) {
+            return response()->json(['available' => false]);
+        }
+
+        // Check if username exists in database
+        $exists = User::where('username', $username)->exists();
+        
+        return response()->json(['available' => !$exists]);
+    }
     
 }

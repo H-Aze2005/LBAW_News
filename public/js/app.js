@@ -420,3 +420,59 @@ document.addEventListener('keydown', function(e) {
         e.preventDefault();
     }
 });
+
+
+// Check username availability
+const usernameInput = document.getElementById('username');
+const availabilitySpan = document.getElementById('usernameAvailability');
+const submitButton = document.querySelector('#usernameSetupModal button[type="submit"]');
+let checkTimeout;
+
+if (usernameInput) {
+    usernameInput.addEventListener('input', function() {
+        const username = this.value.trim();
+        
+        // Clear previous timeout
+        clearTimeout(checkTimeout);
+        
+        if (username.length < 3) {
+            availabilitySpan.textContent = '';
+            submitButton.disabled = false;
+            return;
+        }
+
+        // Check if username matches pattern
+        if (!/^[a-zA-Z0-9_]+$/.test(username)) {
+            availabilitySpan.textContent = 'Only letters, numbers, and underscores allowed';
+            availabilitySpan.className = 'text-sm mt-1 block text-red-500';
+            submitButton.disabled = true;
+            return;
+        }
+        
+        availabilitySpan.textContent = 'Checking...';
+        availabilitySpan.className = 'text-sm mt-1 block text-gray-500';
+        submitButton.disabled = true;
+        
+        // Debounce the API call
+        checkTimeout = setTimeout(() => {
+            fetch(`/api/check-username?username=${encodeURIComponent(username)}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.available) {
+                        availabilitySpan.textContent = '✓ Username available';
+                        availabilitySpan.className = 'text-sm mt-1 block text-green-500';
+                        submitButton.disabled = false;
+                    } else {
+                        availabilitySpan.textContent = '✗ Username already taken';
+                        availabilitySpan.className = 'text-sm mt-1 block text-red-500';
+                        submitButton.disabled = true;
+                    }
+                })
+                .catch(error => {
+                    availabilitySpan.textContent = 'Error checking availability';
+                    availabilitySpan.className = 'text-sm mt-1 block text-red-500';
+                    submitButton.disabled = true;
+                });
+        }, 500);
+    });
+}
