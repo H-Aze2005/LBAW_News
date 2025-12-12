@@ -6,10 +6,11 @@ use Illuminate\Http\Request;
 use App\Models\Article;
 use App\Models\Tag;
 use App\Services\RecentTagsService;
+use App\Services\RecentItemsService;
 
 class HomeController extends Controller
 {
-    public function index(Request $request, RecentTagsService $recentTagsService)
+    public function index(Request $request, RecentTagsService $recentTagsService, RecentItemsService $recentItemsService)
     {
         $type = $request->get('type', 'trending');
         $selectedTag = $request->get('tag'); // Get the selected tag from the request
@@ -23,12 +24,16 @@ class HomeController extends Controller
                 ->pluck('name')
                 ->toArray();
 
-            // Get recent tags for logged-in user (NEW)
+            // Get recent items for logged-in user
             $recentTags = [];
+            $recentArticles = [];
+            $recentProfiles = [];
+            
             if (auth()->check()) {
                 $recentTags = $recentTagsService->getRecentTags(auth()->id());
+                $recentArticles = $recentItemsService->getRecentArticles(auth()->id());
+                $recentProfiles = $recentItemsService->getRecentProfiles(auth()->id());
                 
-                // Track tag click if a tag is selected (NEW)
                 if ($selectedTag) {
                     $tag = Tag::where('name', $selectedTag)->first();
                     if ($tag) {
@@ -73,7 +78,7 @@ class HomeController extends Controller
             }
 
             // Pass recentTags to view (MODIFIED)
-            return view('pages.home', compact('type', 'allTags', 'filteredArticles', 'recentTags'));
+            return view('pages.home', compact('type', 'allTags', 'filteredArticles', 'recentTags', 'recentArticles', 'recentProfiles'));
         } catch (\Exception $e) {
             \Log::error('Error loading home page: ' . $e->getMessage());
 
@@ -81,8 +86,9 @@ class HomeController extends Controller
                 'type' => $type,
                 'allTags' => [],
                 'filteredArticles' => collect(),
-                'recentTags' => [], // NEW
-                'error' => 'Database connection error. Please try again later.'
+                'recentTags' => [],
+                'recentArticles' => [],
+                'recentProfiles' => [],
             ]);
         }
     }

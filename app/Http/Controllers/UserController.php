@@ -6,25 +6,30 @@ use App\Models\User;
 use App\Models\Image;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use App\Services\RecentItemsService;
 
 
 class UserController extends Controller
 {
-    public function show($id)
+    public function show($id, RecentItemsService $recentItemsService)
     {
-        $user = User::with(['articles' => function ($query) {
-            $query->orderBy('created_at', 'desc');
-        }])->findOrFail($id);
+        $user = User::with(['articles', 'profileImage', 'profileBanner'])->findOrFail($id);
 
-        $isFollowing = auth()->check() 
-        ? auth()->user()->isFollowing($user)
-        : false;
+        $drafts = $user->articles->where('status', 'draft');
+        $published = $user->articles->where('status', 'published');
 
-        return view('pages.users.show', compact('user', 'isFollowing'));
+        // Track profile view for logged-in users
+        if (auth()->check()) {
+            $recentItemsService->addRecentProfile(auth()->id(), $user->id);
+        }
+
+        // Check if current user is following this user
+        $isFollowing = auth()->check() && auth()->user()->isFollowing($user);
+
+        return view('pages.users.show', compact('user', 'drafts', 'published', 'isFollowing'));
     }
 
     public function edit($id)

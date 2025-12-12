@@ -28,9 +28,9 @@
         </div>
 
         {{-- Content Section --}}
-        <div class="grid grid-cols-4 gap-4">
+        <div class="grid grid-cols-5 gap-4">
             <div class="col-span-1 pr-4 border-r border-gray-300">
-            <!-- Left column (1/4 width) -->
+            <!-- Left column (1/5 width) -->
                 
                 {{-- Recent Tags (if logged in and has recent tags) --}}
                 @auth
@@ -72,7 +72,7 @@
                 <x-wordle />
             </div>  
             <div class="col-span-3">
-            <!-- Right column (3/4 width) -->
+            <!-- Right column (3/5 width) -->
                 {{-- News List --}}
                 <div class="space-y-4 ">
                 @forelse($filteredArticles ?? [] as $article)
@@ -90,6 +90,46 @@
                     </div>
                 @endforelse
                 </div>           
+            </div>
+            <div class="col-span-1 pl-4 border-l border-gray-300">
+                {{-- Recent Articles --}}
+                @auth
+                @if(!empty($recentArticles) && count($recentArticles) > 0)
+                <div class="mb-6 pb-6 border-b border-gray-200">
+                    <h3 class="font-semibold mb-3 text-sm text-gray-600 uppercase">Recently Viewed Articles</h3>
+                    <div class="flex flex-col gap-3">
+                        @foreach($recentArticles as $recentArticle)
+                            <a href="{{ route('articles.show', $recentArticle->id) }}" 
+                               class="block p-3 rounded-lg hover:bg-gray-50 transition">
+                                <h4 class="font-medium text-sm line-clamp-2 mb-1">{{ $recentArticle->title }}</h4>
+                                <p class="text-xs text-gray-500">by {{ $recentArticle->author->name }}</p>
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+                @endif
+
+                {{-- Recent Profiles --}}
+                @if(!empty($recentProfiles) && count($recentProfiles) > 0)
+                <div class="mb-6">
+                    <h3 class="font-semibold mb-3 text-sm text-gray-600 uppercase">Recently Viewed Profiles</h3>
+                    <div class="flex flex-col gap-3">
+                        @foreach($recentProfiles as $recentProfile)
+                            <a href="{{ route('users.show', $recentProfile->id) }}" 
+                               class="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 transition">
+                                <img src="{{ $recentProfile->profileImage ? asset($recentProfile->profileImage->file_path) : asset('img/default_profile.png') }}" 
+                                     alt="{{ $recentProfile->name }}"
+                                     class="w-10 h-10 rounded-full object-cover">
+                                <div class="flex-1 min-w-0">
+                                    <p class="font-medium text-sm truncate">{{ $recentProfile->name }}</p>
+                                    <p class="text-xs text-gray-500 truncate">&#64{{ $recentProfile->username }}</p>
+                                </div>
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+                @endif
+                @endauth
             </div>
         </div>
     </section>
