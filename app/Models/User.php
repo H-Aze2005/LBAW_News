@@ -42,7 +42,7 @@ class User extends Authenticatable
         'password',
         'location',
         'status',
-        'is_google_auth',
+        'google_id',
         'bio',
         'reputation',
         'profile_image_id',
@@ -74,7 +74,6 @@ class User extends Authenticatable
             'last_login' => 'datetime',
             // Ensures password is always hashed automatically when set.
             'password' => 'hashed',
-            'is_google_auth' => 'boolean',
             'reputation' => 'integer',
         ];
     }

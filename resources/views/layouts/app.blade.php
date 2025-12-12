@@ -27,6 +27,7 @@
 
         @include('auth.login')
         @include('auth.register')
+        @include('auth.setup-username')
     </head>
     <body class="min-h-screen flex flex-col">
         <header class="bg-white border-b border-gray-200">
