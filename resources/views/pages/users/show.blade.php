@@ -16,7 +16,7 @@ $published = $user->articles->where('status', 'published');
             >
         </div>
 
-        <div class="relative bottom-16 left-16">
+        <div class="relative bottom-16 px-6 sm:px-8 lg:px-10">
             <img src="{{ $user->profileImage ? asset($user->profileImage->file_path) : asset('fallback.jpg') }}" 
                 alt="Profile Picture"
                 class="w-32 h-32 rounded-full object-cover shadow-lg border-4 border-white"
