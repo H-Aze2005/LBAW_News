@@ -17,6 +17,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\FileController;
+use App\Http\Controllers\GoogleController;
 
 // Home Page
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -58,7 +59,6 @@ Route::post('/tags/{tag}/follow', [TagController::class, 'follow'])->name('tags.
 Route::delete('/tags/{tag}/follow', [TagController::class, 'unfollow'])->name('tags.unfollow')->middleware('auth');
 
 // Reactions
-
 Route::middleware('auth')->group(function () {
     Route::post('/articles/{article}/reactions', [ReactionController::class, 'storeArticleReaction'])->name('article-reactions.store');
     Route::post('/articles/{article}/reactions/favorite', [ReactionController::class, 'favoriteArticle'])->name('article-reactions.favorite');
@@ -105,6 +105,13 @@ Route::post('/login', [LoginController::class, 'login'])->middleware('guest');
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout')->middleware('auth');
 Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register')->middleware('guest');
 Route::post('/register', [RegisterController::class, 'register'])->middleware('guest');
+
+// Google Auth
+Route::controller(GoogleController::class)->group(function () {
+    Route::get('auth/google', 'redirect')->name('google-auth');
+    Route::get('auth/google/call-back', 'callbackGoogle')->name('google-call-back');
+    Route::post('setup-username', 'setupUsername')->name('setup-username')->middleware('auth');
+});
 
 // Static Pages
 Route::get('/main-features', [App\Http\Controllers\StaticPageController::class, 'mainFeatures'])->name('main.features');

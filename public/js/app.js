@@ -406,3 +406,17 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 });
+
+
+// On username creation prevent closing the modal by clicking outside or pressing ESC
+document.getElementById('usernameSetupModal')?.addEventListener('click', function(e) {
+    if (e.target === this) {
+        e.stopPropagation();
+    }
+});
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && document.getElementById('usernameSetupModal')?.style.display !== 'none') {
+        e.preventDefault();
+    }
+});
