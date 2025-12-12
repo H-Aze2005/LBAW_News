@@ -31,86 +31,29 @@
 
 <div class="overflow-hidden hover:shadow-lg transition-shadow bg-white rounded-lg border">
     <div class="{{ $compact ? 'flex gap-4' : '' }}">
-        {{-- Vote Section --}}
-        <div class="flex {{ $compact ? 'flex-col items-center p-4' : 'items-center gap-2 px-4 pt-4' }}">
-            {{-- Upvote --}}
-            <button
-                class="text-gray-500 hover:text-orange-600 p-2 rounded {{ $hasUpvoted ? 'text-green-600' : '' }} {{ $currentUser ? '' : 'opacity-50 cursor-not-allowed' }}"
-                {{ $currentUser ? '' : 'disabled' }}
-            >
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
-                </svg>
-            </button>
-        
-            {{-- Score --}}
-            <span class="{{ $netVotes > 0 ? 'text-orange-600' : ($netVotes < 0 ? 'text-blue-600' : 'text-gray-600') }} font-medium">
-                Score: {{ $netVotes }}
-            </span>
-        
-            {{-- Downvote --}}
-            <button
-                class="text-gray-500 hover:text-blue-600 p-2 rounded {{ $hasDownvoted ? 'text-red-600' : '' }} {{ $currentUser ? '' : 'opacity-50 cursor-not-allowed' }}"
-                {{ $currentUser ? '' : 'disabled' }}
-            >
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                </svg>
-            </button>
-        </div>
-
         {{-- Content --}}
         <div class="flex-1">
-            @if($article->coverImage && !$compact)
-                <div class="relative h-48 overflow-hidden">
-                    <img 
-                        src="{{ $article->coverImage ? asset($article->coverImage->file_path) : asset('fallback.jpg') }}" 
-                        alt="{{ $article->title }}"
-                        class="w-full h-full object-cover"
-                    />
-                </div>
-            @endif
-
             <div class="p-4">
-                {{-- Tags --}}
-                <div class="flex gap-2 mb-2 flex-wrap">
-                    @foreach($article->tags as $tag)
-                        <span class="bg-gray-100 text-gray-800 text-xs px-2 py-1 rounded">
-                            {{ $tag->name }}
-                        </span>
-                    @endforeach
-                </div>
-
-                {{-- Title --}}
-                <a 
-                    href="{{ route('articles.show', $article->id) }}"
-                    class="block w-full mb-2 hover:text-orange-600 transition-colors"
-                >
-                    <h3 class="text-lg font-semibold">{{ $article->title }}</h3>
-                </a>
-
-                {{-- Content Preview --}}
-                @if(!$compact)
-                    <p class="text-gray-600 mb-3 line-clamp-2">
-                        {{ Str::limit(strip_tags($article->content), 150) }}
-                    </p>
-                @endif
 
                 {{-- Meta Info --}}
                 <div class="flex items-center justify-between text-gray-500 text-sm">
-                    <div class="flex items-center gap-3">
-                        <a
-                            href="{{ route('users.show', $article->author->id) }}"
-                            class="hover:text-orange-600 transition-colors"
-                        >
+                    <a
+                        href="{{ route('users.show', $article->author->id) }}"
+                        class="flex items-center gap-2"
+                    >
+                        <img 
+                            src="{{ $article->author->profileImage ? asset($article->author->profileImage->file_path) : asset('default-avatar.png') }}" 
+                            alt="{{ $article->author->name }}"
+                            class="w-6 h-6 rounded-full object-cover"
+                        />
+                        <span class="hover:text-orange-600 transition-colors">
                             {{ $article->author->name }}
-                        </a>
+                        </span>
                         <span>•</span>
                         <span>{{ $timeAgo }}</span>
                         <span>•</span>
                         <span>{{ $article->read_time }} min read</span>
-                    </div>
-
+                    </a>
                     <div class="flex items-center gap-3">
                         <a
                             href="{{ route('articles.show', $article->id) }}"
@@ -143,7 +86,69 @@
                         </button>
                     </div>
                 </div>
+
+                {{-- Title --}}
+                <a 
+                    href="{{ route('articles.show', $article->id) }}"
+                    class="block w-full mt-2 hover:text-orange-600 transition-colors"
+                >
+                    <h3 class="text-lg font-semibold">{{ $article->title }}</h3>
+                </a>
+
+                {{-- Content Preview --}}
+                @if(!$compact)
+                    <p class="text-gray-600 mb-3 line-clamp-2">
+                        {{ Str::limit(strip_tags($article->content), 150) }}
+                    </p>
+                @endif
             </div>
+            <div class="px-4 -my-4">   
+                {{-- Tags --}}
+                <div class="flex gap-2 mb-2 flex-wrap">
+                    @foreach($article->tags as $tag)
+                        <span class="bg-gray-100 text-gray-800 text-xs px-2 py-1 rounded">
+                            {{ $tag->name }}
+                        </span>
+                    @endforeach
+                </div>                             
+            </div>
+
+            @if($article->coverImage && !$compact)
+                <div class="relative h-full overflow-hidden p-4">
+                    <img 
+                        src="{{ $article->coverImage ? asset($article->coverImage->file_path) : asset('fallback.jpg') }}" 
+                        alt="{{ $article->title }}"
+                        class="w-full h-full object-cover rounded-lg"
+                    />
+                </div>
+            @endif
+        </div>
+        {{-- Vote Section --}}
+        <div class="flex {{ $compact ? 'flex-col items-center p-4' : 'items-center gap-2 px-4 pb-4' }}">
+            {{-- Upvote --}}
+            <button
+                class="text-gray-500 hover:text-orange-600 p-2 rounded {{ $hasUpvoted ? 'text-green-600' : '' }} {{ $currentUser ? '' : 'opacity-50 cursor-not-allowed' }}"
+                {{ $currentUser ? '' : 'disabled' }}
+            >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+                </svg>
+            </button>
+        
+            {{-- Score --}}
+            <span class="{{ $netVotes > 0 ? 'text-orange-600' : ($netVotes < 0 ? 'text-blue-600' : 'text-gray-600') }} font-medium">
+                Score: {{ $netVotes }}
+            </span>
+        
+            {{-- Downvote --}}
+            <button
+                class="text-gray-500 hover:text-blue-600 p-2 rounded {{ $hasDownvoted ? 'text-red-600' : '' }} {{ $currentUser ? '' : 'opacity-50 cursor-not-allowed' }}"
+                {{ $currentUser ? '' : 'disabled' }}
+            >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+            </button>
         </div>
         {{-- Share Modal --}}
         <div 
