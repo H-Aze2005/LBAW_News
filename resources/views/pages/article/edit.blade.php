@@ -77,6 +77,23 @@
             @enderror
         </div>
 
+        {{-- Tags --}}
+        <div class="grid grid-cols-2 gap-2">
+            <label class="block text-sm font-medium text-gray-700 mb-2 col-span-2">Tags</label>
+            @foreach($tags as $tag)
+                <label class="flex items-center space-x-2">
+                    <input 
+                        type="checkbox" 
+                        name="tags[]" 
+                        value="{{ $tag->id }}"
+                        @if(isset($article) && $article->tags->contains($tag->id)) checked @endif
+                    >
+                    <span>{{ $tag->name }}</span>
+                </label>
+            @endforeach
+        </div>
+
+
         {{-- Content --}}
         <div>
             <label for="content" class="block text-sm font-medium text-gray-700 mb-2">Content</label>

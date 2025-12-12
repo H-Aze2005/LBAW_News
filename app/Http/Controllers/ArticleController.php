@@ -17,7 +17,9 @@ class ArticleController extends Controller
     {
         Gate::authorize('create-article', Auth::user()->id);
 
-        return view('pages.article.create');
+        $tags = Tag::all();
+
+        return view('pages.article.create', compact('tags'));
     }
 
     public function home()
@@ -45,12 +47,10 @@ class ArticleController extends Controller
     {
         $article = Article::with(['author', 'tags', 'comments', 'reactions'])->findOrFail($id);
         
-        // Increment view count
         $article->increment('view_count');
         
         return view('pages.article.show', compact('article'));
     }
-
 
     public function store(Request $request)
     {
@@ -98,13 +98,10 @@ class ArticleController extends Controller
             'publish_date' => $validated['status'] === 'published' ? now() : null,
         ]);
 
-
-        // Attach tags if provided
         if (!empty($validated['tags'])) {
             $article->tags()->attach($validated['tags']);
         }
 
-        // Generate trust score if needed (handled by model events after tags are attached)
         if ($validated['status'] === 'published') {
             $trustScoreService = app(TrustScoreService::class);
             if ($trustScoreService->requiresTrustScore($article)) {
@@ -120,8 +117,10 @@ class ArticleController extends Controller
     {
         $article = Article::findOrFail($id);
         Gate::authorize('update-article', $article);
+
+        $tags = Tag::all();
         
-        return view('pages.article.edit', compact('article'));
+        return view('pages.article.edit', compact('article', 'tags'));
     }
 
     public function update(Request $request, $id)
@@ -137,6 +136,8 @@ class ArticleController extends Controller
             'cover_img_id' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'status' => 'required|in:draft,published,archived',
             'read_time' => 'nullable|integer|min:1',
+            'tags' => 'nullable|array', 
+            'tags.*' => 'exists:tag,id', 
         ]);
 
         // Handle cover image upload
@@ -180,6 +181,8 @@ class ArticleController extends Controller
             'last_update' => now(),
         ]));
 
+        $article->tags()->sync($validated['tags'] ?? []);
+
         return redirect()->route('articles.show', $article->id)
             ->with('success', 'Article updated successfully!');
     }
@@ -213,6 +216,7 @@ class ArticleController extends Controller
         
         return view('pages.articles.search', compact('articles', 'query'));
     }
+
     public function addTag(Request $request, $articleId)
     {
         $request->validate([
@@ -221,7 +225,6 @@ class ArticleController extends Controller
 
         $article = Article::findOrFail($articleId);
         $user = Auth::user();
-
 
         $tag = Tag::firstOrCreate(
             ['name' => $request->name],
