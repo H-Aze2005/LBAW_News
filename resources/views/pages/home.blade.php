@@ -31,6 +31,27 @@
         <div class="grid grid-cols-4 gap-4">
             <div class="col-span-1 pr-4 border-r border-gray-300">
             <!-- Left column (1/4 width) -->
+                
+                {{-- Recent Tags (if logged in and has recent tags) --}}
+                @auth
+                @if(!empty($recentTags) && count($recentTags) > 0)
+                <div class="mb-6 pb-6 border-b border-gray-200">
+                    <h3 class="font-semibold mb-3 text-sm text-gray-600 uppercase">Recently Viewed</h3>
+                    <div class="flex flex-col gap-2">
+                        @foreach($recentTags as $recentTag)
+                            <a href="{{ route('home', ['type' => $type ?? 'recent', 'tag' => $recentTag->name]) }}" 
+                            class="px-4 py-2 rounded-xl text-sm font-medium flex items-center justify-between {{ request('tag') === $recentTag->name ? 'bg-orange-500 text-white' : 'bg-orange-50 text-orange-700 hover:bg-orange-100' }}">
+                                <span>{{ $recentTag->name }}</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+                @endif
+                @endauth
+
                 {{-- Tag Filter --}}
                 <div class="mb-6">
                     <h3 class="font-semibold mb-3">Filter by Tag</h3>
