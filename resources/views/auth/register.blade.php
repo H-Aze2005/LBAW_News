@@ -27,7 +27,7 @@
             <div>
                 <label for="username" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Username</label>
                 <input
-                    id="username"
+                    id="register-username"
                     type="text"
                     name="username"
                     value="{{ old('username') }}"
@@ -37,6 +37,7 @@
                     title="Username can only contain letters, numbers, and underscores"
                     class="mt-1 block w-full px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-md shadow-sm focus:ring-orange-500 focus:border-orange-500 dark:bg-gray-700 dark:text-gray-300"
                 >
+                <span id="registerUsernameAvailability" class="text-sm mt-1 block"></span>
                 @error('username')
                     <span class="text-sm text-red-500">{{ $message }}</span>
                 @enderror
@@ -45,7 +46,7 @@
             <div>
                 <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300">E-mail</label>
                 <input
-                    id="email"
+                    id="register-email"
                     type="email"
                     name="email"
                     value="{{ old('email') }}"
@@ -53,6 +54,7 @@
                     autocomplete="email"
                     class="mt-1 block w-full px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-md shadow-sm focus:ring-orange-500 focus:border-orange-500 dark:bg-gray-700 dark:text-gray-300"
                 >
+                <span id="registerEmailAvailability" class="text-sm mt-1 block"></span>
                 @error('email')
                     <span class="text-sm text-red-500">{{ $message }}</span>
                 @enderror

@@ -113,8 +113,9 @@ Route::controller(GoogleController::class)->group(function () {
     Route::post('setup-username', 'setupUsername')->name('setup-username')->middleware('auth');
 });
 
-// Check username availability
+// Check username and email availability
 Route::get('/api/check-username', [UserController::class, 'checkUsername']);
+Route::get('/api/check-email', [UserController::class, 'checkEmail']);
 
 // Static Pages
 Route::get('/main-features', [App\Http\Controllers\StaticPageController::class, 'mainFeatures'])->name('main.features');

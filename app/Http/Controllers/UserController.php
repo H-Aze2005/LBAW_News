@@ -194,5 +194,24 @@ class UserController extends Controller
         
         return response()->json(['available' => !$exists]);
     }
+
+    public function checkEmail(Request $request)
+    {
+        $email = $request->query('email');
+        
+        if (empty($email) || strlen($email) < 5) {
+            return response()->json(['available' => false]);
+        }
+
+        // Check if email matches pattern
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return response()->json(['available' => false]);
+        }
+
+        // Check if email exists in database
+        $exists = User::where('email', $email)->exists();
+        
+        return response()->json(['available' => !$exists]);
+    }
     
 }

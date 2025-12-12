@@ -422,57 +422,100 @@ document.addEventListener('keydown', function(e) {
 });
 
 
-// Check username availability
-const usernameInput = document.getElementById('username');
-const availabilitySpan = document.getElementById('usernameAvailability');
-const submitButton = document.querySelector('#usernameSetupModal button[type="submit"]');
-let checkTimeout;
+/**
+ * Check field availability (username or email)
+ * @param {string} inputId - ID of the input field
+ * @param {string} feedbackId - ID of the feedback span
+ * @param {string} submitButtonSelector - CSS selector for submit button
+ * @param {string} apiEndpoint - API endpoint to check availability
+ * @param {string} fieldName - Name of the field (username or email)
+ * @param {RegExp} pattern - Validation pattern
+ * @param {string} patternError - Error message for pattern mismatch
+ * @param {number} minLength - Minimum length required
+ */
+function setupFieldAvailabilityCheck(inputId, feedbackId, submitButtonSelector, apiEndpoint, fieldName, pattern, patternError, minLength = 3) {
+    const input = document.getElementById(inputId);
+    const feedbackSpan = document.getElementById(feedbackId);
+    const submitButton = document.querySelector(submitButtonSelector);
+    let checkTimeout;
 
-if (usernameInput) {
-    usernameInput.addEventListener('input', function() {
-        const username = this.value.trim();
+    if (!input || !feedbackSpan || !submitButton) return;
+
+    input.addEventListener('input', function() {
+        const value = this.value.trim();
         
-        // Clear previous timeout
         clearTimeout(checkTimeout);
         
-        if (username.length < 3) {
-            availabilitySpan.textContent = '';
+        if (value.length < minLength) {
+            feedbackSpan.textContent = '';
             submitButton.disabled = false;
             return;
         }
 
-        // Check if username matches pattern
-        if (!/^[a-zA-Z0-9_]+$/.test(username)) {
-            availabilitySpan.textContent = 'Only letters, numbers, and underscores allowed';
-            availabilitySpan.className = 'text-sm mt-1 block text-red-500';
+        if (!pattern.test(value)) {
+            feedbackSpan.textContent = patternError;
+            feedbackSpan.className = 'text-sm mt-1 block text-red-500';
             submitButton.disabled = true;
             return;
         }
         
-        availabilitySpan.textContent = 'Checking...';
-        availabilitySpan.className = 'text-sm mt-1 block text-gray-500';
+        feedbackSpan.textContent = 'Checking...';
+        feedbackSpan.className = 'text-sm mt-1 block text-gray-500';
         submitButton.disabled = true;
         
-        // Debounce the API call
         checkTimeout = setTimeout(() => {
-            fetch(`/api/check-username?username=${encodeURIComponent(username)}`)
+            fetch(`${apiEndpoint}?${fieldName}=${encodeURIComponent(value)}`)
                 .then(response => response.json())
                 .then(data => {
                     if (data.available) {
-                        availabilitySpan.textContent = '✓ Username available';
-                        availabilitySpan.className = 'text-sm mt-1 block text-green-500';
+                        feedbackSpan.textContent = `✓ ${fieldName.charAt(0).toUpperCase() + fieldName.slice(1)} available`;
+                        feedbackSpan.className = 'text-sm mt-1 block text-green-500';
                         submitButton.disabled = false;
                     } else {
-                        availabilitySpan.textContent = '✗ Username already taken';
-                        availabilitySpan.className = 'text-sm mt-1 block text-red-500';
+                        feedbackSpan.textContent = `✗ ${fieldName.charAt(0).toUpperCase() + fieldName.slice(1)} already taken`;
+                        feedbackSpan.className = 'text-sm mt-1 block text-red-500';
                         submitButton.disabled = true;
                     }
                 })
                 .catch(error => {
-                    availabilitySpan.textContent = 'Error checking availability';
-                    availabilitySpan.className = 'text-sm mt-1 block text-red-500';
+                    feedbackSpan.textContent = 'Error checking availability';
+                    feedbackSpan.className = 'text-sm mt-1 block text-red-500';
                     submitButton.disabled = true;
                 });
         }, 500);
     });
 }
+
+// Setup username check for setup modal
+setupFieldAvailabilityCheck(
+    'username',
+    'usernameAvailability',
+    '#usernameSetupModal button[type="submit"]',
+    '/api/check-username',
+    'username',
+    /^[a-zA-Z0-9_]+$/,
+    'Only letters, numbers, and underscores allowed'
+);
+
+// Setup username check for register modal
+setupFieldAvailabilityCheck(
+    'register-username',
+    'registerUsernameAvailability',
+    '#registerModal button[type="submit"]',
+    '/api/check-username',
+    'username',
+    /^[a-zA-Z0-9_]+$/,
+    'Only letters, numbers, and underscores allowed'
+);
+
+// Setup email check for register modal
+setupFieldAvailabilityCheck(
+    'register-email',
+    'registerEmailAvailability',
+    '#registerModal button[type="submit"]',
+    '/api/check-email',
+    'email',
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+    'Invalid email format',
+    5
+);
