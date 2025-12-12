@@ -27,13 +27,14 @@
         <script src="{{ asset('js/notifications.js') }}" defer></script>
         <script src="{{ asset('js/admin.js') }}" defer></script>
         <script src="{{ asset('js/product-info.js') }}" defer></script>
+        <script src="{{ asset('js/wordle.js') }}" defer></script>
         @stack('scripts')
 
         @include('auth.login')
         @include('auth.register')
     </head>
     <body class="min-h-screen flex flex-col">
-        <header class="bg-white border-b border-gray-200 z-50">
+        <header class="bg-white border-b border-gray-200 z-40">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex items-center justify-between h-16">
                     <!-- Logo Section -->
@@ -341,7 +342,7 @@
         </main>
 
         <footer>
-            <div class="bg-gray-900 text-gray-300 mt-12 z-50">
+            <div class="bg-gray-900 text-gray-300 mt-12 z-40">
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center md:text-left">
                         <!-- About Section -->

@@ -68,6 +68,8 @@
                         @endforeach
                     </div>
                 </div>
+                {{-- Wordle Game --}}
+                <x-wordle />
             </div>  
             <div class="col-span-3">
             <!-- Right column (3/4 width) -->
