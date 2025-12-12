@@ -104,21 +104,23 @@
                 <button
                     class="text-gray-500 hover:text-orange-600 p-2 rounded {{ $hasUpvoted ? 'text-green-600' : '' }} {{ $currentUser ? '' : 'opacity-50 cursor-not-allowed' }}"
                     {{ $currentUser ? '' : 'disabled' }}
+                    onclick="handleArticleReaction(event, {{ $article->id }}, 'upvote')"
                 >
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
                     </svg>
                 </button>
-            
+
                 {{-- Score --}}
-                <span class="{{ $netVotes > 0 ? 'text-orange-600' : ($netVotes < 0 ? 'text-blue-600' : 'text-gray-600') }} font-medium">
+                <span id="article-score-{{ $article->id }}" class="{{ $netVotes > 0 ? 'text-orange-600' : ($netVotes < 0 ? 'text-blue-600' : 'text-gray-600') }} font-medium">
                     Score: {{ $netVotes }}
                 </span>
-            
+
                 {{-- Downvote --}}
                 <button
                     class="text-gray-500 hover:text-blue-600 p-2 rounded {{ $hasDownvoted ? 'text-red-600' : '' }} {{ $currentUser ? '' : 'opacity-50 cursor-not-allowed' }}"
                     {{ $currentUser ? '' : 'disabled' }}
+                    onclick="handleArticleReaction(event, {{ $article->id }}, 'downvote')"
                 >
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />

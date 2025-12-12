@@ -41,6 +41,60 @@ async function toggleFavorite(articleId) {
     }
 }
 
+/**
+ * Handle article reactions (upvote/downvote) without page reload
+ */
+async function handleArticleReaction(event, articleId, type) {
+    event.preventDefault();
+    
+    const button = event.currentTarget;
+    if (button.disabled) return;
+
+    try {
+        const response = await fetch(`/articles/${articleId}/reactions`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify({ type: type })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            // Update score display
+            const scoreElement = document.getElementById(`article-score-${articleId}`);
+            if (scoreElement && data.score !== undefined) {
+                const score = data.score;
+                scoreElement.textContent = `Score: ${score}`;
+                
+                // Update color based on score
+                scoreElement.className = score > 0 
+                    ? 'text-orange-600 font-medium' 
+                    : score < 0 
+                        ? 'text-blue-600 font-medium' 
+                        : 'text-gray-600 font-medium';
+            }
+
+            // Update button states
+            const upvoteBtn = button.closest('.flex').querySelector('button:first-child');
+            const downvoteBtn = button.closest('.flex').querySelector('button:last-child');
+
+            if (type === 'upvote') {
+                upvoteBtn.classList.toggle('text-green-600');
+                downvoteBtn.classList.remove('text-red-600');
+            } else {
+                downvoteBtn.classList.toggle('text-red-600');
+                upvoteBtn.classList.remove('text-green-600');
+            }
+        }
+    } catch (error) {
+        console.error('Error reacting to article:', error);
+    }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     // Attach event listeners to all share buttons
     document.querySelectorAll('.share-button').forEach(button => {
@@ -53,3 +107,4 @@ document.addEventListener('DOMContentLoaded', () => {
 // Attach functions to the global window object
 window.openShareModal = openShareModal;
 window.closeShareModal = closeShareModal;
+window.handleArticleReaction = handleArticleReaction;
