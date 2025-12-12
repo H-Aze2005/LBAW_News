@@ -62,13 +62,13 @@
                             <span class="hidden xl:inline">Recent</span>
                         </a>
 
-                        <a href="{{ route('home') }}" 
+                        <a href="{{ route('aboutUs') }}"
                         class="flex items-center space-x-2 text-gray-700 hover:text-gray-900 transition-colors {{ request()->routeIs('about') ? 'text-gray-900 font-medium' : '' }}"
-                        title="About">
+                        title="About Us">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                             </svg>
-                            <span class="hidden xl:inline">About</span>
+                            <span class="hidden xl:inline">About Us</span>
                         </a>
                     </nav>
 
@@ -230,7 +230,7 @@
                             <span>Recent</span>
                         </a>
 
-                        <a href="{{ route('home') }}" 
+                        <a href="{{ route('aboutUs') }}" 
                         class="flex items-center space-x-3 px-3 py-2 rounded-md text-gray-700 hover:bg-gray-100 hover:text-gray-900 {{ request()->routeIs('about') ? 'bg-gray-100 text-gray-900 font-medium' : '' }}">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
