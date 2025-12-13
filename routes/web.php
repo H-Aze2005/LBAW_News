@@ -77,7 +77,8 @@ Route::post('/notifications/read-all', [NotificationController::class, 'markAllA
 
 // Reports
 Route::get('/reports/{report_id}', [ReportController::class, 'show'])->name('reports.show')->middleware('auth');
-Route::get('/reports/create/{article_id}', [ReportController::class, 'create'])->name('reports.create')->middleware('auth');
+Route::get('/reports/article/{article}', [ReportController::class, 'createArticle'])->name('reports.create.article')->middleware('auth');
+Route::get('/reports/user/{user}', [ReportController::class, 'createUser'])->name('reports.create.user')->middleware('auth');
 Route::post('/reports', [ReportController::class, 'store'])->name('reports.store')->middleware('auth');
 Route::get('/admin/reports', [ReportController::class, 'report'])->name('admin.reports')->middleware('auth');
 Route::put('/admin/reports/{report}', [ReportController::class, 'update'])->name('admin.reports.update')->middleware('auth');

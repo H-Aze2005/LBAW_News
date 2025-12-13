@@ -41,17 +41,6 @@
     <!-- Actions -->
     <td class="px-6 py-4">
         <div class="flex justify-end gap-2">
-            @if($report->status === 'pending')
-                <span class="px-3 py-1 text-xs font-medium text-white bg-green-600 rounded-lg">
-                    Open
-                </span>
-
-            @else
-                <span class="px-3 py-1 text-xs font-medium text-black bg-gray-100 text-gray-800 rounded-lg">
-                    Closed
-                </span>
-            @endif
-
             <a href="{{ route('reports.show', $report->id) }}"
                     class="px-3 py-1 text-xs font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700">
                 View

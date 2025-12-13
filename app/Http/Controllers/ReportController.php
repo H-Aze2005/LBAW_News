@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use App\Models\Article;
-
+use App\Models\User;
 class ReportController extends Controller
 {
 
@@ -177,45 +177,77 @@ class ReportController extends Controller
     }
 
 
-    public function create($id)
+    public function createArticle($id)
     {   
         Gate::authorize('create-report');
 
-        $reportedArticle = Article::findOrFail($id);
+        $target = Article::findOrFail($id);
+        $targetType = 'article';
 
-        return view('pages.reports.create', compact('reportedArticle'));
+        return view('pages.report.create', compact('target', 'targetType'));
+    }
+
+    public function createUser($id)
+    {   
+        Gate::authorize('create-report');
+
+        $target = User::findOrFail($id);
+        $targetType = 'user';
+
+        return view('pages.report.create', compact('target', 'targetType'));
     }
 
     public function store(Request $request)
-{
+    {
     $validated = $request->validate([
         'summary' => 'required|string|min:10',
-        'article_id' => 'required|exists:article,id',
+        'article_id' => 'nullable|exists:article,id',
+        'reported_user_id' => 'nullable|exists:users,id',
     ]);
 
-    
+    if (
+        empty($validated['article_id']) &&
+        empty($validated['reported_user_id'])
+    ) {
+        abort(422, 'A report target is required.');
+    }
+
     Report::create([
         'user_id' => Auth::id(),
         'summary' => $validated['summary'],
         'status' => 'pending',
-        'article_id' => $validated['article_id'],
-        'created_at' => now(),
+        'article_id' => $validated['article_id'] ?? null,
+        'reported_user_id' => $validated['reported_user_id'] ?? null,
     ]);
 
-    return redirect()
-        ->route('articles.show', $validated['article_id'])
-        ->with('success', 'Report created successfully!');
-}
+    return redirect()->route('home')->with('success', 'Report submitted successfully.');
+
+    }
 
     public function show($id)
     {
-        Gate::authorize('update-report');
-        
-        $report = Report::findOrFail($id);
-        $article = Article::find($report->article_id);
-        
-        return view('pages.reports.show', compact('report', 'article'));
+    Gate::authorize('update-report');
+
+    $report = Report::findOrFail($id);
+
+    if ($report->article_id !== null) {
+        $target = Article::findOrFail($report->article_id);
+        $targetType = 'article';
+
+    } elseif ($report->reported_user_id !== null) {
+        $target = User::findOrFail($report->reported_user_id);
+        $targetType = 'user';
+    } else {
+        abort(404);
     }
+
+    return view('pages.report.show', compact(
+        'report',
+        'target',
+        'targetType'
+    ));
+}
+
 
     public function update(Request $request, $id)
     {
