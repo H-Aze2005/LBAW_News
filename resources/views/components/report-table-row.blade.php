@@ -42,29 +42,20 @@
     <td class="px-6 py-4">
         <div class="flex justify-end gap-2">
             @if($report->status === 'pending')
-                <button onclick="approveReport({{ $report->id }})"
-                        class="px-3 py-1 text-xs font-medium text-white bg-green-600 rounded-lg hover:bg-green-700">
-                    Approve
-                </button>
-
-                <button onclick="rejectReport({{ $report->id }})"
-                        class="px-3 py-1 text-xs font-medium text-white bg-red-600 rounded-lg hover:bg-red-700">
-                    Reject
-                </button>
-            @elseif($report->status === 'approved')
-                <span class="px-3 py-1 text-xs font-medium bg-green-100 text-green-800 rounded-lg">
-                    Approved
+                <span class="px-3 py-1 text-xs font-medium text-white bg-green-600 rounded-lg">
+                    Open
                 </span>
-            @elseif($report->status === 'rejected')
-                <span class="px-3 py-1 text-xs font-medium bg-red-100 text-red-800 rounded-lg">
-                    Rejected
+
+            @else
+                <span class="px-3 py-1 text-xs font-medium text-black bg-gray-100 text-gray-800 rounded-lg">
+                    Closed
                 </span>
             @endif
 
-            <button onclick="viewReport({{ $report->id }})"
+            <a href="{{ route('reports.show', $report->id) }}"
                     class="px-3 py-1 text-xs font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700">
                 View
-            </button>
+            </a>
         </div>
     </td>
 </tr>

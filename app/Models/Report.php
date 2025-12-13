@@ -27,6 +27,7 @@ class Report extends Model
         'summary',
         'status',
         'created_at',
+        'article_id',
     ];
 
     /**

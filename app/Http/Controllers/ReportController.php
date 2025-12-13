@@ -6,6 +6,7 @@ use App\Models\Report;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use App\Models\Article;
 
 class ReportController extends Controller
 {
@@ -175,33 +176,45 @@ class ReportController extends Controller
         return "M 50," . (50 - $radius) . " A {$radius},{$radius} 0 {$large},1 {$x1},{$y1} L {$x2},{$y2} A {$innerRadius},{$innerRadius} 0 {$large},0 50," . (50 - $innerRadius) . " Z";
     }
 
-    public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'summary' => 'required|string|min:10',
-        ]);
 
-        $report = Report::create([
-            'user_id' => Auth::id(),
-            'summary' => $validated['summary'],
-            'status' => 'pending',
-        ]);
+    public function create($id)
+    {   
+        Gate::authorize('create-report');
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Report submitted successfully',
-        ]);
+        $reportedArticle = Article::findOrFail($id);
+
+        return view('pages.reports.create', compact('reportedArticle'));
     }
 
-    public function index()
+    public function store(Request $request)
+{
+    $validated = $request->validate([
+        'summary' => 'required|string|min:10',
+        'article_id' => 'required|exists:article,id',
+    ]);
+
+    
+    Report::create([
+        'user_id' => Auth::id(),
+        'summary' => $validated['summary'],
+        'status' => 'pending',
+        'article_id' => $validated['article_id'],
+        'created_at' => now(),
+    ]);
+
+    return redirect()
+        ->route('articles.show', $validated['article_id'])
+        ->with('success', 'Report created successfully!');
+}
+
+    public function show($id)
     {
-        $this->authorize('viewAny', Report::class);
+        Gate::authorize('update-report');
         
-        $reports = Report::with('user')
-            ->orderBy('created_at', 'desc')
-            ->paginate(20);
+        $report = Report::findOrFail($id);
+        $article = Article::find($report->article_id);
         
-        return view('pages.admin.reports', compact('reports'));
+        return view('pages.reports.show', compact('report', 'article'));
     }
 
     public function update(Request $request, $id)
