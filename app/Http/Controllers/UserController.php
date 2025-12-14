@@ -165,10 +165,10 @@ class UserController extends Controller
     public function destroy($id)
     {
 
-        $user = User::findOrFail($id);
-
+        
         Gate::authorize('delete', $user);
-
+        $user = User::findOrFail($id);
+        
         DB::select('SELECT soft_delete_user(?)', [$id]);
 
         Auth::logout();
