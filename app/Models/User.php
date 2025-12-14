@@ -148,7 +148,7 @@ class User extends Authenticatable
     /**
      * Get the tags followed by this user.
      */
-    public function tags(): BelongsToMany
+    public function followedTags(): BelongsToMany
     {
         return $this->belongsToMany(Tag::class, 'tag_user');
     }
