@@ -16,17 +16,20 @@ class UserController extends Controller
 {
     public function show($id)
     {
-        $user = User::with(['articles' => function ($query) {
-            $query->orderBy('created_at', 'desc');
-        }])->findOrFail($id);
+        $user = User::with([
+            'articles' => function ($query) {
+                $query->orderBy('created_at', 'desc');
+            },
+            'followedTags'
+        ])->findOrFail($id);
 
         $isFollowing = auth()->check() 
-        ? auth()->user()->isFollowing($user)
-        : false;
+            ? auth()->user()->isFollowing($user)
+            : false;
 
         return view('pages.users.show', compact('user', 'isFollowing'));
     }
-
+    
     public function edit($id)
     {
         $user = User::findOrFail($id);

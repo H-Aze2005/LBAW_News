@@ -51,7 +51,23 @@ $published = $user->articles->where('status', 'published');
                 </div>
             
             </div>
-            
+            {{-- Followed Tags --}}
+            @if($user->followedTags->isNotEmpty())
+                <section class="mt-6">
+                    <h2 class="text-xl font-bold mb-2">Followed Tags</h2>
+                
+                    <div class="flex flex-wrap gap-2">
+                        @foreach($user->followedTags as $tag)
+                            <a
+                                href="{{ route('tags.show', $tag->id) }}"
+                                class="px-3 py-1 rounded-full bg-black text-white hover:bg-gray-800"
+                            >
+                                {{ $tag->name }}
+                            </a>
+                        @endforeach
+                    </div>
+                </section>
+            @endif
             {{-- User Details --}}
             <section class="mt-6 mb-8">
 
