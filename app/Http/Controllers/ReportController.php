@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use App\Models\Article;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 class ReportController extends Controller
 {
 
@@ -220,12 +221,21 @@ class ReportController extends Controller
         'reported_user_id' => $validated['reported_user_id'] ?? null,
     ]);
 
-    return redirect()->route('home')->with('success', 'Report submitted successfully.');
+    if (!empty($validated['article_id'])) {
+        return redirect()
+            ->route('articles.show', $validated['article_id'])
+            ->with('success', 'Report submitted successfully.');
+    }
+
+    return redirect()
+        ->route('users.show', $validated['reported_user_id'])
+        ->with('success', 'Report submitted successfully.');
 
     }
 
     public function show($id)
     {
+
     Gate::authorize('update-report');
 
     $report = Report::findOrFail($id);
@@ -249,18 +259,22 @@ class ReportController extends Controller
 }
 
 
-    public function update(Request $request, $id)
+    public function approval($id)
     {
-        $this->authorize('update', Report::class);
+        Gate::authorize('update-report');
         
-        $report = Report::findOrFail($id);
-        
-        $validated = $request->validate([
-            'status' => 'required|in:pending,approved,rejected',
-        ]);
+        DB::statement('SELECT approve_report(?)', [$id]);
 
-        $report->update(['status' => $validated['status']]);
-        
-        return response()->json(['success' => true]);
+        return redirect()->back()->with('success', 'Report status updated successfully!');
+    }
+
+
+    public function rejected($id)
+    {
+        Gate::authorize('update-report');
+
+        DB::statement('SELECT reject_report(?)', [$id]);
+
+        return redirect()->back()->with('success', 'Report status updated successfully!');
     }
 }

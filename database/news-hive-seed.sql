@@ -321,6 +321,144 @@ END;
 $$ LANGUAGE plpgsql;
 
 
+CREATE OR REPLACE FUNCTION approve_report(p_report_id INT)
+RETURNS VOID AS $$
+DECLARE
+    v_reporter_id INT;
+    v_reported_user_id INT;
+    v_article_id INT;
+    v_article_author_id INT;
+BEGIN
+    -- Lock and fetch report
+    SELECT user_id, reported_user_id, article_id
+    INTO v_reporter_id, v_reported_user_id, v_article_id
+    FROM report
+    WHERE id = p_report_id
+      AND status = 'pending'
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Report % does not exist or is not pending', p_report_id;
+    END IF;
+
+    -- Update report status
+    UPDATE report
+    SET status = 'approved'
+    WHERE id = p_report_id;
+
+    -- Handle USER report
+    IF v_reported_user_id IS NOT NULL THEN
+        UPDATE users
+        SET reputation = GREATEST(reputation - 10, 0)
+        WHERE id = v_reported_user_id;
+
+        INSERT INTO notification (
+            user_id,
+            title,
+            message,
+            type
+        )
+        VALUES (
+            v_reported_user_id,
+            'Report Approved',
+            'You failed to comply with the platform rules. Your reputation has been decreased.',
+            'report_feedback'
+        );
+
+    -- Handle ARTICLE report
+    ELSIF v_article_id IS NOT NULL THEN
+
+        -- Fetch article author
+        SELECT author_id
+        INTO v_article_author_id
+        FROM article
+        WHERE id = v_article_id
+        FOR UPDATE;
+
+        UPDATE article
+        SET status = 'draft',
+            title = 'Reported Article',
+            subtitle = 'This article has been removed due to violations of our community guidelines. Please review its content.'
+        WHERE id = v_article_id;
+
+        UPDATE users
+        SET reputation = GREATEST(reputation - 10, 0)
+        WHERE id = v_article_author_id;
+
+        INSERT INTO notification (
+            user_id,
+            title,
+            message,
+            type
+        )
+        VALUES (
+            v_article_author_id,
+            'Article Status Changed',
+            'Your article has been put on draft due to violations of our community guidelines. Your reputation has been decreased.',
+            'report_feedback'
+        );
+
+    ELSE
+        RAISE EXCEPTION 'Report % has no target (user or article)', p_report_id;
+    END IF;
+
+    -- Notify reporter
+    INSERT INTO notification (
+        user_id,
+        title,
+        message,
+        type
+    )
+    VALUES (
+        v_reporter_id,
+        'Report Approved',
+        'Your report has been reviewed and approved by the moderation team. Thank you for helping us maintain a safe community.',
+        'report_feedback'
+    );
+
+END;
+$$ LANGUAGE plpgsql;
+
+
+CREATE OR REPLACE FUNCTION reject_report(p_report_id INT)
+RETURNS VOID AS $$
+DECLARE
+    v_reporter_id INT;
+BEGIN
+    -- Lock and fetch report
+    SELECT user_id
+    INTO v_reporter_id
+    FROM report
+    WHERE id = p_report_id
+      AND status = 'pending'
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Report % does not exist or is not pending', p_report_id;
+    END IF;
+
+    -- Update report status
+    UPDATE report
+    SET status = 'rejected'
+    WHERE id = p_report_id;
+
+    -- Notify reporter only
+    INSERT INTO notification (
+        user_id,
+        title,
+        message,
+        type
+    )
+    VALUES (
+        v_reporter_id,
+        'Report Rejected',
+        'Your report was reviewed and did not meet the criteria for action. Thank you for helping keep the community safe.',
+        'report_feedback'
+    );
+
+END;
+$$ LANGUAGE plpgsql;
+
 
 /*
 

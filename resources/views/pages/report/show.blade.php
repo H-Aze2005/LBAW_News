@@ -49,6 +49,30 @@
             <p><strong>Created at:</strong> {{ $report->created_at->format('F j, Y, g:i a') }}</p>
         </div>
 
+        {{-- Action Buttons --}}
+        @if ($report->status === 'pending')
+        <div class="mt-6 flex gap-4">
+            <form action="{{ route('reports.approval', $report->id) }}" method="POST">
+                @csrf
+                @method('PUT')
+                <button type="submit" 
+                        class="px-6 py-2 bg-green-600 text-white font-medium rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-colors">
+                    Approve Report
+                </button>
+            </form>
+        
+            <form action="{{ route('reports.rejected', $report->id) }}" method="POST">
+                @csrf
+                @method('PUT')
+                <button type="submit" 
+                        class="px-6 py-2 bg-red-600 text-white font-medium rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition-colors">
+                    Reject Report
+                </button>
+            </form>
+        </div>
+        @endif
+
+
     </div>
 </div>
 @endsection

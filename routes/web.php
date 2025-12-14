@@ -82,6 +82,8 @@ Route::get('/reports/user/{user}', [ReportController::class, 'createUser'])->nam
 Route::post('/reports', [ReportController::class, 'store'])->name('reports.store')->middleware('auth');
 Route::get('/admin/reports', [ReportController::class, 'report'])->name('admin.reports')->middleware('auth');
 Route::put('/admin/reports/{report}', [ReportController::class, 'update'])->name('admin.reports.update')->middleware('auth');
+Route::put('/reports/{id}/approval', [ReportController::class, 'approval'])->name('reports.approval')->middleware('auth');;
+Route::put('/reports/{id}/rejected', [ReportController::class, 'rejected'])->name('reports.rejected')->middleware('auth');;
 
 // Admin - User Management
 Route::middleware(['auth'])->prefix('admin')->group(function () {
