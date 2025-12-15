@@ -186,6 +186,15 @@
                                                 </svg>
                                                 <span>Reports</span>
                                             </a>
+                                            <!-- Admin Topics -->
+                                            <a href="{{ route('admin.topics') }}"
+                                               class="flex items-center space-x-3 px-4 py-2 text-gray-700 hover:bg-gray-100 transition-colors">
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                          d="M9 12h6m-6 4h6M7 8h10M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H9l-2 2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                                </svg>
+                                                <span>Topics</span>
+                                            </a>
                                         @endif
 
                                         <div class="border-t border-gray-200 my-1"></div>
