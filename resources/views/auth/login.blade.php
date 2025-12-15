@@ -1,14 +1,14 @@
 <div id="loginModal" class="modal fixed inset-0 z-50 hidden bg-black bg-opacity-50 flex items-center justify-center">
-    <div class="w-full max-w-md bg-white dark:bg-gray-800 rounded-lg shadow-md p-8 relative">
-        <button class="absolute top-4 right-4 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300" onclick="toggleModal('loginModal')">
+    <div class="w-full max-w-md bg-white rounded-lg shadow-md p-8 relative">
+        <button class="absolute top-4 right-4 text-gray-500 hover:text-gray-700" onclick="toggleModal('loginModal')">
             &times;
         </button>
-        <h2 class="text-2xl font-bold text-gray-900 dark:text-gray-100 text-center mb-6">Login to Your Account</h2>
+        <h2 class="text-2xl font-bold text-gray-900 text-center mb-6">Login to Your Account</h2>
         <form method="POST" action="{{ route('login') }}" class="space-y-4">
             @csrf
 
             <div>
-                <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300">E-mail</label>
+                <label for="email" class="block text-sm font-medium text-gray-700">E-mail</label>
                 <input
                     id="email"
                     name="email"
@@ -18,7 +18,7 @@
                     autofocus
                     inputmode="email"
                     autocomplete="email"
-                    class="mt-1 block w-full px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-md shadow-sm focus:ring-orange-500 focus:border-orange-500 dark:bg-gray-700 dark:text-gray-300"
+                    class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-orange-500 focus:border-orange-500 bg-white text-gray-900"
                 >
                 @error('email')
                     <span class="text-sm text-red-500">{{ $message }}</span>
@@ -26,14 +26,14 @@
             </div>
 
             <div>
-                <label for="password" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Password</label>
+                <label for="password" class="block text-sm font-medium text-gray-700">Password</label>
                 <input
                     id="password"
                     name="password"
                     type="password"
                     required
                     autocomplete="current-password"
-                    class="mt-1 block w-full px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-md shadow-sm focus:ring-orange-500 focus:border-orange-500 dark:bg-gray-700 dark:text-gray-300"
+                    class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-orange-500 focus:border-orange-500 bg-white text-gray-900"
                 >
                 @error('password')
                     <span class="text-sm text-red-500">{{ $message }}</span>
@@ -41,8 +41,8 @@
             </div>
 
             <div class="flex items-center justify-between">
-                <label for="remember" class="flex items-center text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
-                    <input type="checkbox" id="remember" name="remember" value="1" @checked(old('remember')) class="rounded border-gray-300 dark:border-gray-700 text-orange-500 focus:ring-orange-500">
+                <label for="remember" class="flex items-center text-sm text-gray-700 cursor-pointer">
+                    <input type="checkbox" id="remember" name="remember" value="1" @checked(old('remember')) class="rounded border-gray-300 text-orange-500 focus:ring-orange-500">
                     <span class="ml-2">Remember me</span>
                 </label>
                 <a href="#" class="text-sm text-orange-500 hover:underline">Forgot password?</a>
@@ -53,12 +53,12 @@
             </button>
 
             <div class="relative flex items-center justify-center my-4">
-                <div class="border-t border-gray-300 dark:border-gray-600 w-full"></div>
-                <span class="px-3 text-sm text-gray-500 dark:text-gray-400 bg-white dark:bg-gray-800">OR</span>
-                <div class="border-t border-gray-300 dark:border-gray-600 w-full"></div>
+                <div class="border-t border-gray-300 w-full"></div>
+                <span class="px-3 text-sm text-gray-500 bg-white">OR</span>
+                <div class="border-t border-gray-300 w-full"></div>
             </div>
 
-            <a href="{{ route('google-auth') }}" class="w-full flex items-center justify-center gap-3 py-2 px-4 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 font-medium rounded-md border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-orange-500 transition-colors">
+            <a href="{{ route('google-auth') }}" class="w-full flex items-center justify-center gap-3 py-2 px-4 bg-white text-gray-700 font-medium rounded-md border border-gray-300 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-orange-500 transition-colors">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
                     <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
