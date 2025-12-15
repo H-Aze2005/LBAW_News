@@ -27,9 +27,9 @@
                     </button>
                 </div>
                 <!-- Mobile Sidebar Toggle - Only visible on small screens -->
-                <div class="flex gap-2 border rounded-md p-1">
+                <div class="md:hidden flex gap-2 border rounded-md p-1">
                     <button id="mobile-sidebar-btn" 
-                            class="md:hidden p-2 rounded hover:bg-gray-100"
+                            class="p-2 rounded hover:bg-gray-100"
                             title="Open Sidebar">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
@@ -135,7 +135,7 @@
         {{-- Content Section --}}
         <div class="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-5 gap-4 items-start">
             {{-- Left Sidebar - Hidden on mobile, 1/4 on medium, 1/5 on large --}}
-            <div class="hidden md:block md:col-span-1 pr-4 border-r border-gray-300 sticky top-4 self-start max-h-[calc(100vh-8rem)] overflow-y-auto">
+            <div class="hidden md:block md:col-span-1 pr-4 border-r border-gray-300 sticky top-4 self-start max-h-[calc(100vh-4rem)] overflow-y-auto">
                 @auth
                 @if(!empty($recentTags) && count($recentTags) > 0)
                 <div class="mb-6 pb-6 border-b border-gray-200">

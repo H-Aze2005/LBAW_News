@@ -9,12 +9,13 @@ document.addEventListener('DOMContentLoaded', function() {
                    'SHARE', 'SHINE', 'SPACE', 'SPORT', 'STORY', 'TRUST', 'TRUTH', 'UNITE', 
                    'VALUE', 'VOICE', 'WATCH', 'WORLD', 'WRITE', 'YOUTH'];
     
+    // Global game state (shared across all instances)
     let targetWord = '';
     let currentRow = 0;
     let currentGuess = '';
     let gameOver = false;
     let guesses = [];
-    let isActive = false; // Track if keyboard should be listened to
+    let isActive = false;
 
     // Initialize game
     function initGame() {
@@ -33,9 +34,9 @@ document.addEventListener('DOMContentLoaded', function() {
             loadGameState();
         }
 
-        createGrid();
+        createAllGrids();
         attachKeyboardListeners();
-        setupHoverHandlers(); // NEW: Setup hover handlers
+        setupHoverHandlers();
         
         // Restore previous guesses if they exist
         if (guesses.length > 0) {
@@ -43,57 +44,58 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // NEW: Setup hover handlers
+    // Setup hover handlers for all containers
     function setupHoverHandlers() {
-        const container = document.getElementById('wordle-container');
-        if (!container) return;
+        document.querySelectorAll('#wordle-container').forEach(container => {
+            container.addEventListener('mouseenter', () => {
+                isActive = true;
+                if (!gameOver) {
+                    showMessage('Keyboard active - hover out to deactivate', 2000);
+                }
+            });
 
-        container.addEventListener('mouseenter', () => {
-            isActive = true;
-            if (!gameOver) {
-                showMessage('Keyboard active - hover out to deactivate', 2000);
-            }
-        });
-
-        container.addEventListener('mouseleave', () => {
-            isActive = false;
+            container.addEventListener('mouseleave', () => {
+                isActive = false;
+            });
         });
     }
 
-    // Create game grid
-    function createGrid() {
-        const grid = document.getElementById('game-grid');
-        grid.innerHTML = '';
-        
-        for (let i = 0; i < MAX_GUESSES; i++) {
-            const row = document.createElement('div');
-            row.className = 'flex justify-center gap-1';
-            row.dataset.row = i;
+    // Create grids for all game instances
+    function createAllGrids() {
+        document.querySelectorAll('.wordle-game').forEach(gameEl => {
+            const grid = gameEl.querySelector('.game-grid');
+            grid.innerHTML = '';
             
-            for (let j = 0; j < WORD_LENGTH; j++) {
-                const cell = document.createElement('div');
-                cell.className = 'w-12 h-12 border-2 border-gray-300 flex items-center justify-center text-xl font-bold';
-                cell.dataset.col = j;
-                row.appendChild(cell);
+            for (let i = 0; i < MAX_GUESSES; i++) {
+                const row = document.createElement('div');
+                row.className = 'flex justify-center gap-1';
+                row.dataset.row = i;
+                
+                for (let j = 0; j < WORD_LENGTH; j++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'w-12 h-12 border-2 border-gray-300 flex items-center justify-center text-xl font-bold';
+                    cell.dataset.col = j;
+                    row.appendChild(cell);
+                }
+                
+                grid.appendChild(row);
             }
-            
-            grid.appendChild(row);
-        }
+        });
     }
 
-    // Attach keyboard listeners
+    // Attach keyboard listeners to all keyboards
     function attachKeyboardListeners() {
-        // On-screen keyboard
+        // On-screen keyboards
         document.querySelectorAll('.key').forEach(key => {
             key.addEventListener('click', () => {
-                if (!isActive) return; // Only work when active
+                if (!isActive) return;
                 handleInput(key.dataset.key);
             });
         });
 
         // Physical keyboard - only when active
         document.addEventListener('keydown', (e) => {
-            if (!isActive || gameOver) return; // Check if active
+            if (!isActive || gameOver) return;
             
             // Prevent default only for game-related keys
             if (e.key === 'Enter' || e.key === 'Backspace' || /^[a-zA-Z]$/.test(e.key)) {
@@ -112,7 +114,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Handle input
     function handleInput(key) {
-        if (!isActive || gameOver) return; // Check if active
+        if (!isActive || gameOver) return;
 
         if (key === 'Enter') {
             submitGuess();
@@ -137,13 +139,17 @@ document.addEventListener('DOMContentLoaded', function() {
         updateDisplay();
     }
 
-    // Update display
+    // Update display across all game instances
     function updateDisplay() {
-        const row = document.querySelector(`[data-row="${currentRow}"]`);
-        const cells = row.querySelectorAll('div');
-        
-        cells.forEach((cell, index) => {
-            cell.textContent = currentGuess[index] || '';
+        document.querySelectorAll('.wordle-game').forEach(gameEl => {
+            const grid = gameEl.querySelector('.game-grid');
+            const row = grid.querySelector(`[data-row="${currentRow}"]`);
+            if (!row) return;
+            
+            const cells = row.querySelectorAll('div');
+            cells.forEach((cell, index) => {
+                cell.textContent = currentGuess[index] || '';
+            });
         });
     }
 
@@ -154,9 +160,6 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
 
-        const row = document.querySelector(`[data-row="${currentRow}"]`);
-        const cells = row.querySelectorAll('div');
-        
         // Check each letter
         const targetLetters = targetWord.split('');
         const guessLetters = currentGuess.split('');
@@ -185,20 +188,31 @@ document.addEventListener('DOMContentLoaded', function() {
         });
         localStorage.setItem('wordleGuesses', JSON.stringify(guesses));
         
-        // Apply colors
-        cells.forEach((cell, index) => {
+        // Apply colors to all game instances
+        document.querySelectorAll('.wordle-game').forEach(gameEl => {
+            const grid = gameEl.querySelector('.game-grid');
+            const row = grid.querySelector(`[data-row="${currentRow}"]`);
+            if (!row) return;
+            
+            const cells = row.querySelectorAll('div');
+            cells.forEach((cell, index) => {
+                setTimeout(() => {
+                    cell.classList.remove('border-gray-300');
+                    if (results[index] === 'correct') {
+                        cell.classList.add('bg-green-500', 'text-white', 'border-green-500');
+                    } else if (results[index] === 'present') {
+                        cell.classList.add('bg-yellow-500', 'text-white', 'border-yellow-500');
+                    } else {
+                        cell.classList.add('bg-gray-400', 'text-white', 'border-gray-400');
+                    }
+                }, index * 100);
+            });
+        });
+
+        // Update all keyboards
+        guessLetters.forEach((letter, index) => {
             setTimeout(() => {
-                cell.classList.remove('border-gray-300');
-                if (results[index] === 'correct') {
-                    cell.classList.add('bg-green-500', 'text-white', 'border-green-500');
-                } else if (results[index] === 'present') {
-                    cell.classList.add('bg-yellow-500', 'text-white', 'border-yellow-500');
-                } else {
-                    cell.classList.add('bg-gray-400', 'text-white', 'border-gray-400');
-                }
-                
-                // Update keyboard
-                updateKeyboard(guessLetters[index], results[index]);
+                updateKeyboard(letter, results[index]);
             }, index * 100);
         });
 
@@ -222,34 +236,34 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // Update keyboard colors
+    // Update keyboard colors across all instances
     function updateKeyboard(letter, result) {
-        const key = document.querySelector(`[data-key="${letter}"]`);
-        if (!key) return;
-        
-        const currentClass = key.className;
-        
-        if (result === 'correct' || !currentClass.includes('bg-green-500')) {
-            key.classList.remove('bg-gray-200', 'bg-yellow-500', 'bg-gray-400');
-            if (result === 'correct') {
-                key.classList.add('bg-green-500', 'text-white');
-            } else if (result === 'present' && !currentClass.includes('bg-green-500')) {
-                key.classList.add('bg-yellow-500', 'text-white');
-            } else if (result === 'absent') {
-                key.classList.add('bg-gray-400', 'text-white');
+        document.querySelectorAll(`[data-key="${letter}"]`).forEach(key => {
+            const currentClass = key.className;
+            
+            if (result === 'correct' || !currentClass.includes('bg-green-500')) {
+                key.classList.remove('bg-gray-200', 'bg-yellow-500', 'bg-gray-400');
+                if (result === 'correct') {
+                    key.classList.add('bg-green-500', 'text-white');
+                } else if (result === 'present' && !currentClass.includes('bg-green-500')) {
+                    key.classList.add('bg-yellow-500', 'text-white');
+                } else if (result === 'absent') {
+                    key.classList.add('bg-gray-400', 'text-white');
+                }
             }
-        }
+        });
     }
 
-    // Show message
+    // Show message across all instances
     function showMessage(text, duration = 2000) {
-        const messageEl = document.getElementById('message');
-        messageEl.textContent = text;
-        setTimeout(() => {
-            if (messageEl.textContent === text) {
-                messageEl.textContent = '';
-            }
-        }, duration);
+        document.querySelectorAll('#message').forEach(messageEl => {
+            messageEl.textContent = text;
+            setTimeout(() => {
+                if (messageEl.textContent === text) {
+                    messageEl.textContent = '';
+                }
+            }, duration);
+        });
     }
 
     // Save game state
@@ -282,32 +296,40 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // Restore previous guesses to the board
+    // Restore previous guesses to all boards
     function restoreGuesses() {
-        guesses.forEach((guess, rowIndex) => {
-            const row = document.querySelector(`[data-row="${rowIndex}"]`);
-            const cells = row.querySelectorAll('div');
+        document.querySelectorAll('.wordle-game').forEach(gameEl => {
+            const grid = gameEl.querySelector('.game-grid');
             
-            guess.word.split('').forEach((letter, colIndex) => {
-                cells[colIndex].textContent = letter;
-                cells[colIndex].classList.remove('border-gray-300');
+            guesses.forEach((guess, rowIndex) => {
+                const row = grid.querySelector(`[data-row="${rowIndex}"]`);
+                if (!row) return;
                 
-                if (guess.results[colIndex] === 'correct') {
-                    cells[colIndex].classList.add('bg-green-500', 'text-white', 'border-green-500');
-                } else if (guess.results[colIndex] === 'present') {
-                    cells[colIndex].classList.add('bg-yellow-500', 'text-white', 'border-yellow-500');
-                } else {
-                    cells[colIndex].classList.add('bg-gray-400', 'text-white', 'border-gray-400');
-                }
+                const cells = row.querySelectorAll('div');
                 
-                // Restore keyboard colors
-                updateKeyboard(letter, guess.results[colIndex]);
+                guess.word.split('').forEach((letter, colIndex) => {
+                    cells[colIndex].textContent = letter;
+                    cells[colIndex].classList.remove('border-gray-300');
+                    
+                    if (guess.results[colIndex] === 'correct') {
+                        cells[colIndex].classList.add('bg-green-500', 'text-white', 'border-green-500');
+                    } else if (guess.results[colIndex] === 'present') {
+                        cells[colIndex].classList.add('bg-yellow-500', 'text-white', 'border-yellow-500');
+                    } else {
+                        cells[colIndex].classList.add('bg-gray-400', 'text-white', 'border-gray-400');
+                    }
+                });
+            });
+        });
+
+        // Restore keyboard colors
+        guesses.forEach(guess => {
+            guess.word.split('').forEach((letter, index) => {
+                updateKeyboard(letter, guess.results[index]);
             });
         });
     }
 
-    // Initialize
-    if (document.getElementById('wordle-game')) {
-        initGame();
-    }
+    // Initialize the game once
+    initGame();
 });
