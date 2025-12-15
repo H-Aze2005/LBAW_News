@@ -6,7 +6,8 @@
         {{-- Header --}}
         <div class="flex gap-4 border-b mb-6 justify-between items-center">
             <div class="mb-6 mt-6">
-                <h1 class="text-2xl font-bold">News Feed</h1>
+                <h1 id="typing-text" class="overflow-hidden whitespace-nowrap border-r-4 border-r-white pr-5 text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold min-h-[2rem] sm:min-h-[2.5rem] md:min-h-[3rem] lg:min-h-[3.75rem] bg-gradient-to-l from-[#FFBC0A] via-[#FCB30B] via-[#F2900E] to-[#EC7D10] bg-clip-text text-transparent">
+                </h1>
             </div>    
             <div class="flex items-center gap-2">
                 <!-- View Toggle -->
