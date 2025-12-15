@@ -6,10 +6,11 @@ use App\Models\Article;
 use App\Models\User;
 use App\Models\Comment;
 use Illuminate\Http\Request;
+use App\Services\RecentItemsService;
 
 class SearchController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, RecentItemsService $recentItemsService)
     {
         $query = $request->input('q');
         $tab = $request->input('tab', 'articles');
@@ -21,6 +22,15 @@ class SearchController extends Controller
             'users' => 0,
             'comments' => 0
         ];
+
+        // Get recent items for logged-in user
+        $recentArticles = [];
+        $recentProfiles = [];
+
+        if (auth()->check()) {
+            $recentArticles = $recentItemsService->getRecentArticles(auth()->id());
+            $recentProfiles = $recentItemsService->getRecentProfiles(auth()->id());
+        }
 
         // New filter parameters
         $filters = [
@@ -201,7 +211,7 @@ class SearchController extends Controller
             ];
         }
 
-        return view('pages.search', compact('results', 'query', 'tab', 'counts', 'sort', 'filters', 'facets'));
+        return view('pages.search', compact('results', 'query', 'tab', 'counts', 'sort', 'filters', 'facets', 'recentArticles', 'recentProfiles'));
     }
 
     /**
