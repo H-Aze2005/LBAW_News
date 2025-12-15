@@ -147,36 +147,94 @@ $published = $user->articles->where('status', 'published');
                     </div>
                 @endif 
             </section>  
+            
             {{-- Published Articles --}}
-                @if($published->isNotEmpty())
-                    <section>
-                        <h2 class="text-2xl font-semibold text-gray-800 mb-4">Published Articles</h2>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                            @foreach($published as $article)
+            @if($published->isNotEmpty())
+                <section>
+                    <h2 class="text-2xl font-semibold text-gray-800 mb-4">Published Articles</h2>
+                    
+                    {{-- Filter Controls --}}
+                    <div class="mb-4 flex flex-col sm:flex-row gap-3">
+                        <div class="flex-1">
+                            <input 
+                                type="text" 
+                                id="publishedSearch"
+                                placeholder="Search published articles..." 
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                            >
+                        </div>
+                        <select 
+                            id="publishedSort"
+                            class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                        >
+                            <option value="date-desc">Newest First</option>
+                            <option value="date-asc">Oldest First</option>
+                            <option value="title-asc">Title (A-Z)</option>
+                            <option value="title-desc">Title (Z-A)</option>
+                            <option value="views-desc">Most Views</option>
+                        </select>
+                    </div>
+
+                    <div id="publishedArticles">
+                        @foreach($published as $article)
+                            <div class="published-article-item" 
+                                 data-title="{{ strtolower($article->title) }}"
+                                 data-date="{{ $article->publish_date ? $article->publish_date->timestamp : 0 }}"
+                                 data-views="{{ $article->view_count }}">
                                 <x-news-card-compact :article="$article"/>
-                            @endforeach
-                        </div>
-                    </section>
-                @else
-                    <p class="text-gray-500 mt-4">This user has not published any articles yet.</p>
-                @endif
+                            </div>
+                        @endforeach
+                    </div>
+                    
+                    <p id="noPublishedResults" class="hidden text-gray-500 mt-4 text-center">No articles found matching your search.</p>
+                </section>
+            @else
+                <p class="text-gray-500 mt-4">This user has not published any articles yet.</p>
+            @endif
 
-                {{-- Draft Articles (only visible to owner) --}}
-                @if(auth()->check() && auth()->id() === $user->id && $drafts->isNotEmpty())
-                    <section>
-                        <h2 class="text-2xl font-semibold text-gray-800 mb-4 mt-4">Draft Articles</h2>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                            @foreach($drafts as $article)
+            {{-- Draft Articles (only visible to owner) --}}
+            @if(auth()->check() && auth()->id() === $user->id && $drafts->isNotEmpty())
+                <section class="mt-8">
+                    <h2 class="text-2xl font-semibold text-gray-800 mb-4">Draft Articles</h2>
+                    
+                    {{-- Filter Controls --}}
+                    <div class="mb-4 flex flex-col sm:flex-row gap-3">
+                        <div class="flex-1">
+                            <input 
+                                type="text" 
+                                id="draftSearch"
+                                placeholder="Search drafts..." 
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                            >
+                        </div>
+                        <select 
+                            id="draftSort"
+                            class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                        >
+                            <option value="date-desc">Newest First</option>
+                            <option value="date-asc">Oldest First</option>
+                            <option value="title-asc">Title (A-Z)</option>
+                            <option value="title-desc">Title (Z-A)</option>
+                        </select>
+                    </div>
+
+                    <div id="draftArticles">
+                        @foreach($drafts as $article)
+                            <div class="draft-article-item"
+                                 data-title="{{ strtolower($article->title) }}"
+                                 data-date="{{ $article->created_at->timestamp }}">
                                 <x-draft-card :article="$article"/>
-                            @endforeach
-                        </div>
-                    </section>
-                @endif
-
-            </section>
+                            </div>
+                        @endforeach
+                    </div>
+                    
+                    <p id="noDraftResults" class="hidden text-gray-500 mt-4 text-center">No drafts found matching your search.</p>
+                </section>
+            @endif
 
         </div>
     </div>
+</div>
 @endsection         
 
 
@@ -200,57 +258,143 @@ $published = $user->articles->where('status', 'published');
         });
     }
     
-        const buttons = document.querySelectorAll('.followBtn');
+    // Follow/Unfollow functionality
+    const buttons = document.querySelectorAll('.followBtn');
     
-        buttons.forEach(button => {
-            button.addEventListener('click', async function (e) {
-                e.preventDefault();
-    
-                const userId = this.dataset.userId;
-                let following = this.dataset.following === "1";
-    
-                const url = `/users/${userId}/follow`;
-    
-                try {
-                    const response = await fetch(url, {
-                        method: following ? 'DELETE' : 'POST',
-                        headers: {
-                            "Content-Type": "application/json",
-                            "X-CSRF-TOKEN": "{{ csrf_token() }}"
-                        },
-                        body: following ? null : JSON.stringify({ user_id: userId })
-                    });
+    buttons.forEach(button => {
+        button.addEventListener('click', async function (e) {
+            e.preventDefault();
+
+            const userId = this.dataset.userId;
+            let following = this.dataset.following === "1";
+
+            const url = `/users/${userId}/follow`;
+
+            try {
+                const response = await fetch(url, {
+                    method: following ? 'DELETE' : 'POST',
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRF-TOKEN": "{{ csrf_token() }}"
+                    },
+                    body: following ? null : JSON.stringify({ user_id: userId })
+                });
+            
+                const data = await response.json();
+            
+                if (data.success) {
+                    following = !following;
+                    this.dataset.following = following ? "1" : "0";
                 
-                    const data = await response.json();
-                
-                    if (data.success) {
-                        following = !following;
-                        this.dataset.following = following ? "1" : "0";
-                    
-                        if (following) {
-                            this.textContent = "Unfollow";
-                            this.classList.remove('bg-orange-500', 'hover:bg-orange-600');
-                            this.classList.add('bg-red-500', 'hover:bg-red-600');
-                        } else {
-                            this.textContent = "Follow";
-                            this.classList.remove('bg-red-500', 'hover:bg-red-600');
-                            this.classList.add('bg-orange-500', 'hover:bg-orange-600');
-                        }
-                    
-                        const followersElem = document.getElementById('followersCount');
-                        if (followersElem) {
-                            let currentCount = parseInt(followersElem.textContent);
-                            followersElem.textContent = following ? currentCount + 1 : currentCount - 1;
-                        }
-                    
+                    if (following) {
+                        this.textContent = "Unfollow";
+                        this.classList.remove('bg-orange-500', 'hover:bg-orange-600');
+                        this.classList.add('bg-red-500', 'hover:bg-red-600');
                     } else {
-                        alert(data.message || 'Something went wrong!');
+                        this.textContent = "Follow";
+                        this.classList.remove('bg-red-500', 'hover:bg-red-600');
+                        this.classList.add('bg-orange-500', 'hover:bg-orange-600');
                     }
-                } catch (err) {
-                    console.error(err);
-                    alert('Something went wrong!');
+                
+                    const followersElem = document.getElementById('followersCount');
+                    if (followersElem) {
+                        let currentCount = parseInt(followersElem.textContent);
+                        followersElem.textContent = following ? currentCount + 1 : currentCount - 1;
+                    }
+                
+                } else {
+                    alert(data.message || 'Something went wrong!');
                 }
-            });
+            } catch (err) {
+                console.error(err);
+                alert('Something went wrong!');
+            }
         });
     });
+
+    // Article Filter Functions
+    function filterAndSortArticles(searchInput, sortSelect, container, noResultsElement, itemClass) {
+        const searchTerm = searchInput.value.toLowerCase();
+        const sortValue = sortSelect.value;
+        const items = Array.from(container.querySelectorAll(`.${itemClass}`));
+        
+        let visibleCount = 0;
+
+        // Filter by search term
+        items.forEach(item => {
+            const title = item.dataset.title;
+            if (title.includes(searchTerm)) {
+                item.style.display = '';
+                visibleCount++;
+            } else {
+                item.style.display = 'none';
+            }
+        });
+
+        // Get only visible items for sorting
+        const visibleItems = items.filter(item => item.style.display !== 'none');
+
+        // Sort visible items
+        visibleItems.sort((a, b) => {
+            switch(sortValue) {
+                case 'date-desc':
+                    return parseInt(b.dataset.date) - parseInt(a.dataset.date);
+                case 'date-asc':
+                    return parseInt(a.dataset.date) - parseInt(b.dataset.date);
+                case 'title-asc':
+                    return a.dataset.title.localeCompare(b.dataset.title);
+                case 'title-desc':
+                    return b.dataset.title.localeCompare(a.dataset.title);
+                case 'views-desc':
+                    return parseInt(b.dataset.views || 0) - parseInt(a.dataset.views || 0);
+                default:
+                    return 0;
+            }
+        });
+
+        // Reorder in DOM
+        visibleItems.forEach(item => {
+            container.appendChild(item);
+        });
+
+        // Show/hide no results message
+        if (visibleCount === 0) {
+            noResultsElement.classList.remove('hidden');
+        } else {
+            noResultsElement.classList.add('hidden');
+        }
+    }
+
+    // Published Articles Filters
+    const publishedSearch = document.getElementById('publishedSearch');
+    const publishedSort = document.getElementById('publishedSort');
+    const publishedContainer = document.getElementById('publishedArticles');
+    const noPublishedResults = document.getElementById('noPublishedResults');
+
+    if (publishedSearch && publishedSort && publishedContainer) {
+        publishedSearch.addEventListener('input', () => {
+            filterAndSortArticles(publishedSearch, publishedSort, publishedContainer, noPublishedResults, 'published-article-item');
+        });
+
+        publishedSort.addEventListener('change', () => {
+            filterAndSortArticles(publishedSearch, publishedSort, publishedContainer, noPublishedResults, 'published-article-item');
+        });
+    }
+
+    // Draft Articles Filters
+    const draftSearch = document.getElementById('draftSearch');
+    const draftSort = document.getElementById('draftSort');
+    const draftContainer = document.getElementById('draftArticles');
+    const noDraftResults = document.getElementById('noDraftResults');
+
+    if (draftSearch && draftSort && draftContainer) {
+        draftSearch.addEventListener('input', () => {
+            filterAndSortArticles(draftSearch, draftSort, draftContainer, noDraftResults, 'draft-article-item');
+        });
+
+        draftSort.addEventListener('change', () => {
+            filterAndSortArticles(draftSearch, draftSort, draftContainer, noDraftResults, 'draft-article-item');
+        });
+    }
+});
 </script>
