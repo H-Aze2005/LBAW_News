@@ -1,5 +1,7 @@
-<div class="mt-6 p-4 bg-white rounded-lg border">
-    <h3 class="font-semibold mb-3 text-center">Daily Word Challenge</h3>
+<div class="mt-6 p-4 bg-white rounded-lg border" id="wordle-container" tabindex="0">
+    <div class="flex justify-between items-center mb-3">
+        <h3 class="font-semibold text-center flex-grow">Daily Word Challenge</h3>
+    </div>
     
     <div id="wordle-game" class="space-y-2">
         <!-- Game grid -->

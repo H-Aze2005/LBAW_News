@@ -13,7 +13,8 @@ document.addEventListener('DOMContentLoaded', function() {
     let currentRow = 0;
     let currentGuess = '';
     let gameOver = false;
-    let guesses = []; // NEW: Store all guesses
+    let guesses = [];
+    let isActive = false; // Track if keyboard should be listened to
 
     // Initialize game
     function initGame() {
@@ -26,7 +27,7 @@ document.addEventListener('DOMContentLoaded', function() {
             targetWord = WORDS[Math.floor(Math.random() * WORDS.length)];
             localStorage.setItem('wordleWord', targetWord);
             localStorage.removeItem('wordleState');
-            localStorage.removeItem('wordleGuesses'); // NEW: Clear old guesses
+            localStorage.removeItem('wordleGuesses');
         } else {
             targetWord = localStorage.getItem('wordleWord') || WORDS[0];
             loadGameState();
@@ -34,11 +35,29 @@ document.addEventListener('DOMContentLoaded', function() {
 
         createGrid();
         attachKeyboardListeners();
+        setupHoverHandlers(); // NEW: Setup hover handlers
         
-        // NEW: Restore previous guesses if they exist
+        // Restore previous guesses if they exist
         if (guesses.length > 0) {
             restoreGuesses();
         }
+    }
+
+    // NEW: Setup hover handlers
+    function setupHoverHandlers() {
+        const container = document.getElementById('wordle-container');
+        if (!container) return;
+
+        container.addEventListener('mouseenter', () => {
+            isActive = true;
+            if (!gameOver) {
+                showMessage('Keyboard active - hover out to deactivate', 2000);
+            }
+        });
+
+        container.addEventListener('mouseleave', () => {
+            isActive = false;
+        });
     }
 
     // Create game grid
@@ -67,27 +86,33 @@ document.addEventListener('DOMContentLoaded', function() {
         // On-screen keyboard
         document.querySelectorAll('.key').forEach(key => {
             key.addEventListener('click', () => {
+                if (!isActive) return; // Only work when active
                 handleInput(key.dataset.key);
             });
         });
 
-        // Physical keyboard
+        // Physical keyboard - only when active
         document.addEventListener('keydown', (e) => {
-            if (gameOver) return;
+            if (!isActive || gameOver) return; // Check if active
             
-            if (e.key === 'Enter') {
-                handleInput('Enter');
-            } else if (e.key === 'Backspace') {
-                handleInput('Backspace');
-            } else if (/^[a-zA-Z]$/.test(e.key)) {
-                handleInput(e.key.toUpperCase());
+            // Prevent default only for game-related keys
+            if (e.key === 'Enter' || e.key === 'Backspace' || /^[a-zA-Z]$/.test(e.key)) {
+                e.preventDefault();
+                
+                if (e.key === 'Enter') {
+                    handleInput('Enter');
+                } else if (e.key === 'Backspace') {
+                    handleInput('Backspace');
+                } else if (/^[a-zA-Z]$/.test(e.key)) {
+                    handleInput(e.key.toUpperCase());
+                }
             }
         });
     }
 
     // Handle input
     function handleInput(key) {
-        if (gameOver) return;
+        if (!isActive || gameOver) return; // Check if active
 
         if (key === 'Enter') {
             submitGuess();
@@ -153,7 +178,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
 
-        // NEW: Save this guess
+        // Save this guess
         guesses.push({
             word: currentGuess,
             results: results
@@ -217,12 +242,14 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Show message
-    function showMessage(text) {
+    function showMessage(text, duration = 2000) {
         const messageEl = document.getElementById('message');
         messageEl.textContent = text;
         setTimeout(() => {
-            messageEl.textContent = '';
-        }, 2000);
+            if (messageEl.textContent === text) {
+                messageEl.textContent = '';
+            }
+        }, duration);
     }
 
     // Save game state
@@ -250,13 +277,12 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
 
-        // NEW: Load saved guesses
         if (savedGuesses) {
             guesses = JSON.parse(savedGuesses);
         }
     }
 
-    // NEW: Restore previous guesses to the board
+    // Restore previous guesses to the board
     function restoreGuesses() {
         guesses.forEach((guess, rowIndex) => {
             const row = document.querySelector(`[data-row="${rowIndex}"]`);
