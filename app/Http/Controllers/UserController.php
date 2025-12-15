@@ -9,8 +9,10 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\PasswordResetMail;
 use Illuminate\Support\Facades\Storage;
-
+use Illuminate\Support\Str;
 
 class UserController extends Controller
 {
@@ -215,6 +217,33 @@ class UserController extends Controller
         $exists = User::where('email', $email)->exists();
         
         return response()->json(['available' => !$exists]);
+    }
+
+    public function sendPasswordReset(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email|exists:users,email'
+        ], [
+            'email.exists' => 'No account found with this email address.'
+        ]);
+
+        $user = User::where('email', $request->email)->first();
+
+        // Generate random temporary password
+        $temporaryPassword = Str::random(12);
+
+        // Update user password
+        $user->password = Hash::make($temporaryPassword);
+        $user->save();
+
+        // Send email with temporary password
+        try {
+            Mail::to($user->email)->send(new PasswordResetMail($user, $temporaryPassword));
+
+            return redirect()->back()->with('success', 'A temporary password has been sent to your email address.');
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Failed to send email. Please try again later.');
+        }
     }
     
 }
