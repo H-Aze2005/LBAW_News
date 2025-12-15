@@ -72,7 +72,7 @@
                 <x-wordle />
             </div>  
             <div class="col-span-3">
-            <!-- Right column (3/5 width) -->
+            <!-- Center column (3/5 width) -->
                 {{-- News List --}}
                 <div class="space-y-4 ">
                 @forelse($filteredArticles ?? [] as $article)
@@ -92,6 +92,7 @@
                 </div>           
             </div>
             <div class="col-span-1 pl-4 border-l border-gray-300 sticky top-4 self-start max-h-[calc(100vh-8rem)] overflow-y-auto">
+                {{-- Right column (1/5 width) --}}    
                 {{-- Recent Articles --}}
                 @auth
                 @if(!empty($recentArticles) && count($recentArticles) > 0)
