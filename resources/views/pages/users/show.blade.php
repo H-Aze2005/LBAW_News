@@ -25,22 +25,35 @@ $published = $user->articles->where('status', 'published');
 
         <div class="relative mx-4 sm:mx-6 lg:mx-8 bottom-12">
             <div class="space-y-0 pt-2">
-                <h1 class="text-3xl font-bold text-gray-800">{{ $user->name }}</h1>
+                <div class="flex items-center gap-2">
+                    <h1 class="text-3xl font-bold text-gray-800">{{ $user->name }}</h1>
+                    <div class="relative">
+                        <button id="infoToggle" class="text-gray-500 hover:text-gray-700 transition">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                            </svg>
+                        </button>
+                        
+                        <!-- Info Popup -->
+                        <div id="infoPopup" class="hidden absolute z-10 bg-white border border-gray-300 rounded-lg shadow-lg p-4 left-8 bottom-0 w-64">
+                            <p class="mb-2"><strong>Joined:</strong> {{ $user->created_at->format('F j, Y') }}</p>
+                            <p>
+                                <strong>Location:</strong> 
+                                @if($user->location)
+                                    @php
+                                        $countries = config('countries');
+                                        $flag = $countries[$user->location] ?? '';
+                                    @endphp
+                                    {{ $flag }} {{ $user->location }}
+                                @else
+                                    Not specified
+                                @endif
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
                 <p>{{"@".$user->username }}</p>
-                <p>Joined: {{ $user->created_at->format('F j, Y') }}</p>
-                <p>
-                    Location: 
-                    @if($user->location)
-                        @php
-                            $countries = config('countries');
-                            $flag = $countries[$user->location] ?? '';
-                        @endphp
-                        {{ $flag }} {{ $user->location }}
-                    @else
-                        Not specified
-                    @endif
-                </p>
-
             </div>
             <p class="text-gray-600 mt-2">{{ $user->bio }}</p>
 
@@ -169,6 +182,24 @@ $published = $user->articles->where('status', 'published');
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
+    // Info popup toggle
+    const infoToggle = document.getElementById('infoToggle');
+    const infoPopup = document.getElementById('infoPopup');
+    
+    if (infoToggle && infoPopup) {
+        infoToggle.addEventListener('click', function(e) {
+            e.stopPropagation();
+            infoPopup.classList.toggle('hidden');
+        });
+        
+        // Close popup when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!infoPopup.contains(e.target) && e.target !== infoToggle) {
+                infoPopup.classList.add('hidden');
+            }
+        });
+    }
+    
         const buttons = document.querySelectorAll('.followBtn');
     
         buttons.forEach(button => {
