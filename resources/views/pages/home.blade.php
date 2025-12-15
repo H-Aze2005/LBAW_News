@@ -28,8 +28,8 @@
         </div>
 
         {{-- Content Section --}}
-        <div class="grid grid-cols-5 gap-4">
-            <div class="col-span-1 pr-4 border-r border-gray-300">
+        <div class="grid grid-cols-5 gap-4 items-start">
+            <div class="col-span-1 pr-4 border-r border-gray-300 sticky top-4 self-start max-h-[calc(100vh-8rem)] overflow-y-auto">
             <!-- Left column (1/5 width) -->
                 
                 {{-- Recent Tags (if logged in and has recent tags) --}}
@@ -91,7 +91,7 @@
                 @endforelse
                 </div>           
             </div>
-            <div class="col-span-1 pl-4 border-l border-gray-300">
+            <div class="col-span-1 pl-4 border-l border-gray-300 sticky top-4 self-start max-h-[calc(100vh-8rem)] overflow-y-auto">
                 {{-- Recent Articles --}}
                 @auth
                 @if(!empty($recentArticles) && count($recentArticles) > 0)
