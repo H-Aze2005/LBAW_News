@@ -188,3 +188,37 @@ function truncate(text, length) {
 
 // Initialize when DOM is ready
 document.addEventListener('DOMContentLoaded', initializeSearch);
+
+// Filter sidebar toggle for mobile/tablet
+document.addEventListener('DOMContentLoaded', function() {
+    const filterToggle = document.getElementById('mobile-filter-toggle');
+    const filterOverlay = document.getElementById('filter-sidebar-overlay');
+    const filterDrawer = document.getElementById('filter-sidebar-drawer');
+    const closeFilter = document.getElementById('close-filter-sidebar');
+
+    if (filterToggle && filterOverlay && filterDrawer) {
+        function openFilterSidebar() {
+            filterOverlay.classList.remove('hidden');
+            setTimeout(() => {
+                filterDrawer.classList.remove('-translate-x-full');
+            }, 10);
+        }
+
+        function closeFilterSidebar() {
+            filterDrawer.classList.add('-translate-x-full');
+            setTimeout(() => {
+                filterOverlay.classList.add('hidden');
+            }, 300);
+        }
+
+        filterToggle.addEventListener('click', openFilterSidebar);
+        closeFilter.addEventListener('click', closeFilterSidebar);
+
+        // Close on backdrop click
+        filterOverlay.addEventListener('click', (e) => {
+            if (e.target === filterOverlay) {
+                closeFilterSidebar();
+            }
+        });
+    }
+});

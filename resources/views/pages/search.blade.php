@@ -7,10 +7,11 @@
     <h1 class="text-2xl font-bold mb-4">Search Results</h1>
     <p class="text-gray-600 mb-6">Found results for {{ $query }}</p>
 
-    <div class="grid grid-cols-5 gap-4">
-        {{-- Filter Sidebar (Left Column - 1/5) --}}
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+        {{-- Filter Sidebar (Left Column - Toggleable on mobile/tablet, always visible on large screens) --}}
         @if($tab === 'articles')
-            <aside class="col-span-1 pr-4 border-r border-gray-300 sticky top-4 self-start max-h-[calc(100vh-8rem)] overflow-y-auto hidden lg:block">
+            {{-- Desktop Sidebar --}}
+            <aside class="hidden lg:block lg:col-span-1 sticky top-4 self-start max-h-[calc(100vh-8rem)] overflow-y-auto">
                 <x-search-filters 
                     :facets="$facets" 
                     :filters="$filters" 
@@ -19,10 +20,33 @@
                     :sort="$sort" 
                 />
             </aside>
+
+            {{-- Mobile/Tablet Sidebar Overlay --}}
+            <div id="filter-sidebar-overlay" class="lg:hidden fixed inset-0 bg-black bg-opacity-50 z-40 hidden">
+                <div id="filter-sidebar-drawer" class="fixed left-0 top-0 bottom-0 w-80 bg-white shadow-lg transform -translate-x-full transition-transform duration-300 overflow-y-auto">
+                    <div class="p-4 border-b flex justify-between items-center sticky top-0 bg-white z-10">
+                        <h3 class="font-semibold text-lg">Filters</h3>
+                        <button id="close-filter-sidebar" class="text-gray-500 hover:text-gray-700">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="p-4">
+                        <x-search-filters 
+                            :facets="$facets" 
+                            :filters="$filters" 
+                            :query="$query" 
+                            :tab="$tab" 
+                            :sort="$sort" 
+                        />
+                    </div>
+                </div>
+            </div>
         @endif
         
-        {{-- Main Content (Center Column - 3/5) --}}
-        <div class="{{ $tab === 'articles' ? 'col-span-3' : 'col-span-4' }}">
+        {{-- Main Content (Center Column - Full width on mobile, 3/5 on large screens) --}}
+        <div class="col-span-1 {{ $tab === 'articles' ? 'lg:col-span-3' : 'lg:col-span-4' }}">
             {{-- Active Filters Display --}}
             @if($tab === 'articles' && array_filter($filters))
                 <div class="mb-4 flex flex-wrap gap-2">
@@ -119,8 +143,42 @@
 
             <!-- Filters and Sorting (only for articles) -->
             @if($tab === 'articles')
-            <div class="flex items-center justify-between mb-6">
-                <div class="flex items-center gap-4">
+            <div class="mb-6">
+                {{-- Mobile/Tablet Filter Toggle Button --}}
+                <div class="lg:hidden mb-4">
+                    <button id="mobile-filter-toggle" 
+                            class="w-full px-4 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                        </svg>
+                        Filters
+                        @if(count(array_filter($filters)) > 0)
+                            <span class="ml-2 px-2 py-0.5 bg-orange-500 text-white text-xs rounded-full">
+                                {{ count(array_filter($filters)) }}
+                            </span>
+                        @endif
+                    </button>
+                </div>
+
+                {{-- Mobile/Tablet Sort Dropdown --}}
+                <div class="md:hidden mb-4">
+                    <label for="mobile-sort" class="block text-sm font-medium text-gray-700 mb-2">Sort by:</label>
+                    <select id="mobile-sort" 
+                            class="w-full px-4 py-2 border rounded-md text-gray-700"
+                            onchange="window.location.href = this.value">
+                        @php
+                            $sortParams = array_merge(request()->all(), ['sort' => 'trending']);
+                            $sortParamsRecent = array_merge(request()->all(), ['sort' => 'recent']);
+                            $sortParamsPopular = array_merge(request()->all(), ['sort' => 'popular']);
+                        @endphp
+                        <option value="{{ route('search.index', $sortParams) }}" {{ ($sort ?? 'trending') === 'trending' ? 'selected' : '' }}>Trending</option>
+                        <option value="{{ route('search.index', $sortParamsRecent) }}" {{ $sort === 'recent' ? 'selected' : '' }}>Recent</option>
+                        <option value="{{ route('search.index', $sortParamsPopular) }}" {{ $sort === 'popular' ? 'selected' : '' }}>Popular</option>
+                    </select>
+                </div>
+
+                {{-- Desktop Sort Buttons --}}
+                <div class="hidden md:flex items-center gap-4">
                     <div class="flex items-center gap-2 px-4 py-2 border rounded-md text-gray-700">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
@@ -129,7 +187,6 @@
                     </div>
                     <div id="filter-buttons" class="flex gap-2" data-active-filter="{{ $sort ?? 'trending' }}">
                         @php
-                            // Build sorting URLs with all current filters
                             $sortParams = array_merge(request()->all(), ['sort' => 'trending']);
                             $sortParamsRecent = array_merge(request()->all(), ['sort' => 'recent']);
                             $sortParamsPopular = array_merge(request()->all(), ['sort' => 'popular']);
@@ -156,24 +213,24 @@
             @endif
 
             <!-- Tabs -->
-            <div class="flex gap-4 border-b mb-6 justify-between items-center">
-                <div class="flex gap-4">
+            <div class="flex flex-col sm:flex-row gap-2 sm:gap-4 border-b mb-6 sm:justify-between sm:items-center">
+                <div class="flex flex-wrap gap-2 sm:gap-4 overflow-x-auto">
                     <a href="{{ route('search.index', ['q' => $query, 'tab' => 'articles', 'sort' => $sort ?? 'trending']) }}" 
-                    class="px-4 py-2 text-gray-700 border-b-2 {{ $tab === 'articles' ? 'border-black' : '' }}">
+                    class="px-3 sm:px-4 py-2 text-sm sm:text-base text-gray-700 border-b-2 whitespace-nowrap {{ $tab === 'articles' ? 'border-black' : 'border-transparent' }}">
                         Articles ({{ $counts['articles'] }})
                     </a>
                     <a href="{{ route('search.index', ['q' => $query, 'tab' => 'users']) }}" 
-                    class="px-4 py-2 text-gray-700 border-b-2 {{ $tab === 'users' ? 'border-black' : '' }}">
+                    class="px-3 sm:px-4 py-2 text-sm sm:text-base text-gray-700 border-b-2 whitespace-nowrap {{ $tab === 'users' ? 'border-black' : 'border-transparent' }}">
                         Users ({{ $counts['users'] }})
                     </a>
                     <a href="{{ route('search.index', ['q' => $query, 'tab' => 'comments']) }}" 
-                    class="px-4 py-2 text-gray-700 border-b-2 {{ $tab === 'comments' ? 'border-black' : '' }}">
+                    class="px-3 sm:px-4 py-2 text-sm sm:text-base text-gray-700 border-b-2 whitespace-nowrap {{ $tab === 'comments' ? 'border-black' : 'border-transparent' }}">
                         Comments ({{ $counts['comments'] }})
                     </a>
                 </div>
 
-                <!-- View Toggle -->
-                <div class="flex gap-2 border rounded-md p-1">
+                <!-- View Toggle (Hidden on mobile) -->
+                <div class="hidden sm:flex gap-2 border rounded-md p-1 flex-shrink-0">
                     <button id="compact-view-btn" 
                             class="p-2 rounded bg-gray-200 hover:bg-gray-100"
                             title="Compact View">
@@ -191,52 +248,13 @@
                 </div>
             </div>
 
-            {{-- Mobile Filter Toggle --}}
-            @if($tab === 'articles')
-                <button id="mobile-filter-toggle" 
-                        class="lg:hidden mb-4 w-full px-4 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 flex items-center justify-center gap-2">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                    </svg>
-                    Filters
-                    @if(count(array_filter($filters)) > 0)
-                        <span class="ml-2 px-2 py-0.5 bg-orange-500 text-white text-xs rounded-full">
-                            {{ count(array_filter($filters)) }}
-                        </span>
-                    @endif
-                </button>
-
-                {{-- Mobile Filter Modal --}}
-                <div id="filter-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 lg:hidden">
-                    <div class="absolute right-0 top-0 bottom-0 w-80 bg-white overflow-y-auto">
-                        <div class="p-4 border-b flex justify-between items-center">
-                            <h3 class="font-semibold text-lg">Filters</h3>
-                            <button id="close-filter-modal" class="text-gray-500 hover:text-gray-700">
-                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                                </svg>
-                            </button>
-                        </div>
-                        <div class="p-4">
-                            <x-search-filters 
-                                :facets="$facets" 
-                                :filters="$filters" 
-                                :query="$query" 
-                                :tab="$tab" 
-                                :sort="$sort" 
-                            />
-                        </div>
-                    </div>
-                </div>
-            @endif
-
             <!-- Search Results -->
             @if ($results->isEmpty())
-                <div class="text-center py-12 text-gray-500">
+                <div class="text-center py-12 text-gray-500 pl-4 pr-4 border-l border-r border-gray-300">
                     <p>No results found for "{{ $query }}" in {{ ucfirst($tab) }}.</p>
                 </div>
             @else
-                <ul id="results-container" class="space-y-4">
+                <ul id="results-container" class="space-y-4 pl-4 pr-4 border-l border-r border-gray-30">
                     @if($tab === 'articles')
                         @foreach ($results as $article)
                             <li class="compact-view">
@@ -249,19 +267,19 @@
                     @elseif($tab === 'users')
                         @foreach ($results as $user)
                             <li class="border rounded-lg p-4 hover:shadow-md transition">
-                                <div class="flex items-center gap-4">
+                                <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
                                     <img src="{{ $user->profileImage ? asset($user->profileImage->file_path) : asset('fallback.jpg') }}"
                                         alt="{{ $user->name }}"
-                                        class="w-16 h-16 rounded-full object-cover">
-                                    <div class="flex-1">
-                                        <h3 class="font-semibold text-lg">{{ $user->name }}</h3>
-                                        <p class="text-gray-600">&commat;{{ $user->username }}</p>
+                                        class="w-16 h-16 rounded-full object-cover flex-shrink-0">
+                                    <div class="flex-1 min-w-0">
+                                        <h3 class="font-semibold text-lg truncate">{{ $user->name }}</h3>
+                                        <p class="text-gray-600 truncate">&commat;{{ $user->username }}</p>
                                         @if($user->bio)
-                                            <p class="text-gray-700 mt-2">{{ Str::limit($user->bio, 100) }}</p>
+                                            <p class="text-gray-700 mt-2 line-clamp-2">{{ Str::limit($user->bio, 100) }}</p>
                                         @endif
                                     </div>
                                     <a href="{{ route('users.show', $user->id) }}" 
-                                       class="px-4 py-2 bg-orange-500 text-white rounded-md hover:bg-orange-600 transition">
+                                       class="w-full sm:w-auto px-4 py-2 bg-orange-500 text-white rounded-md hover:bg-orange-600 transition text-center flex-shrink-0">
                                         View Profile
                                     </a>
                                 </div>
@@ -270,21 +288,21 @@
                     @elseif($tab === 'comments')
                         @foreach ($results as $comment)
                             <li class="border rounded-lg p-4 hover:shadow-md transition">
-                                <div class="flex gap-4">
+                                <div class="flex gap-3 sm:gap-4">
                                     <img src="{{ $comment->user->profileImage ? asset($comment->user->profileImage->file_path) : asset('fallback.jpg') }}"
                                         alt="{{ $comment->user->name }}"
-                                        class="w-10 h-10 rounded-full object-cover">
-                                    <div class="flex-1">
-                                        <div class="flex items-center gap-2 mb-2">
-                                            <span class="font-semibold">{{ $comment->user->name }}</span>
-                                            <span class="text-gray-500 text-sm">on</span>
+                                        class="w-10 h-10 rounded-full object-cover flex-shrink-0">
+                                    <div class="flex-1 min-w-0">
+                                        <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 mb-2">
+                                            <span class="font-semibold truncate">{{ $comment->user->name }}</span>
+                                            <span class="text-gray-500 text-sm hidden sm:inline">on</span>
                                             <a href="{{ route('articles.show', $comment->article->id) }}" 
-                                               class="text-orange-500 hover:underline">
+                                               class="text-orange-500 hover:underline truncate">
                                                 {{ $comment->article->title }}
                                             </a>
                                         </div>
-                                        <p class="text-gray-700">{{ $comment->content }}</p>
-                                        <span class="text-gray-500 text-sm mt-2">{{ $comment->created_at->diffForHumans() }}</span>
+                                        <p class="text-gray-700 break-words">{{ $comment->content }}</p>
+                                        <span class="text-gray-500 text-sm mt-2 inline-block">{{ $comment->created_at->diffForHumans() }}</span>
                                     </div>
                                 </div>
                             </li>
@@ -299,8 +317,8 @@
             @endif
         </div>
 
-        {{-- Right Column (1/5) - Replicated from homepage --}}
-        <div class="col-span-1 pl-4 border-l border-gray-300 sticky top-4 self-start max-h-[calc(100vh-8rem)] overflow-y-auto hidden lg:block">
+        {{-- Right Column (Hidden on mobile/tablet, 1/5 on large screens) --}}
+        <div class="hidden lg:block lg:col-span-1 sticky top-4 self-start max-h-[calc(100vh-8rem)] overflow-y-auto">
             {{-- Recent Articles --}}
             @auth
             @if(isset($recentArticles) && !empty($recentArticles) && count($recentArticles) > 0)
@@ -328,7 +346,7 @@
                            class="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 transition">
                             <img src="{{ $recentProfile->profileImage ? asset($recentProfile->profileImage->file_path) : asset('img/default_profile.png') }}" 
                                  alt="{{ $recentProfile->name }}"
-                                 class="w-10 h-10 rounded-full object-cover">
+                                 class="w-10 h-10 rounded-full object-cover flex-shrink-0">
                             <div class="flex-1 min-w-0">
                                 <p class="font-medium text-sm truncate">{{ $recentProfile->name }}</p>
                                 <p class="text-xs text-gray-500 truncate">&#64{{ $recentProfile->username }}</p>
