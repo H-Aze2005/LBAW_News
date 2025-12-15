@@ -14,6 +14,11 @@ class TagController extends Controller
         $tags = Tag::withCount('articles')->get();
         return view('pages.tags.index', compact('tags'));
     }
+    
+    public function create()
+    {
+    return view('pages.tags.propose');
+    }
 
     public function show($id)
     {

@@ -69,6 +69,19 @@
                             <span class="hidden xl:inline">Recent</span>
                         </a>
 
+                        @auth
+                        <a href="{{ route('tags.propose.form') }}"
+                           class="flex items-center space-x-2 text-gray-700 hover:text-gray-900 transition-colors {{ request()->routeIs('tags.propose.form') ? 'text-gray-900 font-medium' : '' }}"
+                           title="Propose Topic">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M12 4v16m8-8H4"/>
+                            </svg>
+                        
+                            <span class="hidden xl:inline">Propose Topic</span>
+                        </a>
+                        @endauth
+
                         <a href="{{ route('aboutUs') }}"
                         class="flex items-center space-x-2 text-gray-700 hover:text-gray-900 transition-colors {{ request()->routeIs('about') ? 'text-gray-900 font-medium' : '' }}"
                         title="About Us">
