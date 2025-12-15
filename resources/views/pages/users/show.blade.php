@@ -28,7 +28,18 @@ $published = $user->articles->where('status', 'published');
                 <h1 class="text-3xl font-bold text-gray-800">{{ $user->name }}</h1>
                 <p>{{"@".$user->username }}</p>
                 <p>Joined: {{ $user->created_at->format('F j, Y') }}</p>
-                <p>Location: {{ $user->location ?? 'Not specified' }}</p>
+                <p>
+                    Location: 
+                    @if($user->location)
+                        @php
+                            $countries = config('countries');
+                            $flag = $countries[$user->location] ?? '';
+                        @endphp
+                        {{ $flag }} {{ $user->location }}
+                    @else
+                        Not specified
+                    @endif
+                </p>
 
             </div>
             <p class="text-gray-600 mt-2">{{ $user->bio }}</p>
