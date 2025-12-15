@@ -12,6 +12,7 @@ use App\Http\Controllers\NewsCardController;
 use App\Http\Controllers\NewsCardCompactController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\SearchController;
+use App\Http\Controllers\TopicProposalController;
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -67,6 +68,21 @@ Route::middleware('auth')->group(function () {
     Route::post('/comments/{comment}/reactions', [ReactionController::class, 'storeCommentReaction'])->name('comment-reactions.store');
     Route::post('/comments/{comment}/reactions/favorite', [ReactionController::class, 'favoriteComment'])->name('comment-reactions.favorite');
     Route::post('/comments/{comment}/reactions/unfavorite', [ReactionController::class, 'unfavoriteComment'])->name('comment-reactions.unfavorite');
+});
+
+// Topic Proposals
+Route::middleware(['auth'])->group(function () {
+    Route::get('/admin/topics', [TopicProposalController::class, 'index'])
+        ->name('admin.topics');
+
+    Route::put('/topics/{id}/approve', [TopicProposalController::class, 'approve'])
+        ->name('topics.approve');
+
+    Route::put('/topics/{id}/reject', [TopicProposalController::class, 'reject'])
+        ->name('topics.reject');
+
+    Route::delete('/tags/{id}', [TopicProposalController::class, 'deleteTag'])
+        ->name('admin.tags.delete');
 });
 
 
