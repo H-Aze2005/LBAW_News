@@ -62,7 +62,7 @@
                         <form action="{{ route('articles.destroy', $article->id) }}" method="POST" onsubmit="return confirm('Delete this article?')">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="text-gray-600 hover:text-orange-600 mt-4">
+                            <button type="submit" class="text-gray-600 hover:text-orange-600">
                                 Delete
                             </button>
                         </form>

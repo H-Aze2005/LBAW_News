@@ -16,28 +16,119 @@ function closeShareModal(viewType, articleId) {
 
 function copyToClipboard(link) {
     navigator.clipboard.writeText(link).then(() => {
+        alert('Link copied to clipboard!');
     }).catch(err => {
         console.error('Failed to copy link: ', err);
     });
 }
 
 async function toggleFavorite(articleId) {
-    const button = document.querySelector(`button[onclick="toggleFavorite(${articleId})"]`);
-    const isFavorited = button.classList.contains('text-orange-600');
-    const url = `/articles/${articleId}/favorite`;
+    // Find ALL favorite buttons for this article (in case there are multiple cards)
+    const buttons = document.querySelectorAll(`button[onclick="toggleFavorite(${articleId})"]`);
+    
+    if (buttons.length === 0) return;
+    
+    // Use the first button to check current state
+    const firstButton = buttons[0];
+    const isFavorited = firstButton.classList.contains('text-orange-600');
+    
+    // Use the correct routes based on current state
+    const url = isFavorited 
+        ? `/articles/${articleId}/reactions/unfavorite`
+        : `/articles/${articleId}/reactions/favorite`;
 
     try {
-        if (isFavorited) {
-            await sendAjaxRequest('DELETE', url, null);
-            button.classList.remove('text-orange-600');
-            button.classList.add('text-gray-500');
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                'Accept': 'application/json'
+            }
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            // Update ALL favorite buttons for this article
+            buttons.forEach(button => {
+                if (isFavorited) {
+                    // Unfavorite - remove orange, add gray
+                    button.classList.remove('text-orange-600');
+                    button.classList.add('text-gray-500');
+                    // Update SVG fill to outline only
+                    const svg = button.querySelector('svg');
+                    if (svg) svg.setAttribute('fill', 'none');
+                } else {
+                    // Favorite - remove gray, add orange
+                    button.classList.remove('text-gray-500');
+                    button.classList.add('text-orange-600');
+                    // Update SVG fill to solid
+                    const svg = button.querySelector('svg');
+                    if (svg) svg.setAttribute('fill', 'currentColor');
+                }
+            });
         } else {
-            await sendAjaxRequest('POST', url, null);
-            button.classList.remove('text-gray-500');
-            button.classList.add('text-orange-600');
+            console.error('Failed to toggle favorite:', data.message || 'Unknown error');
+            alert('Failed to update favorite status. Please try again.');
         }
     } catch (error) {
         console.error('Failed to toggle favorite:', error);
+        alert('Network error. Please check your connection and try again.');
+    }
+}
+
+/**
+ * Handle article reactions (upvote/downvote) without page reload
+ */
+async function handleArticleReaction(event, articleId, type) {
+    event.preventDefault();
+    
+    const button = event.currentTarget;
+    if (button.disabled) return;
+
+    try {
+        const response = await fetch(`/articles/${articleId}/reactions`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify({ type: type })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            // Update score display
+            const scoreElement = document.getElementById(`article-score-${articleId}`);
+            if (scoreElement && data.score !== undefined) {
+                const score = data.score;
+                scoreElement.textContent = `Score: ${score}`;
+                
+                // Update color based on score
+                scoreElement.className = score > 0 
+                    ? 'text-orange-600 font-medium' 
+                    : score < 0 
+                        ? 'text-blue-600 font-medium' 
+                        : 'text-gray-600 font-medium';
+            }
+
+            // Update button states
+            const upvoteBtn = document.querySelector(`button[onclick*="handleArticleReaction"][onclick*="${articleId}"][onclick*="upvote"]`);
+            const downvoteBtn = document.querySelector(`button[onclick*="handleArticleReaction"][onclick*="${articleId}"][onclick*="downvote"]`);
+
+            if (type === 'upvote') {
+                upvoteBtn?.classList.toggle('text-green-600');
+                downvoteBtn?.classList.remove('text-red-600');
+            } else if (type === 'downvote') {
+                downvoteBtn?.classList.toggle('text-red-600');
+                upvoteBtn?.classList.remove('text-green-600');
+            }
+        }
+    } catch (error) {
+        console.error('Error handling reaction:', error);
     }
 }
 
@@ -53,3 +144,5 @@ document.addEventListener('DOMContentLoaded', () => {
 // Attach functions to the global window object
 window.openShareModal = openShareModal;
 window.closeShareModal = closeShareModal;
+window.handleArticleReaction = handleArticleReaction;
+window.toggleFavorite = toggleFavorite;

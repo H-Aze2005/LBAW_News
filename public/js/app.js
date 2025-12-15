@@ -407,6 +407,34 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 
+// Mobile sidebar toggle
+const mobileSidebarBtn = document.getElementById('mobile-sidebar-btn');
+const mobileSidebarOverlay = document.getElementById('mobile-sidebar-overlay');
+const mobileSidebarDrawer = document.getElementById('mobile-sidebar-drawer');
+const closeSidebarBtn = document.getElementById('close-sidebar-btn');
+
+function openSidebar() {
+    mobileSidebarOverlay.classList.remove('hidden');
+    setTimeout(() => {
+        mobileSidebarDrawer.classList.remove('translate-x-full');
+    }, 10);
+}
+
+function closeSidebar() {
+    mobileSidebarDrawer.classList.add('translate-x-full');
+    setTimeout(() => {
+        mobileSidebarOverlay.classList.add('hidden');
+    }, 300);
+}
+
+mobileSidebarBtn?.addEventListener('click', openSidebar);
+closeSidebarBtn?.addEventListener('click', closeSidebar);
+mobileSidebarOverlay?.addEventListener('click', (e) => {
+    if (e.target === mobileSidebarOverlay) {
+        closeSidebar();
+    }
+});
+
 
 // On username creation prevent closing the modal by clicking outside or pressing ESC
 document.getElementById('usernameSetupModal')?.addEventListener('click', function(e) {
