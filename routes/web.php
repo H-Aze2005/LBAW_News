@@ -53,8 +53,9 @@ Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->nam
 
 // Tags
 Route::get('/tags', [TagController::class, 'index'])->name('tags.index');
-Route::get('/tags/{tag}', [TagController::class, 'show'])->name('tags.show');
+Route::get('/tags/propose', [TagController::class, 'create'])->name('tags.propose.form')->middleware('auth');
 Route::post('/tags/propose', [TagController::class, 'propose'])->name('tags.propose')->middleware('auth');
+Route::get('/tags/{tag}', [TagController::class, 'show'])->name('tags.show');
 Route::post('/tags/{tag}/follow', [TagController::class, 'follow'])->name('tags.follow')->middleware('auth');
 Route::delete('/tags/{tag}/follow', [TagController::class, 'unfollow'])->name('tags.unfollow')->middleware('auth');
 
