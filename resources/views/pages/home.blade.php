@@ -135,7 +135,7 @@
         {{-- Content Section --}}
         <div class="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-5 gap-4 items-start">
             {{-- Left Sidebar - Hidden on mobile, 1/4 on medium, 1/5 on large --}}
-            <div class="hidden md:block md:col-span-1 pr-4 border-r border-gray-300 sticky top-4 self-start max-h-[calc(100vh-4rem)] overflow-y-auto">
+            <div class="hidden md:block md:col-span-1 sticky top-4 self-start max-h-[calc(100vh-4rem)] overflow-y-auto">
                 @auth
                 @if(!empty($recentTags) && count($recentTags) > 0)
                 <div class="mb-6 pb-6 border-b border-gray-200">
@@ -216,7 +216,7 @@
             </div>
   
             {{-- Center Column - Full width on mobile, 3/4 on medium, 3/5 on large --}}
-            <div class="col-span-1 md:col-span-3">
+            <div class="col-span-1 md:col-span-3 border-l border-r pr-4 pl-4 border-gray-300">
                 <div class="space-y-4">
                 @forelse($filteredArticles ?? [] as $article)
                     <ul>
@@ -236,7 +236,7 @@
             </div>
 
             {{-- Right Sidebar - Hidden on mobile/medium, shown only on large screens --}}
-            <div class="hidden lg:block lg:col-span-1 pl-4 border-l border-gray-300 sticky top-4 self-start max-h-[calc(100vh-8rem)] overflow-y-auto">
+            <div class="hidden lg:block lg:col-span-1 sticky top-4 self-start max-h-[calc(100vh-8rem)] overflow-y-auto">
                 @auth
                 @if(!empty($recentArticles) && count($recentArticles) > 0)
                 <div class="mb-6 pb-6 border-b border-gray-200">
