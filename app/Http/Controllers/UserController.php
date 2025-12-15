@@ -16,22 +16,29 @@ class UserController extends Controller
 {
     public function show($id, RecentItemsService $recentItemsService)
     {
-        $user = User::with(['articles', 'profileImage', 'profileBanner'])->findOrFail($id);
+        $user = User::with([
+            'articles' => function ($query) {
+                $query->orderBy('created_at', 'desc');
+            },
+            'followedTags'
+        ])->findOrFail($id);
 
         $drafts = $user->articles->where('status', 'draft');
         $published = $user->articles->where('status', 'published');
+
+
+        $isFollowing = auth()->check() 
+            ? auth()->user()->isFollowing($user)
+            : false;
 
         // Track profile view for logged-in users
         if (auth()->check()) {
             $recentItemsService->addRecentProfile(auth()->id(), $user->id);
         }
 
-        // Check if current user is following this user
-        $isFollowing = auth()->check() && auth()->user()->isFollowing($user);
-
         return view('pages.users.show', compact('user', 'drafts', 'published', 'isFollowing'));
     }
-
+    
     public function edit($id)
     {
         $user = User::findOrFail($id);
@@ -169,16 +176,53 @@ class UserController extends Controller
 
     public function destroy($id)
     {
-
         $user = User::findOrFail($id);
-
+        
         Gate::authorize('delete', $user);
-
+        
         DB::select('SELECT soft_delete_user(?)', [$id]);
 
         Auth::logout();
 
         return redirect()->route('home')->with('success', 'Your account has been deleted and you have been logged out.');
+    }
+
+    public function checkUsername(Request $request)
+    {
+        $username = $request->query('username');
+        
+        if (empty($username) || strlen($username) < 3) {
+            return response()->json(['available' => false]);
+        }
+
+        // Check if username matches pattern
+        if (!preg_match('/^[a-zA-Z0-9_]+$/', $username)) {
+            return response()->json(['available' => false]);
+        }
+
+        // Check if username exists in database
+        $exists = User::where('username', $username)->exists();
+        
+        return response()->json(['available' => !$exists]);
+    }
+
+    public function checkEmail(Request $request)
+    {
+        $email = $request->query('email');
+        
+        if (empty($email) || strlen($email) < 5) {
+            return response()->json(['available' => false]);
+        }
+
+        // Check if email matches pattern
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return response()->json(['available' => false]);
+        }
+
+        // Check if email exists in database
+        $exists = User::where('email', $email)->exists();
+        
+        return response()->json(['available' => !$exists]);
     }
     
 }

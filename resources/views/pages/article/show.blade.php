@@ -2,13 +2,21 @@
 
 @php
     $currentUser = Auth::user();
+
     $isFavorited = $currentUser
-        ? $article->reactions->where('user_id', $currentUser->id)
-                             ->where('type', 'favorite')
-                             ->isNotEmpty()
+        ? $article->reactions
+            ->where('user_id', $currentUser->id)
+            ->where('type', 'favorite')
+            ->isNotEmpty()
         : false;
-    $netVotes = $article->reactions->where('type', 'upvote')->count()
-               - $article->reactions->where('type', 'downvote')->count();
+
+    $netVotes =
+        $article->reactions->where('type', 'upvote')->count()
+        - $article->reactions->where('type', 'downvote')->count();
+
+    $followedTagIds = auth()->check()
+        ? auth()->user()->followedTags->pluck('id')->toArray()
+        : [];
 @endphp
 
 
@@ -17,7 +25,17 @@
     <article class="bg-white shadow-md rounded-xl overflow-hidden">
         {{-- Header --}}
         <header class="p-6 border-b border-gray-200">
-            <h1 class="text-3xl font-bold text-gray-800 mb-2">{{ $article->title }}</h1>
+            <div class="flex items-center justify-between mb-2">
+                <h1 class="text-3xl font-bold text-gray-800">
+                    {{ $article->title }}
+                </h1>
+                {{-- Report SVG --}}
+                <a href="{{ route('reports.create.article', $article->id) }}" class="text-orange-500 hover:text-red-600" title="Report article">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
+                      </svg>
+                </a>
+            </div>
             {{-- Subtitle --}}
             @if($article->subtitle)
             <h2 class="text-xl text-gray-600 mb-3">
@@ -58,20 +76,24 @@
             @endif
 
             {{-- Tags --}}
-            @if($currentUser && $currentUser->id === $article->author_id)
-            <div class="mt-6">
-                <input type="text" id="new-tag-name" placeholder="New tag" class="w-full p-3 border rounded mb-2">
-                <button id="submit-tag" class="bg-green-600 text-white px-4 py-2 rounded">Add Tag</button>
-            </div>
-            @endif
-
-            <div class="mt-4 flex flex-wrap gap-2 article-tags">
-                @foreach($article->tags as $tag)
-                    <a href="{{ route('tags.show', $tag->id) }}" class="px-3 py-1 rounded-full bg-gray-200 text-gray-700 hover:bg-gray-300 transition">
-                        {{ $tag->name }}
-                    </a>
-                @endforeach
-            </div>
+            @foreach($article->tags as $tag)
+                @php
+                    $isFollowed = in_array($tag->id, $followedTagIds);
+                @endphp
+                <button
+                    type="button"
+                    class="tag-btn px-3 py-1 rounded-full transition
+                        {{ $isFollowed
+                            ? 'bg-black text-white'
+                            : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                        }}"
+                    data-tag-id="{{ $tag->id }}"
+                    data-followed="{{ $isFollowed ? '1' : '0' }}"
+                >
+                    {{ $tag->name }}
+                </button>
+            
+            @endforeach
 
         {{-- Content --}}
         <section class="p-6 prose prose-lg text-gray-700">
@@ -174,7 +196,7 @@
             >★</button>
         </div>    
         {{-- comments --}}
-        <div class="mt-10">
+        <div class="p-4">
             <h2 class="text-2xl font-bold mb-4">Comments</h2>
         
             <div id="comments-list">
@@ -248,6 +270,41 @@ document.addEventListener('DOMContentLoaded', function () {
             .catch(err => console.error(err));
         });
     }
+    // --- TAG FOLLOW/UNFOLLOW
+    document.querySelectorAll('.tag-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+
+            const tagId = this.dataset.tagId;
+            const isFollowed = this.dataset.followed === '1';
+
+            const url = `/tags/${tagId}/follow`;
+            const method = isFollowed ? 'DELETE' : 'POST';
+
+            fetch(url, {
+                method: method,
+                headers: {
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (!data.success) return;
+
+                this.dataset.followed = isFollowed ? '0' : '1';
+
+                if (isFollowed) {
+                    this.classList.remove('bg-black', 'text-white');
+                    this.classList.add('bg-gray-200', 'text-gray-700', 'hover:bg-gray-300');
+                } else {
+                    this.classList.remove('bg-gray-200', 'text-gray-700', 'hover:bg-gray-300');
+                    this.classList.add('bg-black', 'text-white');
+                }
+            })
+            .catch(console.error);
+        });
+    });
+
 
     function routeWithId(template, id) {
         return template.replace('COMMENT_ID', id);
@@ -488,4 +545,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 });
 </script>
+
+
 @endpush

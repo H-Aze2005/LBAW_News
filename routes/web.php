@@ -17,6 +17,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\FileController;
+use App\Http\Controllers\GoogleController;
 
 // Home Page
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -58,7 +59,6 @@ Route::post('/tags/{tag}/follow', [TagController::class, 'follow'])->name('tags.
 Route::delete('/tags/{tag}/follow', [TagController::class, 'unfollow'])->name('tags.unfollow')->middleware('auth');
 
 // Reactions
-
 Route::middleware('auth')->group(function () {
     Route::post('/articles/{article}/reactions', [ReactionController::class, 'storeArticleReaction'])->name('article-reactions.store');
     Route::post('/articles/{article}/reactions/favorite', [ReactionController::class, 'favoriteArticle'])->name('article-reactions.favorite');
@@ -76,9 +76,14 @@ Route::post('/notifications/{notification}/read', [NotificationController::class
 Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.readAll')->middleware('auth');
 
 // Reports
+Route::get('/reports/{report_id}', [ReportController::class, 'show'])->name('reports.show')->middleware('auth');
+Route::get('/reports/article/{article}', [ReportController::class, 'createArticle'])->name('reports.create.article')->middleware('auth');
+Route::get('/reports/user/{user}', [ReportController::class, 'createUser'])->name('reports.create.user')->middleware('auth');
 Route::post('/reports', [ReportController::class, 'store'])->name('reports.store')->middleware('auth');
-Route::get('/admin/reports', [ReportController::class, 'index'])->name('admin.reports')->middleware('auth');
+Route::get('/admin/reports', [ReportController::class, 'report'])->name('admin.reports')->middleware('auth');
 Route::put('/admin/reports/{report}', [ReportController::class, 'update'])->name('admin.reports.update')->middleware('auth');
+Route::put('/reports/{id}/approval', [ReportController::class, 'approval'])->name('reports.approval')->middleware('auth');;
+Route::put('/reports/{id}/rejected', [ReportController::class, 'rejected'])->name('reports.rejected')->middleware('auth');;
 
 // Admin - User Management
 Route::middleware(['auth'])->prefix('admin')->group(function () {
@@ -105,6 +110,17 @@ Route::post('/login', [LoginController::class, 'login'])->middleware('guest');
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout')->middleware('auth');
 Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register')->middleware('guest');
 Route::post('/register', [RegisterController::class, 'register'])->middleware('guest');
+
+// Google Auth
+Route::controller(GoogleController::class)->group(function () {
+    Route::get('auth/google', 'redirect')->name('google-auth');
+    Route::get('auth/google/call-back', 'callbackGoogle')->name('google-call-back');
+    Route::post('setup-username', 'setupUsername')->name('setup-username')->middleware('auth');
+});
+
+// Check username and email availability
+Route::get('/api/check-username', [UserController::class, 'checkUsername']);
+Route::get('/api/check-email', [UserController::class, 'checkEmail']);
 
 // Static Pages
 Route::get('/main-features', [App\Http\Controllers\StaticPageController::class, 'mainFeatures'])->name('main.features');

@@ -30,6 +30,6 @@ services:
       PGADMIN_CONFIG_SERVER_MODE: "False"
       PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
     ports:
-      - "4321:80"
+      - "4322:80"
     depends_on:
       - postgres

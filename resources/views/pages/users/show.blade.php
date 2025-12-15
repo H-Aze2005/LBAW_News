@@ -51,30 +51,55 @@ $published = $user->articles->where('status', 'published');
                 </div>
             
             </div>
+            {{-- Followed Tags --}}
+            @if($user->followedTags->isNotEmpty())
+                <section class="mt-6">
+                    <h2 class="text-xl font-bold mb-2">Followed Tags</h2>
+                
+                    <div class="flex flex-wrap gap-2">
+                        @foreach($user->followedTags as $tag)
+                            <a
+                                href="{{ route('tags.show', $tag->id) }}"
+                                class="px-3 py-1 rounded-full bg-black text-white hover:bg-gray-800"
+                            >
+                                {{ $tag->name }}
+                            </a>
+                        @endforeach
+                    </div>
+                </section>
+            @endif
             {{-- User Details --}}
-            <section class="p-4">
+            <section class="mt-6 mb-8">
 
                 {{-- FOLLOW / UNFOLLOW --}}
-                @if(auth()->check() && auth()->id() !== $user->id)
-                    <div class="max-w-50">
-                        @if($isFollowing)
-                            <button id="followBtn1"
-                                data-user-id="{{ $user->id }}"
-                                data-following="1"
-                                class="followBtn bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 ">
-                                Unfollow
-                            </button>
-                        @else
-                            <button id="followBtn2"
-                                data-user-id="{{ $user->id }}"
-                                data-following="0"
-                                class="followBtn bg-orange-500 text-white px-4 py-2 rounded hover:bg-orange-600">
-                                Follow
-                            </button>
-                        @endif
-                    </div>
+                @if ($user->status !== 'deleted')
+
+                    @if(auth()->check() && auth()->id() !== $user->id)
+                        <div class="max-w-50">
+                            @if($isFollowing)
+                                <button id="followBtn1"
+                                    data-user-id="{{ $user->id }}"
+                                    data-following="1"
+                                    class="followBtn bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 ">
+                                    Unfollow
+                                </button>
+                            @else
+                                <button id="followBtn2"
+                                    data-user-id="{{ $user->id }}"
+                                    data-following="0"
+                                    class="followBtn bg-orange-500 text-white px-4 py-2 rounded hover:bg-orange-600">
+                                    Follow
+                                </button>
+                            @endif
+                        </div>
+
+                        <div class="mt-4">
+                            <a href="{{ route('reports.create.user', $user->id) }}"
+                                class="bg-orange-500 text-white px-4 py-2 rounded hover:bg-orange-600">
+                                Report User
+                            </a>
+                    @endif
                 @endif
-            
             
                 {{-- OWNER BUTTONS --}}
                 @if(auth()->check() && auth()->id() === $user->id)
@@ -115,7 +140,7 @@ $published = $user->articles->where('status', 'published');
                 {{-- Draft Articles (only visible to owner) --}}
                 @if(auth()->check() && auth()->id() === $user->id && $drafts->isNotEmpty())
                     <section>
-                        <h2 class="text-2xl font-semibold text-gray-800 mb-4">Draft Articles</h2>
+                        <h2 class="text-2xl font-semibold text-gray-800 mb-4 mt-4">Draft Articles</h2>
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                             @foreach($drafts as $article)
                                 <x-draft-card :article="$article"/>
@@ -125,9 +150,10 @@ $published = $user->articles->where('status', 'published');
                 @endif
 
             </section>
-        @endsection         
-     </div>
-</div>
+
+        </div>
+    </div>
+@endsection         
 
 
 <script>
