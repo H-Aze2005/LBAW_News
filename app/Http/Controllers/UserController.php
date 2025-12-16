@@ -6,17 +6,17 @@ use App\Models\User;
 use App\Models\Image;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\PasswordResetMail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use App\Services\RecentItemsService;
 
 class UserController extends Controller
 {
-    public function show($id)
+    public function show($id, RecentItemsService $recentItemsService)
     {
         $user = User::with([
             'articles' => function ($query) {
@@ -25,11 +25,20 @@ class UserController extends Controller
             'followedTags'
         ])->findOrFail($id);
 
+        $drafts = $user->articles->where('status', 'draft');
+        $published = $user->articles->where('status', 'published');
+
+
         $isFollowing = auth()->check() 
             ? auth()->user()->isFollowing($user)
             : false;
 
-        return view('pages.users.show', compact('user', 'isFollowing'));
+        // Track profile view for logged-in users
+        if (auth()->check()) {
+            $recentItemsService->addRecentProfile(auth()->id(), $user->id);
+        }
+
+        return view('pages.users.show', compact('user', 'drafts', 'published', 'isFollowing'));
     }
     
     public function edit($id)
@@ -169,10 +178,9 @@ class UserController extends Controller
 
     public function destroy($id)
     {
-
+        $user = User::findOrFail($id);
         
         Gate::authorize('delete', $user);
-        $user = User::findOrFail($id);
         
         DB::select('SELECT soft_delete_user(?)', [$id]);
 

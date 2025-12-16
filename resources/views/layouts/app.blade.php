@@ -16,6 +16,9 @@
 
         <title>@yield('title', config('app.name', 'Laravel'))</title>
 
+        <!-- Favicon -->
+        <link rel="icon" type="image/png" href="{{ asset('NewsHiveLogo.png') }}">
+
         <!-- Scripts -->
         <script src="{{ asset('js/app.js') }}" defer></script>
         <script src="{{ asset('js/news-card.js') }}" defer></script>
@@ -23,6 +26,8 @@
         <script src="{{ asset('js/search.js') }}" defer></script>
         <script src="{{ asset('js/notifications.js') }}" defer></script>
         <script src="{{ asset('js/admin.js') }}" defer></script>
+        <script src="{{ asset('js/product-info.js') }}" defer></script>
+        <script src="{{ asset('js/wordle.js') }}" defer></script>
         <script src="{{ asset('js/report.js') }}" defer></script>
         @stack('scripts')
 
@@ -33,7 +38,7 @@
         @include('auth.change-password')
     </head>
     <body class="min-h-screen flex flex-col">
-        <header class="bg-white border-b border-gray-200">
+        <header class="bg-white border-b border-gray-200 z-40">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex items-center justify-between h-16">
                     <!-- Logo Section -->
@@ -66,13 +71,26 @@
                             <span class="hidden xl:inline">Recent</span>
                         </a>
 
-                        <a href="{{ route('home') }}" 
+                        @auth
+                        <a href="{{ route('tags.propose.form') }}"
+                           class="flex items-center space-x-2 text-gray-700 hover:text-gray-900 transition-colors {{ request()->routeIs('tags.propose.form') ? 'text-gray-900 font-medium' : '' }}"
+                           title="Propose Topic">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M12 4v16m8-8H4"/>
+                            </svg>
+                        
+                            <span class="hidden xl:inline">Propose Topic</span>
+                        </a>
+                        @endauth
+
+                        <a href="{{ route('aboutUs') }}"
                         class="flex items-center space-x-2 text-gray-700 hover:text-gray-900 transition-colors {{ request()->routeIs('about') ? 'text-gray-900 font-medium' : '' }}"
-                        title="About">
+                        title="About Us">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                             </svg>
-                            <span class="hidden xl:inline">About</span>
+                            <span class="hidden xl:inline">About Us</span>
                         </a>
                     </nav>
 
@@ -178,6 +196,15 @@
                                                 </svg>
                                                 <span>Reports</span>
                                             </a>
+                                            <!-- Admin Topics -->
+                                            <a href="{{ route('admin.topics') }}"
+                                               class="flex items-center space-x-3 px-4 py-2 text-gray-700 hover:bg-gray-100 transition-colors">
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                          d="M9 12h6m-6 4h6M7 8h10M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H9l-2 2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                                </svg>
+                                                <span>Topics</span>
+                                            </a>
                                         @endif
 
                                         <div class="border-t border-gray-200 my-1"></div>
@@ -242,7 +269,7 @@
                             <span>Recent</span>
                         </a>
 
-                        <a href="{{ route('home') }}" 
+                        <a href="{{ route('aboutUs') }}" 
                         class="flex items-center space-x-3 px-3 py-2 rounded-md text-gray-700 hover:bg-gray-100 hover:text-gray-900 {{ request()->routeIs('about') ? 'bg-gray-100 text-gray-900 font-medium' : '' }}">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -349,7 +376,7 @@
         </main>
 
         <footer>
-            <div class="bg-gray-900 text-gray-300 mt-12">
+            <div class="bg-gray-900 text-gray-300 mt-12 z-40">
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center md:text-left">
                         <!-- About Section -->

@@ -1,6 +1,6 @@
 /**
  * Apply active styling to the selected filter button
- * @param {string} activeFilter - The filter to activate ('relevance', 'recent', or 'popular')
+ * @param {string} activeFilter - The filter to activate ('trending', 'recent', or 'popular')
  */
 function setActiveFilter(activeFilter) {
     // Get all filter buttons

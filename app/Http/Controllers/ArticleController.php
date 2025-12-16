@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use App\Services\TrustScoreService;
+use App\Services\RecentItemsService;
 
 class ArticleController extends Controller
 {
@@ -43,11 +44,16 @@ class ArticleController extends Controller
         return view('pages.article.show', compact('articles'));
     }
 
-    public function show($id)
+    public function show($id, RecentItemsService $recentItemsService)
     {
         $article = Article::with(['author', 'tags', 'comments', 'reactions'])->findOrFail($id);
         
         $article->increment('view_count');
+        
+        // Track article view for logged-in users
+        if (auth()->check()) {
+            $recentItemsService->addRecentArticle(auth()->id(), $article->id);
+        }
         
         return view('pages.article.show', compact('article'));
     }
