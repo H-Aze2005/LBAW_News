@@ -543,6 +543,23 @@ document.addEventListener('DOMContentLoaded', function() {
             e.preventDefault();
             clearErrors();
 
+            // Client-side validation
+            const newPassword = document.getElementById('new_password').value;
+            const confirmPassword = document.getElementById('new_password_confirmation').value;
+
+            let hasError = false;
+
+            // Check if passwords match
+            if (newPassword !== confirmPassword) {
+                document.getElementById('confirm-password-error').textContent = 'Passwords do not match';
+                document.getElementById('confirm-password-error').classList.remove('hidden');
+                hasError = true;
+            }
+
+            if (hasError) {
+                return;
+            }
+
             const formData = new FormData(this);
 
             fetch('/password/change', {
@@ -562,7 +579,13 @@ document.addEventListener('DOMContentLoaded', function() {
                         clearErrors();
                     }, 2000);
                 } else {
-                    showMessage(data.message, 'error');
+                    // Show specific error message
+                    if (data.message && data.message.includes('Current password')) {
+                        document.getElementById('current-password-error').textContent = 'Current password is incorrect';
+                        document.getElementById('current-password-error').classList.remove('hidden');
+                    } else {
+                        showMessage(data.message || 'An error occurred', 'error');
+                    }
                 }
             })
             .catch(error => {
@@ -590,6 +613,22 @@ document.addEventListener('DOMContentLoaded', function() {
         passwordMessage.classList.add('hidden');
     }
 });
+
+function togglePasswordVisibility(fieldId) {
+    const field = document.getElementById(fieldId);
+    const eyeOpen = document.getElementById(fieldId + '_eye_open');
+    const eyeClosed = document.getElementById(fieldId + '_eye_closed');
+    
+    if (field.type === 'password') {
+        field.type = 'text';
+        eyeOpen.classList.add('hidden');
+        eyeClosed.classList.remove('hidden');
+    } else {
+        field.type = 'password';
+        eyeOpen.classList.remove('hidden');
+        eyeClosed.classList.add('hidden');
+    }
+}
 
 // Follow/Unfollow functionality on user profile pages
 document.addEventListener('DOMContentLoaded', function () {
