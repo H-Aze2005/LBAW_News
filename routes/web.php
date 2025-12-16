@@ -127,6 +127,8 @@ Route::post('/login', [LoginController::class, 'login'])->middleware('guest');
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout')->middleware('auth');
 Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register')->middleware('guest');
 Route::post('/register', [RegisterController::class, 'register'])->middleware('guest');
+Route::post('/password/reset', [UserController::class, 'sendPasswordReset'])->name('password.reset')->middleware('guest');
+Route::post('/password/change', [UserController::class, 'changePassword'])->name('password.change')->middleware('auth');
 
 // Google Auth
 Route::controller(GoogleController::class)->group(function () {

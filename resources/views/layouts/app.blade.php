@@ -34,6 +34,8 @@
         @include('auth.login')
         @include('auth.register')
         @include('auth.setup-username')
+        @include('auth.forgot-password')
+        @include('auth.change-password')
     </head>
     <body class="min-h-screen flex flex-col">
         <header class="bg-white border-b border-gray-200 z-40">
@@ -166,6 +168,14 @@
                                             </svg>
                                             <span>My Profile</span>
                                         </a>
+
+                                        <!-- Change Password -->
+                                        <button id="change-password-btn" class="flex items-center space-x-3 px-4 py-2 text-gray-700 hover:bg-gray-100 transition-colors w-full text-left">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+                                            </svg>
+                                            <span>Change Password</span>
+                                        </button>
 
                                         @if(Auth::user()->isAdmin())
                                             <div class="border-t border-gray-200 my-1"></div>
