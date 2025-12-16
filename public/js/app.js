@@ -519,3 +519,130 @@ setupFieldAvailabilityCheck(
     'Invalid email format',
     5
 );
+
+// Change Password Modal Logic
+document.addEventListener('DOMContentLoaded', function() {
+    const changePasswordBtn = document.getElementById('change-password-btn');
+    const changePasswordModal = document.getElementById('changePasswordModal');
+    const changePasswordForm = document.getElementById('change-password-form');
+    const passwordMessage = document.getElementById('password-message');
+
+    if (changePasswordBtn) {
+        changePasswordBtn.addEventListener('click', function() {
+            toggleModal('changePasswordModal');
+            // Hide user dropdown menu
+            const userMenuDropdown = document.getElementById('user-menu-dropdown');
+            if (userMenuDropdown) {
+                userMenuDropdown.classList.add('hidden');
+            }
+        });
+    }
+
+    if (changePasswordForm) {
+        changePasswordForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            clearErrors();
+
+            const formData = new FormData(this);
+
+            fetch('/password/change', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showMessage(data.message, 'success');
+                    setTimeout(() => {
+                        toggleModal('changePasswordModal');
+                        changePasswordForm.reset();
+                        clearErrors();
+                    }, 2000);
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showMessage('An error occurred. Please try again.', 'error');
+            });
+        });
+    }
+
+    function showMessage(message, type) {
+        passwordMessage.textContent = message;
+        passwordMessage.classList.remove('hidden', 'bg-green-100', 'text-green-700', 'bg-red-100', 'text-red-700');
+        
+        if (type === 'success') {
+            passwordMessage.classList.add('bg-green-100', 'text-green-700');
+        } else {
+            passwordMessage.classList.add('bg-red-100', 'text-red-700');
+        }
+    }
+
+    function clearErrors() {
+        document.getElementById('current-password-error').classList.add('hidden');
+        document.getElementById('new-password-error').classList.add('hidden');
+        document.getElementById('confirm-password-error').classList.add('hidden');
+        passwordMessage.classList.add('hidden');
+    }
+});
+
+// Follow/Unfollow functionality on user profile pages
+document.addEventListener('DOMContentLoaded', function () {
+    const buttons = document.querySelectorAll('.followBtn');
+
+    buttons.forEach(button => {
+        button.addEventListener('click', async function (e) {
+            e.preventDefault();
+
+            const userId = this.dataset.userId;
+            let following = this.dataset.following === "1";
+
+            const url = `/users/${userId}/follow`;
+
+            try {
+                const response = await fetch(url, {
+                    method: following ? 'DELETE' : 'POST',
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').content
+                    },
+                    body: following ? null : JSON.stringify({ user_id: userId })
+                });
+            
+                const data = await response.json();
+            
+                if (data.success) {
+                    following = !following;
+                    this.dataset.following = following ? "1" : "0";
+                
+                    if (following) {
+                        this.textContent = "Unfollow";
+                        this.classList.remove('bg-orange-500', 'hover:bg-orange-600');
+                        this.classList.add('bg-red-500', 'hover:bg-red-600');
+                    } else {
+                        this.textContent = "Follow";
+                        this.classList.remove('bg-red-500', 'hover:bg-red-600');
+                        this.classList.add('bg-orange-500', 'hover:bg-orange-600');
+                    }
+                
+                    const followersElem = document.getElementById('followersCount');
+                    if (followersElem) {
+                        let currentCount = parseInt(followersElem.textContent);
+                        followersElem.textContent = following ? currentCount + 1 : currentCount - 1;
+                    }
+                
+                } else {
+                    alert(data.message || 'Something went wrong!');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Something went wrong!');
+            }
+        });
+    });
+});
