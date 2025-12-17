@@ -44,7 +44,7 @@ class UserController extends Controller
     public function edit($id)
     {
         $user = User::findOrFail($id);
-        Gate::authorize('update', $user);
+        Gate::authorize('update-profile', $user);
         
         return view('pages.users.edit', compact('user'));
     }

@@ -16,7 +16,7 @@ class ArticleController extends Controller
 {
     public function create()
     {
-        Gate::authorize('create-article', Auth::user()->id);
+        Gate::authorize('create-article');
 
         $tags = Tag::all();
 
@@ -129,8 +129,8 @@ class ArticleController extends Controller
 
     public function edit($id)
     {
-        $article = Article::findOrFail($id);
         Gate::authorize('update-article', $article);
+        $article = Article::findOrFail($id);
 
         $tags = Tag::all();
         
