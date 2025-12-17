@@ -6,13 +6,14 @@ use App\Models\TopicProposal;
 use App\Models\Tag;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class TopicProposalController extends Controller
 {
     
     public function index(Request $request)
     {
-        abort_unless(auth()->user()->isAdmin(), 403);
+        Gate::authorize('view-topic-proposals');
 
         $query = TopicProposal::with('user')->latest();
 
@@ -49,46 +50,45 @@ class TopicProposalController extends Controller
         ];
     }
 
-
-
     public function approve($id)
     {
-        if (!auth()->user()->isAdmin()) {
-            abort(403);
-        }
+        $proposal = TopicProposal::findOrFail($id);
 
-        DB::statement('SELECT approve_topic_proposal(?)', [$id]);
+        Gate::authorize('approve-topic-proposal', $proposal);
+
+        DB::statement('SELECT approve_topic_proposal(?)', [$proposal->id]);
 
         return response()->json(['success' => true]);
     }
+
 
     public function reject($id)
     {
-        if (!auth()->user()->isAdmin()) {
-            abort(403);
-        }
+        $proposal = TopicProposal::findOrFail($id);
 
-        TopicProposal::where('id', $id)
-            ->where('status', 'pending')
-            ->update([
-                'status' => 'rejected',
-                'decision_date' => now(),
-            ]);
+        Gate::authorize('reject-topic-proposal', $proposal);
+
+        $proposal->where('status', 'pending')->update([
+            'status' => 'rejected',
+            'decision_date' => now(),
+        ]);
 
         return response()->json(['success' => true]);
     }
+
 
 
     public function deleteTag($id)
     {
-        if (!auth()->user()->isAdmin()) {
-            abort(403);
-        }
+        $tag = Tag::findOrFail($id);
 
-        Tag::findOrFail($id)->delete();
+        Gate::authorize('delete-tag', $tag);
+
+        $tag->delete();
 
         return response()->json(['success' => true]);
     }
+
 
 
 

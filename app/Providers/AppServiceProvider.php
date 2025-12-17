@@ -6,6 +6,8 @@ use App\Policies\ArticlePolicy;
 use App\Policies\UserPolicy;
 use App\Policies\CommentPolicy;
 use App\Policies\ReportPolicy;
+use App\Policies\TopicProposalPolicy;
+use App\Policies\TagPolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -36,5 +38,12 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('create-report', [ReportPolicy::class, 'create']);
         Gate::define('update-report', [ReportPolicy::class, 'update']);
         Gate::define('delete-report', [ReportPolicy::class, 'delete']);
+        Gate::define('view-topic-proposals', [TopicProposalPolicy::class, 'viewAny']);
+        Gate::define('approve-topic-proposal', [TopicProposalPolicy::class, 'approve']);
+        Gate::define('reject-topic-proposal', [TopicProposalPolicy::class, 'reject']);
+        Gate::define('delete-tag', [TopicProposalPolicy::class, 'deleteTag']);
+        Gate::define('follow-tag', [TagPolicy::class, 'follow']);
+        Gate::define('unfollow-tag', [TagPolicy::class, 'unfollow']);
+        Gate::define('propose-topic', [TagPolicy::class, 'proposeTopic']);
     }
 }

@@ -83,7 +83,7 @@
             <div class="text-sm space-y-0.5 mt-1">
                 <div class="flex justify-between">
                     <div class="flex items-center gap-1">
-                        <div class="w-3 h-3 rounded-full bg-yellow-400"></div>
+                        <div class="w-3 h-3 rounded-full bg-orange-500"></div>
                         <span>Pending</span>
                     </div>
                     <span class="font-semibold">{{ $pendingTopics }}</span>
@@ -91,7 +91,7 @@
             
                 <div class="flex justify-between">
                     <div class="flex items-center gap-1">
-                        <div class="w-3 h-3 rounded-full bg-orange-500"></div>
+                        <div class="w-3 h-3 rounded-full bg-yellow-400"></div>
                         <span>Answered</span>
                     </div>
                     <span class="font-semibold">{{ $answeredTopics }}</span>
