@@ -147,41 +147,66 @@ $published = $user->articles->where('status', 'published');
                     </div>
                 @endif 
             </section>  
-            
+        
             {{-- Published Articles --}}
             @if($published->isNotEmpty())
                 <section>
                     <h2 class="text-2xl font-semibold text-gray-800 mb-4">Published Articles</h2>
                     
-                    {{-- Filter Controls --}}
-                    <div class="mb-4 flex flex-col sm:flex-row gap-3">
-                        <div class="flex-1">
+                    {{-- Filter Controls and View Toggle --}}
+                    <div class="mb-4 flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
+                        <div class="flex-1 flex gap-3 w-full sm:w-auto">
                             <input 
                                 type="text" 
                                 id="publishedSearch"
                                 placeholder="Search published articles..." 
-                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                                class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:outline-none"
                             >
+                            <select 
+                                id="publishedSort"
+                                class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                            >
+                                <option value="date-desc">Newest First</option>
+                                <option value="date-asc">Oldest First</option>
+                                <option value="title-asc">Title (A-Z)</option>
+                                <option value="title-desc">Title (Z-A)</option>
+                                <option value="views-desc">Most Views</option>
+                            </select>
                         </div>
-                        <select 
-                            id="publishedSort"
-                            class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:outline-none"
-                        >
-                            <option value="date-desc">Newest First</option>
-                            <option value="date-asc">Oldest First</option>
-                            <option value="title-asc">Title (A-Z)</option>
-                            <option value="title-desc">Title (Z-A)</option>
-                            <option value="views-desc">Most Views</option>
-                        </select>
+                        
+                        {{-- View Toggle Buttons --}}
+                        <div class="flex gap-2 border rounded-md p-1">
+                            <button id="published-compact-view-btn" 
+                                    class="p-2 rounded bg-gray-200 hover:bg-gray-300"
+                                    title="Compact View">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                                </svg>
+                            </button>
+                            <button id="published-full-view-btn" 
+                                    class="p-2 rounded hover:bg-gray-300"
+                                    title="Full View">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                                </svg>
+                            </button>
+                        </div>
                     </div>
 
                     <div id="publishedArticles" class="flex flex-col gap-6">
                         @foreach($published as $article)
                             <div class="published-article-item" 
-                                 data-title="{{ strtolower($article->title) }}"
-                                 data-date="{{ $article->publish_date ? $article->publish_date->timestamp : 0 }}"
-                                 data-views="{{ $article->view_count }}">
-                                <x-news-card-compact :article="$article"/>
+                                data-title="{{ strtolower($article->title) }}"
+                                data-date="{{ $article->publish_date ? $article->publish_date->timestamp : 0 }}"
+                                data-views="{{ $article->view_count }}">
+                                {{-- Compact View (default) --}}
+                                <div class="published-compact-view">
+                                    <x-news-card-compact :article="$article"/>
+                                </div>
+                                {{-- Full View (hidden by default) --}}
+                                <div class="published-full-view hidden">
+                                    <x-news-card :article="$article"/>
+                                </div>
                             </div>
                         @endforeach
                     </div>
@@ -236,8 +261,6 @@ $published = $user->articles->where('status', 'published');
     </div>
 </div>
 @endsection         
-
-
 <script>
     document.addEventListener('DOMContentLoaded', function () {
     // Info popup toggle
@@ -256,6 +279,41 @@ $published = $user->articles->where('status', 'published');
                 infoPopup.classList.add('hidden');
             }
         });
+    }
+    
+    // Published Articles View Toggle
+    const publishedCompactBtn = document.getElementById('published-compact-view-btn');
+    const publishedFullBtn = document.getElementById('published-full-view-btn');
+    const publishedCompactViews = document.querySelectorAll('.published-compact-view');
+    const publishedFullViews = document.querySelectorAll('.published-full-view');
+
+    if (publishedCompactBtn && publishedFullBtn) {
+        // Restore saved view preference on page load
+        const savedView = localStorage.getItem('userProfileArticleView') || 'compact';
+        if (savedView === 'full') {
+            switchPublishedToFull();
+        } else {
+            switchPublishedToCompact();
+        }
+
+        function switchPublishedToCompact() {
+            publishedCompactViews.forEach(view => view.classList.remove('hidden'));
+            publishedFullViews.forEach(view => view.classList.add('hidden'));
+            publishedCompactBtn.classList.add('bg-gray-200');
+            publishedFullBtn.classList.remove('bg-gray-200');
+            localStorage.setItem('userProfileArticleView', 'compact');
+        }
+
+        function switchPublishedToFull() {
+            publishedCompactViews.forEach(view => view.classList.add('hidden'));
+            publishedFullViews.forEach(view => view.classList.remove('hidden'));
+            publishedCompactBtn.classList.remove('bg-gray-200');
+            publishedFullBtn.classList.add('bg-gray-200');
+            localStorage.setItem('userProfileArticleView', 'full');
+        }
+
+        publishedCompactBtn.addEventListener('click', switchPublishedToCompact);
+        publishedFullBtn.addEventListener('click', switchPublishedToFull);
     }
     
     // Follow/Unfollow functionality
