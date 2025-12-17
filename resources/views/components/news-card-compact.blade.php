@@ -57,7 +57,7 @@
                             Edit
                         </a>
                         <span class="text-gray-400">•</span>
-                        <form action="{{ route('articles.destroy', $article->id) }}" method="POST" onsubmit="return confirm('Delete this article?')">
+                        <form action="{{ route('articles.destroy', $article->id) }}" method="POST" onsubmit="return confirm('Delete this article?')" class="inline m-0">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="hover:text-orange-600">

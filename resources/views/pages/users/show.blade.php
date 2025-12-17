@@ -175,7 +175,7 @@ $published = $user->articles->where('status', 'published');
                         </select>
                     </div>
 
-                    <div id="publishedArticles">
+                    <div id="publishedArticles" class="flex flex-col gap-6">
                         @foreach($published as $article)
                             <div class="published-article-item" 
                                  data-title="{{ strtolower($article->title) }}"
@@ -218,9 +218,9 @@ $published = $user->articles->where('status', 'published');
                         </select>
                     </div>
 
-                    <div id="draftArticles">
+                    <div id="draftArticles" class="flex flex-col gap-6">
                         @foreach($drafts as $article)
-                            <div class="draft-article-item"
+                            <div class="draft-article-item gap-2"
                                  data-title="{{ strtolower($article->title) }}"
                                  data-date="{{ $article->created_at->timestamp }}">
                                 <x-draft-card :article="$article"/>
