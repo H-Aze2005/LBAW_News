@@ -6,6 +6,7 @@ use App\Models\Tag;
 use App\Models\TopicProposal;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 
 class TagController extends Controller
 {
@@ -31,6 +32,8 @@ class TagController extends Controller
 
     public function propose(Request $request)
     {
+        Gate::authorize('propose-topic');
+
         $validated = $request->validate([
             'title' => 'required|string|max:255|unique:topic_proposal,title',
             'description' => 'nullable|string',
@@ -53,17 +56,27 @@ class TagController extends Controller
 
     public function follow($tagId)
     {
-        $user = Auth::user();
-        $user->followedTags()->attach($tagId);
-        
+        $tag = Tag::findOrFail($tagId);
+
+        Gate::authorize('follow-tag', $tag);
+
+        Auth::user()
+            ->followedTags()
+            ->syncWithoutDetaching($tag->id);
+
         return response()->json(['success' => true]);
     }
 
     public function unfollow($tagId)
     {
-        $user = Auth::user();
-        $user->followedTags()->detach($tagId);
-        
+        $tag = Tag::findOrFail($tagId);
+
+        Gate::authorize('unfollow-tag', $tag);
+
+        Auth::user()
+            ->followedTags()
+            ->detach($tag->id);
+
         return response()->json(['success' => true]);
     }
 }

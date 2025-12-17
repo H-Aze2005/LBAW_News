@@ -266,36 +266,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const submitTagBtn = document.getElementById('submit-tag');
     const newTagInput = document.getElementById('new-tag-name');
-    // TAG ADDITION
-    if(submitTagBtn){
-        submitTagBtn.addEventListener('click', () => {
-            const name = newTagInput.value.trim();
-            if(!name) return alert('Tag name cannot be empty');
 
-            fetch("{{ route('articles.addTag', $article->id) }}", {
-                method: 'POST',
-                headers: { 
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                },
-                body: JSON.stringify({ name })
-            })
-            .then(res => res.json())
-            .then(data => {
-                if(data.success){
-                    const tagContainer = document.querySelector('.article-tags');
-                    const span = document.createElement('a');
-                    span.href = "/tags/" + data.tag.id;
-                    span.classList.add('px-3','py-1','rounded-full','bg-gray-200','text-gray-700','hover:bg-gray-300','transition');
-                    span.textContent = data.tag.name;
-                    tagContainer.appendChild(span);
-
-                    newTagInput.value = '';
-                }
-            })
-            .catch(err => console.error(err));
-        });
-    }
     // --- TAG FOLLOW/UNFOLLOW
     document.querySelectorAll('.tag-btn').forEach(btn => {
         btn.addEventListener('click', function () {
@@ -481,7 +452,6 @@ document.addEventListener('DOMContentLoaded', function () {
                     return;
                 }
 
-                // --- UPDATE SCORE
                 if (data.score !== undefined) {
                     const scoreEl = container.querySelector('.comment-score');
                     if (scoreEl) {
@@ -489,14 +459,13 @@ document.addEventListener('DOMContentLoaded', function () {
                         updateScoreColor(scoreEl, data.score);
                     }
                 }
-                // --- UP / DOWN ICON STATE
+
                 const upvoteBtn = container.querySelector('.comment-react[data-type="upvote"]');
                 const downvoteBtn = container.querySelector('.comment-react[data-type="downvote"]');
 
                 const upActive = upvoteBtn.classList.contains('text-green-600');
                 const downActive = downvoteBtn.classList.contains('text-red-500');
 
-                // toggle off
                 if (
                     (type === 'upvote' && upActive) ||
                     (type === 'downvote' && downActive)

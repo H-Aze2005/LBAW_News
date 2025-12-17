@@ -72,17 +72,10 @@ Route::middleware('auth')->group(function () {
 
 // Topic Proposals
 Route::middleware(['auth'])->group(function () {
-    Route::get('/admin/topics', [TopicProposalController::class, 'index'])
-        ->name('admin.topics');
-
-    Route::put('/topics/{id}/approve', [TopicProposalController::class, 'approve'])
-        ->name('topics.approve');
-
-    Route::put('/topics/{id}/reject', [TopicProposalController::class, 'reject'])
-        ->name('topics.reject');
-
-    Route::delete('/tags/{id}', [TopicProposalController::class, 'deleteTag'])
-        ->name('admin.tags.delete');
+    Route::get('/admin/topics', [TopicProposalController::class, 'index'])->name('admin.topics');
+    Route::put('/topics/{id}/approve', [TopicProposalController::class, 'approve'])->name('topics.approve');
+    Route::put('/topics/{id}/reject', [TopicProposalController::class, 'reject'])->name('topics.reject');
+    Route::delete('/tags/{id}', [TopicProposalController::class, 'deleteTag'])->name('admin.tags.delete');
 });
 
 

@@ -22,6 +22,15 @@ class CommentPolicy
 
     public function delete(User $user, Comment $comment): bool
     {
-        return $user->id === $comment->user_id;
+        if ($user->isAdmin()) {
+            return true;
+        }
+
+    
+        if ($user->id !== $comment->user_id) {
+            return false;
+        }
+
+        return $comment->reactions()->count() === 0;
     }
 }
