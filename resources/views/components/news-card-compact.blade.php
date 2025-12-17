@@ -5,7 +5,9 @@
     $isFavorited = $currentUser 
         ? $article->reactions->where('user_id', $currentUser->id)->where('type', 'favorite')->isNotEmpty() 
         : false;
-
+    $followedTagIds = auth()->check()
+    ? auth()->user()->followedTags()->pluck('tag.id')->toArray()
+    : [];
     // Calculate time ago inline
     $now = now();
     $published = \Carbon\Carbon::parse($article->publish_date);
@@ -73,7 +75,17 @@
             {{-- Tags --}}
             <div class="flex gap-2 mb-2 flex-wrap">
                 @foreach($article->tags as $tag)
-                    <span class="bg-gray-100 text-gray-800 text-xs px-2 py-1 rounded">
+                    @php
+                        $isFollowed = in_array($tag->id, $followedTagIds);
+                    @endphp
+
+                    <span
+                        class="text-xs px-2 py-1 rounded
+                            {{ $isFollowed
+                                ? 'bg-orange-100 text-orange-700 border border-orange-300'
+                                : 'bg-gray-100 text-gray-800'
+                            }}"
+                    >
                         {{ $tag->name }}
                     </span>
                 @endforeach

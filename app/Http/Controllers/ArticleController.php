@@ -46,17 +46,25 @@ class ArticleController extends Controller
 
     public function show($id, RecentItemsService $recentItemsService)
     {
-        $article = Article::with(['author', 'tags', 'comments', 'reactions'])->findOrFail($id);
-        
+        $article = Article::with([
+            'author',
+            'tags',
+            'reactions',
+            'comments.user',
+            'comments.reactions',
+            'comments.replies.user',
+            'comments.replies.reactions',
+        ])->findOrFail($id);
+
         $article->increment('view_count');
-        
-        // Track article view for logged-in users
+
         if (auth()->check()) {
             $recentItemsService->addRecentArticle(auth()->id(), $article->id);
         }
-        
+
         return view('pages.article.show', compact('article'));
     }
+
 
     public function store(Request $request)
     {

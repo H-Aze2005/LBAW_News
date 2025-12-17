@@ -58,16 +58,16 @@ $published = $user->articles->where('status', 'published');
                 
                     <div class="flex flex-wrap gap-2">
                         @foreach($user->followedTags as $tag)
-                            <a
-                                href="{{ route('tags.show', $tag->id) }}"
-                                class="px-3 py-1 rounded-full bg-black text-white hover:bg-gray-800"
+                            <span
+                                class="px-3 py-1 rounded-full text-sm bg-orange-100 text-orange-700 border border-orange-300"
                             >
                                 {{ $tag->name }}
-                            </a>
+                            </span>
                         @endforeach
                     </div>
                 </section>
             @endif
+            
             {{-- User Details --}}
             <section class="mt-6 mb-8">
 
