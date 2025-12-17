@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Models\Image;
+use App\Models\Article;
+use App\Models\Comment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -238,6 +240,51 @@ class UserController extends Controller
         $exists = User::where('email', $email)->exists();
         
         return response()->json(['available' => !$exists]);
+    }
+
+    public function favorites($id)
+    {
+        $user = User::findOrFail($id);
+        
+        // Check authorization - only the user can view their own favorites
+        if (auth()->id() !== $user->id) {
+            abort(403, 'Unauthorized');
+        }
+        
+        // Get favorited articles
+        $favoritedArticles = Article::whereHas('reactions', function($query) use ($id) {
+            $query->where('user_id', $id)
+                  ->where('type', 'favorite');
+        })
+        ->with(['author', 'coverImage', 'tags'])
+        ->orderByDesc(function($query) use ($id) {
+            return $query->select('created_at')
+                ->from('reaction')
+                ->whereColumn('reaction.article_id', 'article.id')
+                ->where('user_id', $id)
+                ->where('type', 'favorite')
+                ->limit(1);
+        })
+        ->paginate(15);
+        
+        // Get favorited comments
+        $favoritedComments = Comment::whereHas('reactions', function($query) use ($id) {
+            $query->where('user_id', $id)
+                  ->where('type', 'favorite');
+        })
+        ->with(['user', 'article'])
+        ->where('status', 'visible')
+        ->orderByDesc(function($query) use ($id) {
+            return $query->select('created_at')
+                ->from('reaction')
+                ->whereColumn('reaction.comment_id', 'comment.id')
+                ->where('user_id', $id)
+                ->where('type', 'favorite')
+                ->limit(1);
+        })
+        ->paginate(15);
+        
+        return view('pages.users.favorites', compact('user', 'favoritedArticles', 'favoritedComments'));
     }
     
 }

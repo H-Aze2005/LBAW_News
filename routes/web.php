@@ -103,6 +103,7 @@ Route::post('/users/{user}/follow', [UserController::class, 'follow'])->name('us
 Route::delete('/users/{user}/follow', [UserController::class, 'unfollow'])->name('users.unfollow')->middleware('auth');
 Route::get('/users/{user}/followers', [UserController::class, 'followers'])->name('users.followers');
 Route::get('/users/{user}/following', [UserController::class, 'following'])->name('users.following');
+Route::get('/users/{user}/favorites', [UserController::class, 'favorites'])->name('users.favorites');
 
 // Authentication
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login')->middleware('guest');
