@@ -21,7 +21,7 @@ class UserController extends Controller
         $recentArticles = [];
         $recentProfiles = [];
 
-        if (auth()->check() && auth()->id() == $id) {
+        if (auth()->check()) {
             $recentArticles = $recentItemsService->getRecentArticles(auth()->id());
             $recentProfiles = $recentItemsService->getRecentProfiles(auth()->id());
         }
