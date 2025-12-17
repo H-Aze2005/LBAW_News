@@ -54,25 +54,7 @@ $published = $user->articles->where('status', 'published');
                     </div>
                 </div>
                 
-                <p>{{"@".$user->username }}</p>
-                <p class="text-gray-600 mt-2">{{ $user->bio }}</p>
-
-                <div class="flex items-center gap-6 text-gray-800 mt-3">
-                    <div class="flex items-center gap-1">
-                        <span class="font-bold">{{ $user->following->count() }}</span>
-                        <span class="text-gray-500">Following</span>
-                    </div>
-                
-                    <div class="flex items-center gap-1">
-                        <span id="followersCount" class="font-bold">{{ $user->followers->count() }}</span>
-                        <span class="text-gray-500">Followers</span>
-                    </div>
-                
-                    <div class="flex items-center gap-1">
-                        <span class="font-bold">{{ $user->reputation }}</span>
-                        <span class="text-gray-500">Reputation</span>
-                    </div>
-                </div>
+                <p class="text-gray-500 pb-4">{{"@".$user->username }}</p>
 
                 {{-- Action Buttons --}}
                 @if ($user->status !== 'deleted')
@@ -103,23 +85,70 @@ $published = $user->articles->where('status', 'published');
                 @endif
             
                 @if(auth()->check() && auth()->id() === $user->id)
-                    <div class="flex gap-3 mt-4">
+                    <div class="flex flex-wrap gap-3 mt-4">
                         <a href="{{ route('articles.create') }}"
-                        class="bg-orange-600 text-white px-4 py-2 rounded hover:bg-black text-center">
+                        class="flex items-center justify-center gap-2 bg-orange-500 text-white px-5 py-2 rounded-md hover:bg-orange-600 transition-colors font-medium">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
+                            </svg>
                             Create Article
                         </a>
             
                         <a href="{{ route('users.edit', auth()->id()) }}"
-                        class="bg-orange-600 text-white px-4 py-2 rounded hover:bg-black text-center">
+                        class="flex items-center justify-center gap-2 bg-blue-500 text-white px-5 py-2 rounded-md hover:bg-blue-600 transition-colors font-medium">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                                <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
+                            </svg>
                             Edit Profile
                         </a>
 
-                        <form method="POST" action="{{ route('users.destroy', $user->id)}}" onsubmit="return confirm('Are you sure you want to delete your account? This action cannot be undone.');">
+                        <form method="POST" action="{{ route('users.destroy', $user->id)}}" 
+                              onsubmit="return confirm('Are you sure you want to delete your account? This action cannot be undone.');">
                             @csrf
-                            <button type="submit" class="text-red-600 hover:text-red-700 px-4 py-2">Delete Account</button>
+                            <button type="submit" 
+                                    class="flex items-center justify-center gap-2 bg-red-500 text-white px-5 py-2 rounded-md hover:bg-red-600 transition-colors font-medium">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+                                </svg>
+                                Delete Account
+                            </button>
                         </form>
                     </div>
                 @endif
+
+                {{-- Bio Section --}}
+                @if($user->bio)
+                    <div class="pt-6 pb-6">
+                        <p class="text-gray-600">{{ $user->bio }}</p>
+                    </div>
+                @endif
+
+                {{-- Stats Section --}}
+                <div class="flex items-center gap-6 mt-6">
+                    <div class="flex flex-col items-center p-3 bg-orange-50 rounded-lg min-w-[80px]">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-orange-500 mb-1" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z" />
+                        </svg>
+                        <span class="font-bold text-lg text-gray-800">{{ $user->following->count() }}</span>
+                        <span class="text-xs text-gray-500">Following</span>
+                    </div>
+                
+                    <div class="flex flex-col items-center p-3 bg-blue-50 rounded-lg min-w-[80px]">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-500 mb-1" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z" />
+                        </svg>
+                        <span id="followersCount" class="font-bold text-lg text-gray-800">{{ $user->followers->count() }}</span>
+                        <span class="text-xs text-gray-500">Followers</span>
+                    </div>
+                
+                    <div class="flex flex-col items-center p-3 bg-purple-50 rounded-lg min-w-[80px]">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-purple-500 mb-1" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                        </svg>
+                        <span class="font-bold text-lg text-gray-800">{{ $user->reputation }}</span>
+                        <span class="text-xs text-gray-500">Reputation</span>
+                    </div>
+                </div>
             </div>
 
             {{-- Grid Layout: Sidebar + Content --}}
