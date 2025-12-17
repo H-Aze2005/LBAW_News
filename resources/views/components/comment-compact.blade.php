@@ -38,42 +38,65 @@
 
     {{-- Reactions --}}
     <div class="flex items-center gap-2 mt-2">
-        
         {{-- Upvote --}}
-        <button class="comment-react px-3 py-1 rounded-lg border transition
-            {{ $userUpvote
-                ? 'bg-green-200 border-green-300'
-                : 'bg-gray-100 border-gray-200 hover:bg-green-100'
-            }}"
+        <button
+            class="comment-react p-0 bg-transparent border-0
+                {{ $userUpvote
+                    ? 'text-green-600'
+                    : 'text-gray-400 hover:text-green-500'
+                }}"
             data-id="{{ $comment->id }}"
             data-type="upvote"
-        >▲</button>
+        >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M5 15l7-7 7 7" />
+            </svg>
+        </button>
             
         {{-- Score --}}
-        <span class="comment-score font-medium text-sm text-gray-700">
+        <span class="comment-score font-medium text-sm text-gray-600">
             {{ $comment->score() }}
         </span>
 
         {{-- Downvote --}}
-        <button class="comment-react px-3 py-1 rounded-lg border transition
-            {{ $userDownvote
-                ? 'bg-red-200 border-red-300'
-                : 'bg-gray-100 border-gray-200 hover:bg-red-100'
-            }}"
+        <button
+            class="comment-react p-0 bg-transparent border-0
+                {{ $userDownvote
+                    ? 'text-red-500'
+                    : 'text-gray-400 hover:text-red-400'
+                }}"
             data-id="{{ $comment->id }}"
             data-type="downvote"
-        >▼</button>
+        >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M19 9l-7 7-7-7" />
+            </svg>
+        </button>
+
             
         {{-- Favorite --}}
-        <button class="comment-react px-3 py-1 rounded-lg border transition
-            {{ $userFavorite
-                ? 'bg-yellow-300 border-yellow-400'
-                : 'bg-gray-100 border-gray-200 hover:bg-yellow-100'
-            }}"
+        <button
+            class="comment-react p-0 bg-transparent border-0
+                {{ $userFavorite
+                    ? 'text-orange-600'
+                    : 'text-gray-400 hover:text-orange-500'
+                }}"
             data-id="{{ $comment->id }}"
             data-type="favorite"
-        >★</button>
-    
+        >
+            <svg
+                class="w-4 h-4"
+                fill="{{ $userFavorite ? 'currentColor' : 'none' }}"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+            >
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+            </svg>
+        </button>
+  
     </div>
 
 
