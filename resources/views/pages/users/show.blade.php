@@ -56,6 +56,13 @@ $published = $user->articles->where('status', 'published');
                 
                 <p class="text-gray-500 pb-4">{{"@".$user->username }}</p>
 
+                {{-- Bio Section --}}
+                @if($user->bio)
+                    <div class="pb-6">
+                        <p class="text-gray-600">{{ $user->bio }}</p>
+                    </div>
+                @endif
+
                 {{-- Action Buttons --}}
                 @if ($user->status !== 'deleted')
                     @if(auth()->check() && auth()->id() !== $user->id)
@@ -112,13 +119,6 @@ $published = $user->articles->where('status', 'published');
                                 </svg>
                             </button>
                         </form>
-                    </div>
-                @endif
-
-                {{-- Bio Section --}}
-                @if($user->bio)
-                    <div class="pt-6 pb-6">
-                        <p class="text-gray-600">{{ $user->bio }}</p>
                     </div>
                 @endif
 
