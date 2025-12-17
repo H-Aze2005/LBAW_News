@@ -14,6 +14,10 @@
         ? $article->reactions->where('user_id', $currentUser->id)->where('type', 'downvote')->isNotEmpty()
         : false;
 
+    $followedTagIds = auth()->check()
+    ? auth()->user()->followedTags()->pluck('tag.id')->toArray()
+    : [];
+
     // Calcular tempo
     $now = now();
     $published = \Carbon\Carbon::parse($article->publish_date);
@@ -72,15 +76,24 @@
                 @endif
                 </a>
             </div>
-            <div class="px-4 -my-4">   
-                {{-- Tags --}}
-                <div class="flex gap-2 mb-2 flex-wrap">
-                    @foreach($article->tags as $tag)
-                        <span class="bg-gray-100 text-gray-800 text-xs px-2 py-1 rounded">
-                            {{ $tag->name }}
-                        </span>
-                    @endforeach
-                </div>                             
+
+            {{-- Tags --}}
+            <div class="flex gap-2 mb-2 flex-wrap">
+                @foreach($article->tags as $tag)
+                    @php
+                        $isFollowed = in_array($tag->id, $followedTagIds);
+                    @endphp
+
+                    <span
+                        class="text-xs px-2 py-1 rounded
+                            {{ $isFollowed
+                                ? 'bg-orange-100 text-orange-700 border border-orange-300'
+                                : 'bg-gray-100 text-gray-800'
+                            }}"
+                    >
+                        {{ $tag->name }}
+                    </span>
+                @endforeach
             </div>
 
             @if($article->coverImage && !$compact)
