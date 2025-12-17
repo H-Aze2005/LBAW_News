@@ -158,45 +158,64 @@
         @endif
         
         {{-- Reactions --}}
-        <div class="p-6 border-t border-gray-200 flex items-center gap-4">
+        <div class="p-6 border-t border-gray-200 flex items-center gap-3 article-reactions">                
             {{-- Upvote --}}
-            <button id="upvote-button" class="px-4 py-2 rounded-lg transition
-                @if($article->reactions->where('type','upvote')->where('user_id', auth()->id())->count())
-                    bg-green-200
-                @else
-                    bg-gray-100 hover:bg-green-100
-                @endif"
-                data-url="{{ route('article-reactions.store', $article->id) }}"
+            <button
+                class="article-react p-0 bg-transparent border-0
+                    {{ $article->reactions->where('type','upvote')->where('user_id', auth()->id())->count()
+                        ? 'text-green-600'
+                        : 'text-gray-400 hover:text-green-500'
+                    }}"
                 data-type="upvote"
-                {{ $currentUser ? '' : 'disabled' }}
-            >▲</button>
-
-            <span id="score" class="font-medium">{{ $netVotes }}</span>
-
+            >
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M5 15l7-7 7 7" />
+                </svg>
+            </button>
+        
+            {{-- Score --}}
+            <span id="article-score" class="font-medium text-sm">
+                {{ $netVotes }}
+            </span>
+        
             {{-- Downvote --}}
-            <button id="downvote-button" class="px-4 py-2 rounded-lg transition
-                @if($article->reactions->where('type','downvote')->where('user_id', auth()->id())->count())
-                    bg-red-200
-                @else
-                    bg-gray-100 hover:bg-red-100
-                @endif"
-                data-url="{{ route('article-reactions.store', $article->id) }}"
+            <button
+                class="article-react p-0 bg-transparent border-0
+                    {{ $article->reactions->where('type','downvote')->where('user_id', auth()->id())->count()
+                        ? 'text-red-500'
+                        : 'text-gray-400 hover:text-red-400'
+                    }}"
                 data-type="downvote"
-                {{ $currentUser ? '' : 'disabled' }}
-            >▼</button>
-
+            >
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M19 9l-7 7-7-7" />
+                </svg>
+            </button>
+        
             {{-- Favorite --}}
-            <button id="favorite-button" class="px-4 py-2 rounded-lg transition
-                @if($isFavorited)
-                    bg-yellow-300
-                @else
-                    bg-gray-100 hover:bg-yellow-100
-                @endif"
-                data-url="{{ route('article-reactions.store', $article->id) }}"
+            <button
+                class="article-react p-0 bg-transparent border-0
+                    {{ $isFavorited
+                        ? 'text-orange-600'
+                        : 'text-gray-400 hover:text-orange-500'
+                    }}"
                 data-type="favorite"
-                {{ $currentUser ? '' : 'disabled' }}
-            >★</button>
-        </div>    
+            >
+                <svg
+                    class="w-5 h-5"
+                    fill="{{ $isFavorited ? 'currentColor' : 'none' }}"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                >
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                </svg>
+            </button>
+        
+        </div>
+
         {{-- comments --}}
         <div class="p-4">
             <h2 class="text-2xl font-bold mb-4">Comments</h2>
@@ -230,7 +249,12 @@ document.addEventListener('DOMContentLoaded', function () {
     const upvoteBtn = document.getElementById('upvote-button');
     const downvoteBtn = document.getElementById('downvote-button');
     const favoriteBtn = document.getElementById('favorite-button');
-    const score = document.getElementById('score');
+    const score = document.getElementById('article-score');
+    if (score) {
+        const value = parseInt(score.innerText, 10);
+        updateScoreColor(score, value);
+    }
+
 
     const submitBtn = document.getElementById('submit-comment');
     const contentInput = document.getElementById('comment-content');
@@ -307,120 +331,203 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
+    function updateScoreColor(scoreEl, value) {
+        scoreEl.classList.remove(
+            'text-orange-600',
+            'text-blue-600',
+            'text-gray-600'
+        );
+
+        if (value > 0) {
+            scoreEl.classList.add('text-orange-600');
+        } else if (value < 0) {
+            scoreEl.classList.add('text-blue-600');
+        } else {
+            scoreEl.classList.add('text-gray-600');
+        }
+    }
+
 
     function routeWithId(template, id) {
         return template.replace('COMMENT_ID', id);
     }
 
-        // --- ARTICLE REACTIONS
-    function sendArticleReaction(btn) {
-        const type = btn.dataset.type;
-        let url;
+    // --- ARTICLE REACTIONS
+    document.querySelectorAll('.article-react').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const type = btn.dataset.type;
 
-        if (type === 'favorite') {
-            url = btn.classList.contains('bg-yellow-300')
-                ? "{{ route('article-reactions.unfavorite', $article->id) }}"
-                : "{{ route('article-reactions.favorite', $article->id) }}";
-        } else {
-            url = "{{ route('article-reactions.store', $article->id) }}";
-        }
+            const isFavorited = btn.classList.contains('text-orange-600');
 
-        fetch(url, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': "{{ csrf_token() }}"
-            },
-            body: type === 'favorite' ? null : JSON.stringify({ type })
-        })
-        .then(res => res.json())
-        .then(data => {
-            if(data.success) {
-                location.reload(); 
+            let url;
+            if (type === 'favorite') {
+                url = isFavorited
+                    ? "{{ route('article-reactions.unfavorite', $article->id) }}"
+                    : "{{ route('article-reactions.favorite', $article->id) }}";
+            } else {
+                url = "{{ route('article-reactions.store', $article->id) }}";
             }
-        })
-        .catch(err => console.error(err));
-    }
 
-    [upvoteBtn, downvoteBtn, favoriteBtn].forEach(btn => {
-        if(btn) btn.addEventListener('click', () => sendArticleReaction(btn));
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': "{{ csrf_token() }}"
+                },
+                body: type === 'favorite' ? null : JSON.stringify({ type })
+            })
+            .then(res => res.json())
+            .then(data => {
+
+                if (type === 'favorite') {
+                    const svg = btn.querySelector('svg');
+                
+                    btn.classList.toggle('text-orange-600');
+                    btn.classList.toggle('text-gray-400');
+                
+                    svg.setAttribute(
+                        'fill',
+                        btn.classList.contains('text-orange-600')
+                            ? 'currentColor'
+                            : 'none'
+                    );
+                    return;
+                }
+
+                const upBtn = document.querySelector('.article-react[data-type="upvote"]');
+                const downBtn = document.querySelector('.article-react[data-type="downvote"]');
+
+                upBtn.classList.remove('text-green-600');
+                downBtn.classList.remove('text-red-500');
+            
+                upBtn.classList.add('text-gray-400');
+                downBtn.classList.add('text-gray-400');
+            
+                if (data.score !== undefined && score) {
+                    score.innerText = data.score;
+                    updateScoreColor(score, data.score);
+                }
+
+                if (type === 'upvote') {
+                    upBtn.classList.toggle('text-green-600');
+                    upBtn.classList.toggle('text-gray-400');
+                }
+            
+                if (type === 'downvote') {
+                    downBtn.classList.toggle('text-red-500');
+                    downBtn.classList.toggle('text-gray-400');
+                }
+
+            })
+            .catch(console.error);
+        });
     });
+
     function resetVoteStyles(btn) {
         btn.classList.remove(
-            'bg-green-200', 'border-green-300',
-            'bg-red-200', 'border-red-300'
+            'bg-green-200', 'border-green-300', 'text-green-700',
+            'bg-red-200', 'border-red-300', 'text-red-700'
         );
-        btn.classList.add('bg-gray-100', 'border-gray-200');
+        btn.classList.add('bg-gray-100', 'border-gray-200', 'text-gray-500');
     }
+
+    document.querySelectorAll('.comment-score').forEach(scoreEl => {
+        const value = parseInt(scoreEl.innerText, 10);
+        updateScoreColor(scoreEl, value);
+    });
 
     // --- COMMENT REACTIONS
     document.querySelectorAll(".comment-react").forEach(btn => {
         btn.addEventListener("click", () => {
             const container = btn.closest('.comment-container');
-            if(container.dataset.commentStatus === 'deleted'){
+            if (container.dataset.commentStatus === 'deleted') {
                 alert('This comment is deleted and cannot be reacted to.');
                 return;
             }
-        
+
             const id = btn.dataset.id;
             const type = btn.dataset.type;
-            let url = type === 'favorite'
-                ? btn.classList.contains('bg-yellow-300')
+
+            const isFavorited = btn.classList.contains('text-orange-600');
+
+            const url = type === 'favorite'
+                ? isFavorited
                     ? `/comments/${id}/reactions/unfavorite`
                     : `/comments/${id}/reactions/favorite`
                 : `/comments/${id}/reactions`;
-        
-            fetch(url, { 
-                method:'POST', 
-                headers:{'Content-Type':'application/json','X-CSRF-TOKEN':'{{ csrf_token() }}'}, 
-                body: type==='favorite' ? null : JSON.stringify({type}) 
+
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                },
+                body: type === 'favorite' ? null : JSON.stringify({ type })
             })
             .then(res => res.json())
             .then(data => {
-                if(type === 'favorite'){
-                    btn.classList.toggle('bg-yellow-300');
-                    btn.classList.toggle('bg-gray-100');
+                if (type === 'favorite') {
+                    const svg = btn.querySelector('svg');
+
+                    btn.classList.toggle('text-orange-600');
+                    btn.classList.toggle('text-gray-400');
+
+                    svg.setAttribute(
+                        'fill',
+                        btn.classList.contains('text-orange-600')
+                            ? 'currentColor'
+                            : 'none'
+                    );
                     return;
                 }
-            
+
                 // --- UPDATE SCORE
-                if(data.score !== undefined){
+                if (data.score !== undefined) {
                     const scoreEl = container.querySelector('.comment-score');
-                    if(scoreEl) scoreEl.innerText = data.score;
+                    if (scoreEl) {
+                        scoreEl.innerText = data.score;
+                        updateScoreColor(scoreEl, data.score);
+                    }
                 }
-            
-                // --- VISUAL STATE (UP / DOWN)
+                // --- UP / DOWN ICON STATE
                 const upvoteBtn = container.querySelector('.comment-react[data-type="upvote"]');
                 const downvoteBtn = container.querySelector('.comment-react[data-type="downvote"]');
 
-                const wasActive =
-                    (type === 'upvote' && upvoteBtn.classList.contains('bg-green-200')) ||
-                    (type === 'downvote' && downvoteBtn.classList.contains('bg-red-200'));
+                const upActive = upvoteBtn.classList.contains('text-green-600');
+                const downActive = downvoteBtn.classList.contains('text-red-500');
 
-                if (wasActive) {
-                    resetVoteStyles(upvoteBtn);
-                    resetVoteStyles(downvoteBtn);
+                // toggle off
+                if (
+                    (type === 'upvote' && upActive) ||
+                    (type === 'downvote' && downActive)
+                ) {
+                    upvoteBtn.classList.remove('text-green-600');
+                    upvoteBtn.classList.add('text-gray-400');
+
+                    downvoteBtn.classList.remove('text-red-500');
+                    downvoteBtn.classList.add('text-gray-400');
                     return;
                 }
 
                 if (type === 'upvote') {
-                    resetVoteStyles(downvoteBtn);
-                
-                    upvoteBtn.classList.remove('bg-gray-100', 'border-gray-200');
-                    upvoteBtn.classList.add('bg-green-200', 'border-green-300');
+                    upvoteBtn.classList.add('text-green-600');
+                    upvoteBtn.classList.remove('text-gray-400');
+
+                    downvoteBtn.classList.remove('text-red-500');
+                    downvoteBtn.classList.add('text-gray-400');
                 }
 
                 if (type === 'downvote') {
-                    resetVoteStyles(upvoteBtn);
-                
-                    downvoteBtn.classList.remove('bg-gray-100', 'border-gray-200');
-                    downvoteBtn.classList.add('bg-red-200', 'border-red-300');
+                    downvoteBtn.classList.add('text-red-500');
+                    downvoteBtn.classList.remove('text-gray-400');
+
+                    upvoteBtn.classList.remove('text-green-600');
+                    upvoteBtn.classList.add('text-gray-400');
                 }
             })
             .catch(err => console.error(err));
         });
     });
-
 
     // --- COMMENTS EVENTS
     document.addEventListener('click', function(e) {
