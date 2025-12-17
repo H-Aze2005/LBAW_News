@@ -7,8 +7,8 @@ $published = $user->articles->where('status', 'published');
 
 @section('content')
 <div class="user-page">
+    {{-- Banner and Profile Header --}}
     <section>
-        {{-- Header --}}
         <div class="w-full h-48 bg-gray-200">
             <img src="{{ $user->profileBanner ? asset($user->profileBanner->file_path) : asset('fallback.jpg') }}"
                 alt="Banner Image"    
@@ -23,8 +23,10 @@ $published = $user->articles->where('status', 'published');
             >
         </div>
 
+        {{-- Profile Info and Content Grid --}}
         <div class="relative mx-4 sm:mx-6 lg:mx-8 bottom-12">
-            <div class="space-y-0 pt-2">
+            {{-- Basic Profile Info --}}
+            <div class="space-y-0 pt-2 mb-6">
                 <div class="flex items-center gap-2">
                     <h1 class="text-3xl font-bold text-gray-800">{{ $user->name }}</h1>
                     <div class="relative">
@@ -34,7 +36,6 @@ $published = $user->articles->where('status', 'published');
                             </svg>
                         </button>
                         
-                        <!-- Info Popup -->
                         <div id="infoPopup" class="hidden absolute z-10 bg-white border border-gray-300 rounded-lg shadow-lg p-4 left-8 bottom-0 w-64">
                             <p class="mb-2"><strong>Joined:</strong> {{ $user->created_at->format('F j, Y') }}</p>
                             <p>
@@ -54,57 +55,34 @@ $published = $user->articles->where('status', 'published');
                 </div>
                 
                 <p>{{"@".$user->username }}</p>
-            </div>
-            <p class="text-gray-600 mt-2">{{ $user->bio }}</p>
+                <p class="text-gray-600 mt-2">{{ $user->bio }}</p>
 
-            <div class="flex items-center gap-6 text-gray-800">
-
-                <div class="flex items-center gap-1">
-                    <span class="font-bold">{{ $user->following->count() }}</span>
-                    <span class="text-gray-500">Following</span>
-                </div>
-            
-                <div class="flex items-center gap-1">
-                    <span id="followersCount" class="font-bold">{{ $user->followers->count() }}</span>
-                    <span class="text-gray-500">Followers</span>
-                </div>
-            
-                <div class="flex items-center gap-1">
-                    <span class="font-bold">{{ $user->reputation }}</span>
-                    <span class="text-gray-500">Reputation</span>
-                </div>
-            
-            </div>
-            {{-- Followed Tags --}}
-            @if($user->followedTags->isNotEmpty())
-                <section class="mt-6">
-                    <h2 class="text-xl font-bold mb-2">Followed Tags</h2>
-                
-                    <div class="flex flex-wrap gap-2">
-                        @foreach($user->followedTags as $tag)
-                            <a
-                                href="{{ route('tags.show', $tag->id) }}"
-                                class="px-3 py-1 rounded-full bg-black text-white hover:bg-gray-800"
-                            >
-                                {{ $tag->name }}
-                            </a>
-                        @endforeach
+                <div class="flex items-center gap-6 text-gray-800 mt-3">
+                    <div class="flex items-center gap-1">
+                        <span class="font-bold">{{ $user->following->count() }}</span>
+                        <span class="text-gray-500">Following</span>
                     </div>
-                </section>
-            @endif
-            {{-- User Details --}}
-            <section class="mt-6 mb-8">
+                
+                    <div class="flex items-center gap-1">
+                        <span id="followersCount" class="font-bold">{{ $user->followers->count() }}</span>
+                        <span class="text-gray-500">Followers</span>
+                    </div>
+                
+                    <div class="flex items-center gap-1">
+                        <span class="font-bold">{{ $user->reputation }}</span>
+                        <span class="text-gray-500">Reputation</span>
+                    </div>
+                </div>
 
-                {{-- FOLLOW / UNFOLLOW --}}
+                {{-- Action Buttons --}}
                 @if ($user->status !== 'deleted')
-
                     @if(auth()->check() && auth()->id() !== $user->id)
-                        <div class="max-w-50">
+                        <div class="flex gap-3 mt-4">
                             @if($isFollowing)
                                 <button id="followBtn1"
                                     data-user-id="{{ $user->id }}"
                                     data-following="1"
-                                    class="followBtn bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 ">
+                                    class="followBtn bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">
                                     Unfollow
                                 </button>
                             @else
@@ -115,20 +93,17 @@ $published = $user->articles->where('status', 'published');
                                     Follow
                                 </button>
                             @endif
-                        </div>
-
-                        <div class="mt-4">
+                            
                             <a href="{{ route('reports.create.user', $user->id) }}"
                                 class="bg-orange-500 text-white px-4 py-2 rounded hover:bg-orange-600">
                                 Report User
                             </a>
+                        </div>
                     @endif
                 @endif
             
-                {{-- OWNER BUTTONS --}}
                 @if(auth()->check() && auth()->id() === $user->id)
-                    <div class="flex justify-center items-center gap-10 mt-4">
-            
+                    <div class="flex gap-3 mt-4">
                         <a href="{{ route('articles.create') }}"
                         class="bg-orange-600 text-white px-4 py-2 rounded hover:bg-black text-center">
                             Create Article
@@ -141,124 +116,208 @@ $published = $user->articles->where('status', 'published');
 
                         <form method="POST" action="{{ route('users.destroy', $user->id)}}" onsubmit="return confirm('Are you sure you want to delete your account? This action cannot be undone.');">
                             @csrf
-                            <button type="submit">Delete Account</button>
+                            <button type="submit" class="text-red-600 hover:text-red-700 px-4 py-2">Delete Account</button>
                         </form>
-            
                     </div>
-                @endif 
-            </section>  
-        
-            {{-- Published Articles --}}
-            @if($published->isNotEmpty())
-                <section>
-                    <h2 class="text-2xl font-semibold text-gray-800 mb-4">Published Articles</h2>
-                    
-                    {{-- Filter Controls and View Toggle --}}
-                    <div class="mb-4 flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
-                        <div class="flex-1 flex gap-3 w-full sm:w-auto">
-                            <input 
-                                type="text" 
-                                id="publishedSearch"
-                                placeholder="Search published articles..." 
-                                class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:outline-none"
-                            >
-                            <select 
-                                id="publishedSort"
-                                class="px-4 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:outline-none appearance-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20fill%3D%22none%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20stroke%3D%22%236b7280%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%20d%3D%22m6%208%204%204%204-4%22%2F%3E%3C%2Fsvg%3E')] bg-[length:1.5em_1.5em] bg-[right_0.5rem_center] bg-no-repeat"
-                            >
-                                <option value="date-desc">Newest First</option>
-                                <option value="date-asc">Oldest First</option>
-                                <option value="title-asc">Title (A-Z)</option>
-                                <option value="title-desc">Title (Z-A)</option>
-                                <option value="views-desc">Most Views</option>
-                            </select>
-                        </div>
-                        
-                        {{-- View Toggle Buttons --}}
-                        <div class="flex gap-2 border rounded-md p-1">
-                            <button id="published-compact-view-btn" 
-                                    class="p-2 rounded bg-gray-200 hover:bg-gray-300"
-                                    title="Compact View">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
-                                </svg>
-                            </button>
-                            <button id="published-full-view-btn" 
-                                    class="p-2 rounded hover:bg-gray-300"
-                                    title="Full View">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
-                                </svg>
-                            </button>
+                @endif
+            </div>
+
+            {{-- Grid Layout: Sidebar + Content --}}
+            <div class="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-5 gap-6 mt-8 items-start">
+                {{-- Left Sidebar (1/4 on medium, 1/5 on large screens) --}}
+                <aside class="hidden md:block md:col-span-1 sticky top-4 self-start max-h-[calc(100vh-4rem)] overflow-y-auto space-y-6">
+                    {{-- User Stats --}}
+                    <div class="bg-white p-4 rounded-lg border">
+                        <h3 class="font-semibold mb-3 text-sm text-gray-600 uppercase">Stats</h3>
+                        <div class="space-y-2">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Articles</span>
+                                <span class="font-semibold">{{ $user->articles->count() }}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Published</span>
+                                <span class="font-semibold">{{ $published->count() }}</span>
+                            </div>
+                            @if(auth()->check() && auth()->id() === $user->id)
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Drafts</span>
+                                    <span class="font-semibold">{{ $drafts->count() }}</span>
+                                </div>
+                            @endif
                         </div>
                     </div>
 
-                    <div id="publishedArticles" class="flex flex-col gap-6">
-                        @foreach($published as $article)
-                            <div class="published-article-item" 
-                                data-title="{{ strtolower($article->title) }}"
-                                data-date="{{ $article->publish_date ? $article->publish_date->timestamp : 0 }}"
-                                data-views="{{ $article->view_count }}">
-                                {{-- Compact View (default) --}}
-                                <div class="published-compact-view">
-                                    <x-news-card-compact :article="$article"/>
-                                </div>
-                                {{-- Full View (hidden by default) --}}
-                                <div class="published-full-view hidden">
-                                    <x-news-card :article="$article"/>
+                    {{-- Followed Tags --}}
+                    @if($user->followedTags->isNotEmpty())
+                        <div class="bg-white p-4 rounded-lg border">
+                            <h3 class="font-semibold mb-3 text-sm text-gray-600 uppercase">Followed Tags</h3>
+                            <div class="flex flex-col gap-2">
+                                @foreach($user->followedTags as $tag)
+                                    <a href="{{ route('tags.show', $tag->id) }}"
+                                        class="px-3 py-1 rounded-full bg-black text-white hover:bg-gray-800 text-sm text-center">
+                                        {{ $tag->name }}
+                                    </a>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+
+                    {{-- Wordle Game (only for logged in users) --}}
+                    @auth
+                        <x-wordle />
+                    @endauth
+
+                    {{-- Recent Articles (only for logged in users) --}}
+                    @auth
+                        @if(!empty($recentArticles))
+                            <div class="bg-white p-4 rounded-lg border">
+                                <h3 class="font-semibold mb-3 text-sm text-gray-600 uppercase">Recently Viewed Articles</h3>
+                                <div class="flex flex-col gap-3">
+                                    @foreach($recentArticles as $recentArticle)
+                                        <a href="{{ route('articles.show', $recentArticle->id) }}" 
+                                        class="block p-2 rounded-lg hover:bg-gray-50 transition">
+                                            <h4 class="font-medium text-sm line-clamp-2 mb-1">{{ $recentArticle->title }}</h4>
+                                            <p class="text-xs text-gray-500">by {{ $recentArticle->author->name }}</p>
+                                        </a>
+                                    @endforeach
                                 </div>
                             </div>
-                        @endforeach
-                    </div>
-                    
-                    <p id="noPublishedResults" class="hidden text-gray-500 mt-4 text-center">No articles found matching your search.</p>
-                </section>
-            @else
-                <p class="text-gray-500 mt-4">This user has not published any articles yet.</p>
-            @endif
+                        @endif
+                    @endauth
 
-            {{-- Draft Articles (only visible to owner) --}}
-            @if(auth()->check() && auth()->id() === $user->id && $drafts->isNotEmpty())
-                <section class="mt-8">
-                    <h2 class="text-2xl font-semibold text-gray-800 mb-4">Draft Articles</h2>
-                    
-                    {{-- Filter Controls --}}
-                    <div class="mb-4 flex flex-col sm:flex-row gap-3">
-                        <div class="flex-1">
-                            <input 
-                                type="text" 
-                                id="draftSearch"
-                                placeholder="Search drafts..." 
-                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:outline-none"
-                            >
-                        </div>
-                        <select 
-                            id="draftSort"
-                            class="px-4 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:outline-none appearance-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20fill%3D%22none%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20stroke%3D%22%236b7280%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%20d%3D%22m6%208%204%204%204-4%22%2F%3E%3C%2Fsvg%3E')] bg-[length:1.5em_1.5em] bg-[right_0.5rem_center] bg-no-repeat"
-                        >
-                            <option value="date-desc">Newest First</option>
-                            <option value="date-asc">Oldest First</option>
-                            <option value="title-asc">Title (A-Z)</option>
-                            <option value="title-desc">Title (Z-A)</option>
-                        </select>
-                    </div>
-
-                    <div id="draftArticles" class="flex flex-col gap-6">
-                        @foreach($drafts as $article)
-                            <div class="draft-article-item gap-2"
-                                 data-title="{{ strtolower($article->title) }}"
-                                 data-date="{{ $article->created_at->timestamp }}">
-                                <x-draft-card :article="$article"/>
+                    {{-- Recent Profiles (only for logged in users) --}}
+                    @auth
+                        @if(!empty($recentProfiles))
+                            <div class="bg-white p-4 rounded-lg border">
+                                <h3 class="font-semibold mb-3 text-sm text-gray-600 uppercase">Recently Viewed Profiles</h3>
+                                <div class="flex flex-col gap-3">
+                                    @foreach($recentProfiles as $recentProfile)
+                                        <a href="{{ route('users.show', $recentProfile->id) }}" 
+                                        class="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 transition">
+                                            <img src="{{ $recentProfile->profileImage ? asset($recentProfile->profileImage->file_path) : asset('img/default_profile.png') }}" 
+                                                alt="{{ $recentProfile->name }}"
+                                                class="w-10 h-10 rounded-full object-cover">
+                                            <div class="flex-1 min-w-0">
+                                                <p class="font-medium text-sm truncate">{{ $recentProfile->name }}</p>
+                                                <p class="text-xs text-gray-500 truncate">@{{ $recentProfile->username }}</p>
+                                            </div>
+                                        </a>
+                                    @endforeach
+                                </div>
                             </div>
-                        @endforeach
-                    </div>
-                    
-                    <p id="noDraftResults" class="hidden text-gray-500 mt-4 text-center">No drafts found matching your search.</p>
-                </section>
-            @endif
+                        @endif
+                    @endauth
+                </aside>
 
+                {{-- Main Content Area (3/4 on medium, 4/5 on large screens) --}}
+                <div class="col-span-1 md:col-span-3 lg:col-span-4 border-l border-r px-4 border-gray-300">
+                    {{-- Published Articles --}}
+                    @if($published->isNotEmpty())
+                        <section class="mb-8">
+                            <h2 class="text-2xl font-semibold text-gray-800 mb-4">Published Articles</h2>
+                            
+                            <div class="mb-4 flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
+                                <div class="flex-1 flex gap-3 w-full sm:w-auto">
+                                    <input 
+                                        type="text" 
+                                        id="publishedSearch"
+                                        placeholder="Search published articles..." 
+                                        class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                                    >
+                                    <select 
+                                        id="publishedSort"
+                                        class="px-4 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:outline-none appearance-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20fill%3D%22none%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20stroke%3D%22%236b7280%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%20d%3D%22m6%208%204%204%204-4%22%2F%3E%3C%2Fsvg%3E')] bg-[length:1.5em_1.5em] bg-[right_0.5rem_center] bg-no-repeat"
+                                    >
+                                        <option value="date-desc">Newest First</option>
+                                        <option value="date-asc">Oldest First</option>
+                                        <option value="title-asc">Title (A-Z)</option>
+                                        <option value="title-desc">Title (Z-A)</option>
+                                        <option value="views-desc">Most Views</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="flex gap-2 border rounded-md p-1">
+                                    <button id="published-compact-view-btn" 
+                                            class="p-2 rounded bg-gray-200 hover:bg-gray-300"
+                                            title="Compact View">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                                        </svg>
+                                    </button>
+                                    <button id="published-full-view-btn" 
+                                            class="p-2 rounded hover:bg-gray-300"
+                                            title="Full View">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div id="publishedArticles" class="flex flex-col gap-6">
+                                @foreach($published as $article)
+                                    <div class="published-article-item" 
+                                        data-title="{{ strtolower($article->title) }}"
+                                        data-date="{{ $article->publish_date ? $article->publish_date->timestamp : 0 }}"
+                                        data-views="{{ $article->view_count }}">
+                                        <div class="published-compact-view">
+                                            <x-news-card-compact :article="$article"/>
+                                        </div>
+                                        <div class="published-full-view hidden">
+                                            <x-news-card :article="$article"/>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                            
+                            <p id="noPublishedResults" class="hidden text-gray-500 mt-4 text-center">No articles found matching your search.</p>
+                        </section>
+                    @else
+                        <p class="text-gray-500 mt-4">This user has not published any articles yet.</p>
+                    @endif
+
+                    {{-- Draft Articles --}}
+                    @if(auth()->check() && auth()->id() === $user->id && $drafts->isNotEmpty())
+                        <section class="mt-8">
+                            <h2 class="text-2xl font-semibold text-gray-800 mb-4">Draft Articles</h2>
+                            
+                            <div class="mb-4 flex flex-col sm:flex-row gap-3">
+                                <div class="flex-1">
+                                    <input 
+                                        type="text" 
+                                        id="draftSearch"
+                                        placeholder="Search drafts..." 
+                                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                                    >
+                                </div>
+                                <select 
+                                    id="draftSort"
+                                    class="px-4 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:outline-none appearance-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20fill%3D%22none%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20stroke%3D%22%236b7280%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%20d%3D%22m6%208%204%204%204-4%22%2F%3E%3C%2Fsvg%3E')] bg-[length:1.5em_1.5em] bg-[right_0.5rem_center] bg-no-repeat"
+                                >
+                                    <option value="date-desc">Newest First</option>
+                                    <option value="date-asc">Oldest First</option>
+                                    <option value="title-asc">Title (A-Z)</option>
+                                    <option value="title-desc">Title (Z-A)</option>
+                                </select>
+                            </div>
+
+                            <div id="draftArticles" class="flex flex-col gap-6">
+                                @foreach($drafts as $article)
+                                    <div class="draft-article-item gap-2"
+                                         data-title="{{ strtolower($article->title) }}"
+                                         data-date="{{ $article->created_at->timestamp }}">
+                                        <x-draft-card :article="$article"/>
+                                    </div>
+                                @endforeach
+                            </div>
+                            
+                            <p id="noDraftResults" class="hidden text-gray-500 mt-4 text-center">No drafts found matching your search.</p>
+                        </section>
+                    @endif
+                </div>
+            </div>
         </div>
-    </div>
+    </section>
 </div>
 @endsection         
 <script>

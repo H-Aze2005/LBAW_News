@@ -16,6 +16,16 @@ class UserController extends Controller
 {
     public function show($id, RecentItemsService $recentItemsService)
     {
+
+        // Get recent items if viewing own profile
+        $recentArticles = [];
+        $recentProfiles = [];
+
+        if (auth()->check() && auth()->id() == $id) {
+            $recentArticles = $recentItemsService->getRecentArticles(auth()->id());
+            $recentProfiles = $recentItemsService->getRecentProfiles(auth()->id());
+        }
+
         $user = User::with([
             'articles' => function ($query) {
                 $query->orderBy('created_at', 'desc');
@@ -36,7 +46,12 @@ class UserController extends Controller
             $recentItemsService->addRecentProfile(auth()->id(), $user->id);
         }
 
-        return view('pages.users.show', compact('user', 'drafts', 'published', 'isFollowing'));
+        return view('pages.users.show', compact(
+            'user', 
+            'isFollowing',
+            'recentArticles',
+            'recentProfiles'
+        ));    
     }
     
     public function edit($id)
