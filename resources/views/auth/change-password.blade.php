@@ -1,23 +1,23 @@
 <div id="changePasswordModal" class="modal fixed inset-0 z-50 hidden bg-black bg-opacity-50 flex items-center justify-center">
-    <div class="w-full max-w-md bg-white dark:bg-gray-800 rounded-lg shadow-md p-8 relative">
-        <button class="absolute top-4 right-4 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300" onclick="toggleModal('changePasswordModal')">
+    <div class="w-full max-w-md bg-white rounded-lg shadow-md p-8 relative">
+        <button class="absolute top-4 right-4 text-gray-500 hover:text-gray-700" onclick="toggleModal('changePasswordModal')">
             &times;
         </button>
-        <h2 class="text-2xl font-bold text-gray-900 dark:text-gray-100 text-center mb-6">Change Password</h2>
+        <h2 class="text-2xl font-bold text-gray-900 text-center mb-6">Change Password</h2>
         
         <form id="change-password-form" class="space-y-4">
             @csrf
             <div id="password-message" class="hidden p-3 rounded text-sm"></div>
             
             <div>
-                <label for="current_password" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Current Password</label>
+                <label for="current_password" class="block text-sm font-medium text-gray-700">Current Password</label>
                 <div class="relative">
                     <input
                         id="current_password"
                         type="password"
                         name="current_password"
                         required
-                        class="mt-1 block w-full px-4 py-2 pr-10 border border-gray-300 dark:border-gray-700 rounded-md shadow-sm focus:ring-orange-500 focus:border-orange-500 dark:bg-gray-700 dark:text-gray-300"
+                        class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-orange-500 focus:border-orange-500 bg-white text-gray-900"
                     >
                     <button type="button" onclick="togglePasswordVisibility('current_password')" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 mt-0.5">
                         <svg id="current_password_eye_open" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -31,16 +31,17 @@
                 </div>
                 <span id="current-password-error" class="text-sm text-red-500 hidden"></span>
             </div>
-            
+
             <div>
-                <label for="new_password" class="block text-sm font-medium text-gray-700 dark:text-gray-300">New Password</label>
+                <label for="new_password" class="block text-sm font-medium text-gray-700">New Password</label>
                 <div class="relative">
                     <input
                         id="new_password"
                         type="password"
                         name="new_password"
                         required
-                        class="mt-1 block w-full px-4 py-2 pr-10 border border-gray-300 dark:border-gray-700 rounded-md shadow-sm focus:ring-orange-500 focus:border-orange-500 dark:bg-gray-700 dark:text-gray-300"
+                        minlength="8"
+                        class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-orange-500 focus:border-orange-500 bg-white text-gray-900"
                     >
                     <button type="button" onclick="togglePasswordVisibility('new_password')" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 mt-0.5">
                         <svg id="new_password_eye_open" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -54,16 +55,17 @@
                 </div>
                 <span id="new-password-error" class="text-sm text-red-500 hidden"></span>
             </div>
-            
+
             <div>
-                <label for="new_password_confirmation" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Confirm New Password</label>
+                <label for="new_password_confirmation" class="block text-sm font-medium text-gray-700">Confirm New Password</label>
                 <div class="relative">
                     <input
                         id="new_password_confirmation"
                         type="password"
                         name="new_password_confirmation"
                         required
-                        class="mt-1 block w-full px-4 py-2 pr-10 border border-gray-300 dark:border-gray-700 rounded-md shadow-sm focus:ring-orange-500 focus:border-orange-500 dark:bg-gray-700 dark:text-gray-300"
+                        minlength="8"
+                        class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-orange-500 focus:border-orange-500 bg-white text-gray-900"
                     >
                     <button type="button" onclick="togglePasswordVisibility('new_password_confirmation')" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 mt-0.5">
                         <svg id="new_password_confirmation_eye_open" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -82,7 +84,7 @@
                 <button
                     type="button"
                     onclick="toggleModal('changePasswordModal')"
-                    class="flex-1 px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-300 rounded-md hover:bg-gray-300 dark:hover:bg-gray-600 transition"
+                    class="flex-1 px-4 py-2 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300 transition"
                 >
                     Cancel
                 </button>
