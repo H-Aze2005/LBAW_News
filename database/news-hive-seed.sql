@@ -492,6 +492,71 @@ FOR EACH ROW
 EXECUTE FUNCTION trg_user_ban_behavior();
 
 
+--Function to insert comment notification
+CREATE OR REPLACE FUNCTION trg_notify_on_comment()
+RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+    article_author_id INT;
+    commenter_name TEXT;
+    article_title_text TEXT;
+    parent_comment_author_id INT;
+BEGIN
+    SELECT author_id, title INTO article_author_id, article_title_text
+    FROM article
+    WHERE id = NEW.article_id;
+    
+    SELECT name INTO commenter_name
+    FROM users
+    WHERE id = NEW.user_id;
+    
+    IF article_author_id IS NOT NULL 
+       AND article_author_id != NEW.user_id 
+       AND NEW.status = 'visible' THEN
+        
+        INSERT INTO notification (user_id, title, message, type, is_read, created_at)
+        VALUES (
+            article_author_id,
+            'New Comment',
+            commenter_name || ' commented on your article, "' || article_title_text || '"',
+            'comment',
+            FALSE,
+            now()
+        );
+    END IF;
+    
+    IF NEW.parent_comment_id IS NOT NULL THEN
+        SELECT user_id INTO parent_comment_author_id
+        FROM comment
+        WHERE id = NEW.parent_comment_id;
+        
+        IF parent_comment_author_id IS NOT NULL 
+           AND parent_comment_author_id != NEW.user_id 
+           AND parent_comment_author_id != article_author_id 
+           AND NEW.status = 'visible' THEN
+            
+            INSERT INTO notification (user_id, title, message, type, is_read, created_at)
+            VALUES (
+                parent_comment_author_id,
+                'Reply to Your Comment',
+                commenter_name || ' replied to your comment on "' || article_title_text || '"',
+                'comment',
+                FALSE,
+                now()
+            );
+        END IF;
+    END IF;
+    
+    RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_notify_on_comment ON comment;
+
+CREATE TRIGGER trg_notify_on_comment
+AFTER INSERT ON comment
+FOR EACH ROW
+EXECUTE FUNCTION trg_notify_on_comment();
+
 /*trigger para atualizar a reputação do user,quando o article da autoria dele recebe reações*/
 CREATE OR REPLACE FUNCTION trg_increase_reputation_on_reaction()
 RETURNS trigger LANGUAGE plpgsql AS $$
@@ -516,6 +581,17 @@ BEGIN
 
     IF reaction_type IN ('upvote', 'favorite') THEN
       delta := 1;
+
+      INSERT INTO notification (user_id, title, message, type, is_read, created_at)
+      VALUES (
+          article_author,
+          'New ' || reaction_type || ' on Your Article',
+          (SELECT username FROM users WHERE id = NEW.user_id) ||  ' liked your article!',
+          'like',
+          FALSE,
+          now()
+      );
+
     ELSIF reaction_type = 'downvote' THEN
       delta := -1;
     END IF;
@@ -745,53 +821,3 @@ VALUES
  (1, 2),  -- Alice is also contributor
  (2, 2);  -- Bob is contributor
 -- Charlie has no special roles (regular user)
-
-
-CREATE OR REPLACE FUNCTION trg_increase_reputation_on_reaction()
-RETURNS trigger LANGUAGE plpgsql AS $$
-DECLARE
-  article_author INT;
-  delta INT := 0;
-  reaction_type TEXT;
-BEGIN
-  reaction_type := COALESCE(NEW.type, OLD.type);
-
-  SELECT author_id INTO article_author
-  FROM "article"
-  WHERE id = COALESCE(NEW.article_id, OLD.article_id);
-
-  -- Ignore invalid cases or self-reaction
-  IF article_author IS NULL OR article_author = COALESCE(NEW.user_id, OLD.user_id) THEN
-    RETURN COALESCE(NEW, OLD);
-  END IF;
-
-  -- INSERT = apply reputation
-  IF TG_OP = 'INSERT' THEN
-
-    IF reaction_type IN ('upvote', 'favorite') THEN
-      delta := 1;
-    ELSIF reaction_type = 'downvote' THEN
-      delta := -1;
-    END IF;
-
-  -- DELETE = undo previous reputation
-  ELSIF TG_OP = 'DELETE' THEN
-
-    IF reaction_type IN ('upvote', 'favorite') THEN
-      delta := -1;  
-    ELSIF reaction_type = 'downvote' THEN
-      delta := 1;  
-    END IF;
-
-  END IF;
-
-  -- Apply change if non-zero
-  IF delta <> 0 THEN
-    UPDATE "users"
-    SET reputation = GREATEST(reputation + delta, 0)
-    WHERE id = article_author;
-  END IF;
-
-  RETURN COALESCE(NEW, OLD);
-END;
-$$;

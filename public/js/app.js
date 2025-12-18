@@ -671,60 +671,6 @@ function togglePasswordVisibility(fieldId) {
 }
 
 // Follow/Unfollow functionality on user profile pages
-document.addEventListener('DOMContentLoaded', function () {
-    const buttons = document.querySelectorAll('.followBtn');
-
-    buttons.forEach(button => {
-        button.addEventListener('click', async function (e) {
-            e.preventDefault();
-
-            const userId = this.dataset.userId;
-            let following = this.dataset.following === "1";
-
-            const url = `/users/${userId}/follow`;
-
-            try {
-                const response = await fetch(url, {
-                    method: following ? 'DELETE' : 'POST',
-                    headers: {
-                        "Content-Type": "application/json",
-                        "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').content
-                    },
-                    body: following ? null : JSON.stringify({ user_id: userId })
-                });
-            
-                const data = await response.json();
-            
-                if (data.success) {
-                    following = !following;
-                    this.dataset.following = following ? "1" : "0";
-                
-                    if (following) {
-                        this.textContent = "Unfollow";
-                        this.classList.remove('bg-orange-500', 'hover:bg-orange-600');
-                        this.classList.add('bg-red-500', 'hover:bg-red-600');
-                    } else {
-                        this.textContent = "Follow";
-                        this.classList.remove('bg-red-500', 'hover:bg-red-600');
-                        this.classList.add('bg-orange-500', 'hover:bg-orange-600');
-                    }
-                
-                    const followersElem = document.getElementById('followersCount');
-                    if (followersElem) {
-                        let currentCount = parseInt(followersElem.textContent);
-                        followersElem.textContent = following ? currentCount + 1 : currentCount - 1;
-                    }
-                
-                } else {
-                    alert(data.message || 'Something went wrong!');
-                }
-            } catch (err) {
-                console.error(err);
-                alert('Something went wrong!');
-            }
-        });
-    });
-});
 
 // Typewriter animation for homepage
 const texts = ['Welcome to News Hive', 'Trust us with your news'];

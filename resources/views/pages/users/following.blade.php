@@ -31,7 +31,7 @@
                              class="w-16 h-16 rounded-full object-cover">
                         <div class="flex-1 min-w-0">
                             <h3 class="font-semibold text-lg truncate">{{ $followedUser->name }}</h3>
-                            <p class="text-gray-600 text-sm truncate">@{{ $followedUser->username }}</p>
+                            <p class="text-gray-600 text-sm truncate">{{"@".$followedUser->username }}</p>
                         </div>
                     </div>
                     

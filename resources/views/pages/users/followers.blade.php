@@ -31,7 +31,7 @@
                              class="w-16 h-16 rounded-full object-cover">
                         <div class="flex-1 min-w-0">
                             <h3 class="font-semibold text-lg truncate">{{ $follower->name }}</h3>
-                            <p class="text-gray-600 text-sm truncate">@{{ $follower->username }}</p>
+                            <p class="text-gray-600 text-sm truncate">{{"@".$follower->username }}</p>
                         </div>
                     </div>
                     
@@ -45,7 +45,7 @@
                     </div>
                     
                     <a href="{{ route('users.show', $follower->id) }}" 
-                       class="block w-full text-center bg-orange-500 text-white px-4 py-2 rounded-lg hover:bg-orange-600 transition">
+                       class="block w-full text-center bg-orange-500 text-white px-4 py-2 rounded-lg hover:bg-orange-600">
                         View Profile
                     </a>
                 </div>
