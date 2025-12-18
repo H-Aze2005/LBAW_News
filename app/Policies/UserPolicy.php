@@ -19,16 +19,16 @@ class UserPolicy
 
     public function create(User $user): bool
     {
-        return Auth::check();
+        return true;
     }
 
-    public function update(User $user): bool
+    public function update(User $authUser, User $targetUser): bool
     {
-        return auth()->id() === $user->id;
+        return $authUser->id === $targetUser->id || $authUser->isAdmin();
     }
 
-    public function delete(User $user): bool
+    public function delete(User $authUser, User $targetUser): bool
     {
-        return auth()->id() === $user->id; // is admin needed
+        return $authUser->id === $targetUser->id || $authUser->isAdmin();
     }
 }

@@ -46,18 +46,31 @@
                     Deleted
                 </span>
             @else
+
+
             @if($user->status === 'active')
                 @if(!$user->isAdmin())
                     <button onclick="blockUser({{ $user->id }})" 
                             class="px-3 py-1 text-xs font-medium text-white bg-red-600 rounded-lg hover:bg-red-700">
                         Block
                     </button>
+
+                    <button onclick="deleteUser({{ $user->id }})" 
+                        class="px-3 py-1 text-xs font-medium text-white bg-gray-600 rounded-lg hover:bg-gray-700">
+                    Delete
+                    </button>
+
+                   
                 @endif
             @elseif($user->status === 'blocked')
                 <button onclick="unblockUser({{ $user->id }})" 
                         class="px-3 py-1 text-xs font-medium text-white bg-green-600 rounded-lg hover:bg-green-700">
                     Unblock
                 </button>
+                <button onclick="deleteUser({{ $user->id }})" 
+                        class="px-3 py-1 text-xs font-medium text-white bg-gray-600 rounded-lg hover:bg-gray-700">
+                    Delete
+                    </button>
             @endif
 
             @if(!$user->isAdmin())

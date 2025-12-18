@@ -16,7 +16,7 @@ class ArticleController extends Controller
 {
     public function create()
     {
-        Gate::authorize('create-article', Auth::user()->id);
+        Gate::authorize('create-article');
 
         $tags = Tag::all();
 

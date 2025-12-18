@@ -240,6 +240,23 @@ class AdminController extends Controller
     }
 
     /**
+     * Soft-Delete a user.
+     */
+    public function deleteUser(Request $request, $id)
+    {
+        $this->ensureAdmin();
+        
+        $user = User::findOrFail($id);
+
+        DB::select('SELECT soft_delete_user(?)', [$id]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'User deleted successfully',
+        ]);
+    }
+
+    /**
      * Promote a user to admin role.
      */
     public function promoteToAdmin(Request $request, $id)
