@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth; // ADD THIS
 use App\Models\Article;
 use App\Models\Tag;
 use App\Services\RecentTagsService;
@@ -13,7 +14,9 @@ class HomeController extends Controller
     public function index(Request $request, RecentTagsService $recentTagsService, RecentItemsService $recentItemsService)
     {
         $type = $request->get('type', 'trending');
-        $selectedTag = $request->get('tag'); // Get the selected tag from the request
+        $selectedTag = $request->get('tag');
+        $favourites = $request->get('favourites'); 
+        
         $tagLimit = 10;
 
         try {
@@ -42,11 +45,20 @@ class HomeController extends Controller
                 }
             }
 
-            // Get articles (filter by tag if provided)
+            // Get articles base query
             $query = Article::with(['author', 'coverImage', 'tags'])
                 ->where('status', 'published');
 
-            if ($selectedTag) {
+            // Favourites filter
+            if ($favourites && auth()->check()) {
+                $followedTagIds = Auth::user()->followedTags->pluck('id');
+                $query->whereHas('tags', function($q) use ($followedTagIds) {
+                    $q->whereIn('tag.id', $followedTagIds);
+                });
+            }
+            
+            // Single tag filter (only if not favourites)
+            elseif ($selectedTag) {
                 $query->whereHas('tags', function ($q) use ($selectedTag) {
                     $q->where('name', $selectedTag);
                 });
@@ -54,10 +66,8 @@ class HomeController extends Controller
 
             // Apply sorting
             if ($type === 'top') {
-                // Sort by view count (popularity)
                 $filteredArticles = $query->orderBy('view_count', 'DESC')->get();
             } elseif ($type === 'recent') {
-                // Sort by publish date (most recent first)
                 $filteredArticles = $query->orderBy('publish_date', 'DESC')->get();
             } else {
                 // Default: Sort by trending (score/time ratio)
@@ -76,8 +86,6 @@ class HomeController extends Controller
                     return $score / $hoursAgo;
                 });
             }
-
-            // Pass recentTags to view (MODIFIED)
             return view('pages.home', compact('type', 'allTags', 'filteredArticles', 'recentTags', 'recentArticles', 'recentProfiles'));
         } catch (\Exception $e) {
             \Log::error('Error loading home page: ' . $e->getMessage());
