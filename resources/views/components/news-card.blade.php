@@ -66,7 +66,7 @@
                     class="block w-full mt-2 hover:text-orange-600 transition-colors"
                 >
                     <h3 class="text-lg font-semibold">{{ $article->title }}</h3>
-
+                
 
                 {{-- Content Preview --}}
                 @if(!$compact)
@@ -141,6 +141,7 @@
                 </button>
             </div>
             <div class="flex items-center gap-3 pr-4 pb-4">
+                {{-- Comments --}}
                 <a
                     href="{{ route('articles.show', $article->id) }}"
                     class="flex items-center gap-1 hover:text-orange-600 transition-colors"
@@ -150,7 +151,8 @@
                     </svg>
                     <span>{{ $article->comments->count() }}</span>
                 </a>
-
+            
+                {{-- Favorite --}}
                 <button
                     class="h-auto p-1 {{ $isFavorited ? 'text-orange-600' : 'text-gray-500' }} {{ $currentUser ? '' : 'opacity-50 cursor-not-allowed' }}"
                     {{ $currentUser ? '' : 'disabled' }}
@@ -160,7 +162,8 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
                     </svg>
                 </button>
-
+            
+                {{-- Share --}}
                 <button 
                     class="h-auto p-1 text-gray-500 share-button"
                     data-article-id="{{ $article->id }}"
@@ -170,7 +173,34 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
                     </svg>
                 </button>
-            </div>
+            
+                {{-- Edit --}}
+                @can('update', $article)
+                    <a href="{{ route('articles.edit', $article->id) }}" 
+                       class="h-auto p-1 text-gray-500 hover:text-orange-600 transition-colors"
+                       title="Edit">
+                        <p>
+                            Edit
+                        </p>
+                    </a>
+                @endcan
+            
+                {{-- Delete --}}
+                @can('delete', $article)
+                    <form action="{{ route('articles.destroy', $article->id) }}" 
+                          method="POST" 
+                          onsubmit="return confirm('Delete this article?')" 
+                          class="inline m-0">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" 
+                                class="h-auto p-1 text-gray-500 hover:text-red-600 transition-colors"
+                                title="Delete">
+                            <p>Delete</p>
+                        </button>
+                    </form>
+                @endcan
+            </div>            
         </div>
 
         {{-- Share Modal --}}

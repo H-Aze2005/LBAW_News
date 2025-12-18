@@ -208,6 +208,23 @@
                 Create Article
             </button>
         </div>
+
+        {{-- Status --}}
+        <div>
+            <label for="status" class="block font-medium mb-1">Status</label>
+            <select id="status" name="status" class="w-full border border-gray-300 rounded-md p-2 focus:ring-2 focus:ring-blue-500">
+                <option value="draft" {{ old('status') === 'draft' ? 'selected' : '' }}>Draft</option>
+                <option value="published" {{ old('status') === 'published' ? 'selected' : '' }}>Published</option>
+            </select>
+            @error('status')
+                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+            @enderror
+        </div>
+
+        <button type="submit" 
+                class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700">
+            Commit
+        </button>
     </form>
 </div>
 

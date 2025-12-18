@@ -21,11 +21,22 @@ class ArticlePolicy
 
     public function update(User $authUser, Article $targetArticle): bool
     {
-        return $authUser->id === $targetArticle->author_id || $authUser->isAdmin();
+        return $authUser->id === $targetArticle->author_id;
     }
 
-    public function delete(User $authUser, User $targetArticle): bool
+    public function delete(User $user, Article $article): bool
     {
-        return $authUser->id === $targetArticle->author_id || $authUser->isAdmin();
+        if ($user->isAdmin()) {
+            return true;
+        }
+    
+        if ($user->id !== $article->author_id) {
+            return false;
+        }
+    
+        $hasReactions = $article->reactions()->count() > 0;
+        $hasComments = $article->comments()->where('status', '!=', 'deleted')->count() > 0;
+        
+        return !$hasReactions && !$hasComments;
     }
 }

@@ -50,6 +50,7 @@ class CommentController extends Controller
     {
         $comment = Comment::findOrFail($id);  
         Gate::authorize('delete-comment', $comment);
+
         $comment->update(['status' => 'deleted']);
     
         return response()->json(['success' => true]);

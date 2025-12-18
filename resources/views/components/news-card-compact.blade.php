@@ -53,12 +53,14 @@
                 </a>
                 
                 {{-- Edit & Delete --}}
-                @if(auth()->check() && auth()->id() === $article->author_id)
-                    <div class="flex items-center gap-2 text-sm text-gray-600">
+                <div class="flex items-center gap-2 text-sm text-gray-600">
+                    @if(auth()->check() && auth()->id() === $article->author_id)
                         <a href="{{ route('articles.edit', $article->id) }}" class="hover:text-orange-600">
                             Edit
                         </a>
-                        <span class="text-gray-400">•</span>
+                    @endif
+                    
+                    @can('delete', $article)
                         <form action="{{ route('articles.destroy', $article->id) }}" method="POST" onsubmit="return confirm('Delete this article?')" class="inline m-0">
                             @csrf
                             @method('DELETE')
@@ -66,8 +68,9 @@
                                 Delete
                             </button>
                         </form>
-                    </div>
-                @endif
+                        
+                    @endcan   
+                </div>
             </div>
 
             {{-- Tags --}}
