@@ -548,6 +548,185 @@ setupFieldAvailabilityCheck(
     5
 );
 
+// Setup email check for register modal
+setupFieldAvailabilityCheck(
+    'register-email',
+    'registerEmailAvailability',
+    '#registerModal button[type="submit"]',
+    '/api/check-email',
+    'email',
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+    'Invalid email format',
+    5
+);
+
+// Change Password Modal Logic
+document.addEventListener('DOMContentLoaded', function() {
+    const changePasswordBtn = document.getElementById('change-password-btn');
+    const changePasswordModal = document.getElementById('changePasswordModal');
+    const changePasswordForm = document.getElementById('change-password-form');
+    const passwordMessage = document.getElementById('password-message');
+
+    if (changePasswordBtn) {
+        changePasswordBtn.addEventListener('click', function() {
+            toggleModal('changePasswordModal');
+            // Hide user dropdown menu
+            const userMenuDropdown = document.getElementById('user-menu-dropdown');
+            if (userMenuDropdown) {
+                userMenuDropdown.classList.add('hidden');
+            }
+        });
+    }
+
+    if (changePasswordForm) {
+        changePasswordForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            clearErrors();
+
+            // Client-side validation
+            const newPassword = document.getElementById('new_password').value;
+            const confirmPassword = document.getElementById('new_password_confirmation').value;
+
+            let hasError = false;
+
+            // Check if passwords match
+            if (newPassword !== confirmPassword) {
+                document.getElementById('confirm-password-error').textContent = 'Passwords do not match';
+                document.getElementById('confirm-password-error').classList.remove('hidden');
+                hasError = true;
+            }
+
+            if (hasError) {
+                return;
+            }
+
+            const formData = new FormData(this);
+
+            fetch('/password/change', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showMessage(data.message, 'success');
+                    setTimeout(() => {
+                        toggleModal('changePasswordModal');
+                        changePasswordForm.reset();
+                        clearErrors();
+                    }, 2000);
+                } else {
+                    // Show specific error message
+                    if (data.message && data.message.includes('Current password')) {
+                        document.getElementById('current-password-error').textContent = 'Current password is incorrect';
+                        document.getElementById('current-password-error').classList.remove('hidden');
+                    } else {
+                        showMessage(data.message || 'An error occurred', 'error');
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showMessage('An error occurred. Please try again.', 'error');
+            });
+        });
+    }
+
+    function showMessage(message, type) {
+        passwordMessage.textContent = message;
+        passwordMessage.classList.remove('hidden', 'bg-green-100', 'text-green-700', 'bg-red-100', 'text-red-700');
+        
+        if (type === 'success') {
+            passwordMessage.classList.add('bg-green-100', 'text-green-700');
+        } else {
+            passwordMessage.classList.add('bg-red-100', 'text-red-700');
+        }
+    }
+
+    function clearErrors() {
+        document.getElementById('current-password-error').classList.add('hidden');
+        document.getElementById('new-password-error').classList.add('hidden');
+        document.getElementById('confirm-password-error').classList.add('hidden');
+        passwordMessage.classList.add('hidden');
+    }
+});
+
+function togglePasswordVisibility(fieldId) {
+    const field = document.getElementById(fieldId);
+    const eyeOpen = document.getElementById(fieldId + '_eye_open');
+    const eyeClosed = document.getElementById(fieldId + '_eye_closed');
+    
+    if (field.type === 'password') {
+        field.type = 'text';
+        eyeOpen.classList.add('hidden');
+        eyeClosed.classList.remove('hidden');
+    } else {
+        field.type = 'password';
+        eyeOpen.classList.remove('hidden');
+        eyeClosed.classList.add('hidden');
+    }
+}
+
+// Follow/Unfollow functionality on user profile pages
+document.addEventListener('DOMContentLoaded', function () {
+    const buttons = document.querySelectorAll('.followBtn');
+
+    buttons.forEach(button => {
+        button.addEventListener('click', async function (e) {
+            e.preventDefault();
+
+            const userId = this.dataset.userId;
+            let following = this.dataset.following === "1";
+
+            const url = `/users/${userId}/follow`;
+
+            try {
+                const response = await fetch(url, {
+                    method: following ? 'DELETE' : 'POST',
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').content
+                    },
+                    body: following ? null : JSON.stringify({ user_id: userId })
+                });
+            
+                const data = await response.json();
+            
+                if (data.success) {
+                    following = !following;
+                    this.dataset.following = following ? "1" : "0";
+                
+                    if (following) {
+                        this.textContent = "Unfollow";
+                        this.classList.remove('bg-orange-500', 'hover:bg-orange-600');
+                        this.classList.add('bg-red-500', 'hover:bg-red-600');
+                    } else {
+                        this.textContent = "Follow";
+                        this.classList.remove('bg-red-500', 'hover:bg-red-600');
+                        this.classList.add('bg-orange-500', 'hover:bg-orange-600');
+                    }
+                
+                    const followersElem = document.getElementById('followersCount');
+                    if (followersElem) {
+                        let currentCount = parseInt(followersElem.textContent);
+                        followersElem.textContent = following ? currentCount + 1 : currentCount - 1;
+                    }
+                
+                } else {
+                    alert(data.message || 'Something went wrong!');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Something went wrong!');
+            }
+        });
+    });
+});
+
+// Typewriter animation for homepage
 const texts = ['Welcome to News Hive', 'Trust us with your news'];
 let textIndex = 0;
 let charIndex = 0;

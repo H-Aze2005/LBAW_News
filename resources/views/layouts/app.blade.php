@@ -34,6 +34,8 @@
         @include('auth.login')
         @include('auth.register')
         @include('auth.setup-username')
+        @include('auth.forgot-password')
+        @include('auth.change-password')
     </head>
     <body class="min-h-screen flex flex-col">
         <header class="bg-white border-b border-gray-200 z-40">
@@ -68,6 +70,19 @@
                             </svg>
                             <span class="hidden xl:inline">Recent</span>
                         </a>
+
+                        @auth
+                        <a href="{{ route('tags.propose.form') }}"
+                           class="flex items-center space-x-2 text-gray-700 hover:text-gray-900 transition-colors {{ request()->routeIs('tags.propose.form') ? 'text-gray-900 font-medium' : '' }}"
+                           title="Propose Topic">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M12 4v16m8-8H4"/>
+                            </svg>
+                        
+                            <span class="hidden xl:inline">Propose Topic</span>
+                        </a>
+                        @endauth
 
                         <a href="{{ route('aboutUs') }}"
                         class="flex items-center space-x-2 text-gray-700 hover:text-gray-900 transition-colors {{ request()->routeIs('about') ? 'text-gray-900 font-medium' : '' }}"
@@ -154,6 +169,14 @@
                                             <span>My Profile</span>
                                         </a>
 
+                                        <!-- Change Password -->
+                                        <button id="change-password-btn" class="flex items-center space-x-3 px-4 py-2 text-gray-700 hover:bg-gray-100 transition-colors w-full text-left">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+                                            </svg>
+                                            <span>Change Password</span>
+                                        </button>
+
                                         @if(Auth::user()->isAdmin())
                                             <div class="border-t border-gray-200 my-1"></div>
                                             <div class="px-3 py-1 text-xs font-semibold text-gray-500 uppercase tracking-wider">Admin</div>
@@ -172,6 +195,15 @@
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
                                                 </svg>
                                                 <span>Reports</span>
+                                            </a>
+                                            <!-- Admin Topics -->
+                                            <a href="{{ route('admin.topics') }}"
+                                               class="flex items-center space-x-3 px-4 py-2 text-gray-700 hover:bg-gray-100 transition-colors">
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                          d="M9 12h6m-6 4h6M7 8h10M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H9l-2 2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                                </svg>
+                                                <span>Topics</span>
                                             </a>
                                         @endif
 

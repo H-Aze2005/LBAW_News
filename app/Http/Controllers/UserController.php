@@ -10,9 +10,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Hash;
+use App\Mail\PasswordResetMail;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use App\Services\RecentItemsService;
-
 
 class UserController extends Controller
 {
@@ -285,6 +288,63 @@ class UserController extends Controller
         ->paginate(15);
         
         return view('pages.users.favorites', compact('user', 'favoritedArticles', 'favoritedComments'));
+    }
+
+    public function sendPasswordReset(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email|exists:users,email'
+        ], [
+            'email.exists' => 'No account found with this email address.'
+        ]);
+
+        $user = User::where('email', $request->email)->first();
+
+        // Generate random temporary password
+        $temporaryPassword = Str::random(12);
+
+        // Update user password
+        $user->password = Hash::make($temporaryPassword);
+        $user->save();
+
+        // Send email with temporary password
+        try {
+            Mail::to($user->email)->send(new PasswordResetMail($user, $temporaryPassword));
+
+            return redirect()->back()->with('success', 'A temporary password has been sent to your email address.');
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Failed to send email. Please try again later.');
+        }
+    }
+
+    public function changePassword(Request $request)
+    {
+        $request->validate([
+            'current_password' => 'required',
+            'new_password' => 'required|confirmed',
+        ], [
+            'new_password.confirmed' => 'The new password confirmation does not match.',
+            'new_password.min' => 'The new password must be at least 6 characters.',
+        ]);
+
+        $user = Auth::user();
+
+        // Check if current password is correct
+        if (!Hash::check($request->current_password, $user->password)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Current password is incorrect.'
+            ], 422);
+        }
+
+        // Update password
+        $user->password = Hash::make($request->new_password);
+        $user->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Password changed successfully!'
+        ]);
     }
     
 }

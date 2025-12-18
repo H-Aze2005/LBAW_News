@@ -45,7 +45,7 @@
                     <input type="checkbox" id="remember" name="remember" value="1" @checked(old('remember')) class="rounded border-gray-300 text-orange-500 focus:ring-orange-500">
                     <span class="ml-2">Remember me</span>
                 </label>
-                <a href="#" class="text-sm text-orange-500 hover:underline">Forgot password?</a>
+                <a href="#" onclick="event.preventDefault(); toggleModal('loginModal'); toggleModal('forgotPasswordModal');" class="text-sm text-orange-500 hover:underline">Forgot password?</a>
             </div>
 
             <button type="submit" class="w-full py-2 px-4 bg-black text-white font-medium rounded-md hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500">

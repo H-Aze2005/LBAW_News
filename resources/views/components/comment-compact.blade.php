@@ -1,4 +1,30 @@
 @props(['comment', 'currentUser' => null, 'storeRoute'])
+@php
+    $userUpvote = auth()->check()
+        ? $comment->reactions
+            ->where('user_id', auth()->id())
+            ->where('type', 'upvote')
+            ->isNotEmpty()
+        : false;
+
+    $userDownvote = auth()->check()
+        ? $comment->reactions
+            ->where('user_id', auth()->id())
+            ->where('type', 'downvote')
+            ->isNotEmpty()
+        : false;
+
+    $userFavorite = auth()->check()
+        ? $comment->reactions
+            ->where('user_id', auth()->id())
+            ->where('type', 'favorite')
+            ->isNotEmpty()
+        : false;
+@endphp
+
+
+
+
 
 @if($comment)
 <div class="mb-4 border-l pl-4 comment-container" 
@@ -10,13 +36,47 @@
         <p class="font-semibold">{{ $comment->user->name }}</p>
         <p class="comment-text" data-id="{{ $comment->id }}">{{ $comment->displayContent() }}</p>
 
-        {{-- Reactions --}}
-        <div class="flex items-center gap-2 mt-1">
-            <button class="comment-react" data-id="{{ $comment->id }}" data-type="upvote">▲</button>
-            <span class="comment-score">{{ $comment->score() }}</span>
-            <button class="comment-react" data-id="{{ $comment->id }}" data-type="downvote">▼</button>
-            <button class="comment-react" data-id="{{ $comment->id }}" data-type="favorite">★</button>
-        </div>
+    {{-- Reactions --}}
+    <div class="flex items-center gap-2 mt-2">
+        
+        {{-- Upvote --}}
+        <button class="comment-react px-3 py-1 rounded-lg border transition
+            {{ $userUpvote
+                ? 'bg-green-200 border-green-300'
+                : 'bg-gray-100 border-gray-200 hover:bg-green-100'
+            }}"
+            data-id="{{ $comment->id }}"
+            data-type="upvote"
+        >▲</button>
+            
+        {{-- Score --}}
+        <span class="comment-score font-medium text-sm text-gray-700">
+            {{ $comment->score() }}
+        </span>
+
+        {{-- Downvote --}}
+        <button class="comment-react px-3 py-1 rounded-lg border transition
+            {{ $userDownvote
+                ? 'bg-red-200 border-red-300'
+                : 'bg-gray-100 border-gray-200 hover:bg-red-100'
+            }}"
+            data-id="{{ $comment->id }}"
+            data-type="downvote"
+        >▼</button>
+            
+        {{-- Favorite --}}
+        <button class="comment-react px-3 py-1 rounded-lg border transition
+            {{ $userFavorite
+                ? 'bg-yellow-300 border-yellow-400'
+                : 'bg-gray-100 border-gray-200 hover:bg-yellow-100'
+            }}"
+            data-id="{{ $comment->id }}"
+            data-type="favorite"
+        >★</button>
+    
+    </div>
+
+
 
         {{-- Edit box for author --}}
         @if($currentUser && $currentUser->id === $comment->user_id)

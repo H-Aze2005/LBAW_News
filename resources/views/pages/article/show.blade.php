@@ -75,16 +75,18 @@
             </div>
             @endif
 
-            {{-- Tags --}}
+        {{-- Tags --}}
+        <div class="flex flex-wrap gap-2 pl-3">
             @foreach($article->tags as $tag)
                 @php
                     $isFollowed = in_array($tag->id, $followedTagIds);
                 @endphp
+
                 <button
                     type="button"
                     class="tag-btn px-3 py-1 rounded-full transition
                         {{ $isFollowed
-                            ? 'bg-black text-white'
+                            ? 'bg-orange-100 text-orange-700 border border-orange-300'
                             : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
                         }}"
                     data-tag-id="{{ $tag->id }}"
@@ -92,8 +94,8 @@
                 >
                     {{ $tag->name }}
                 </button>
-            
             @endforeach
+        </div>
 
         {{-- Content --}}
         <section class="p-6 prose prose-lg text-gray-700">
@@ -294,11 +296,11 @@ document.addEventListener('DOMContentLoaded', function () {
                 this.dataset.followed = isFollowed ? '0' : '1';
 
                 if (isFollowed) {
-                    this.classList.remove('bg-black', 'text-white');
+                    this.classList.remove('bg-orange-100', 'text-orange-700', 'border', 'border-orange-300');
                     this.classList.add('bg-gray-200', 'text-gray-700', 'hover:bg-gray-300');
                 } else {
                     this.classList.remove('bg-gray-200', 'text-gray-700', 'hover:bg-gray-300');
-                    this.classList.add('bg-black', 'text-white');
+                    this.classList.add('bg-orange-100', 'text-orange-700', 'border', 'border-orange-300');
                 }
             })
             .catch(console.error);
@@ -343,7 +345,13 @@ document.addEventListener('DOMContentLoaded', function () {
     [upvoteBtn, downvoteBtn, favoriteBtn].forEach(btn => {
         if(btn) btn.addEventListener('click', () => sendArticleReaction(btn));
     });
-
+    function resetVoteStyles(btn) {
+        btn.classList.remove(
+            'bg-green-200', 'border-green-300',
+            'bg-red-200', 'border-red-300'
+        );
+        btn.classList.add('bg-gray-100', 'border-gray-200');
+    }
 
     // --- COMMENT REACTIONS
     document.querySelectorAll(".comment-react").forEach(btn => {
@@ -369,12 +377,44 @@ document.addEventListener('DOMContentLoaded', function () {
             })
             .then(res => res.json())
             .then(data => {
-                if(type==='favorite'){
+                if(type === 'favorite'){
                     btn.classList.toggle('bg-yellow-300');
                     btn.classList.toggle('bg-gray-100');
-                } else if(data.score!==undefined){
+                    return;
+                }
+            
+                // --- UPDATE SCORE
+                if(data.score !== undefined){
                     const scoreEl = container.querySelector('.comment-score');
                     if(scoreEl) scoreEl.innerText = data.score;
+                }
+            
+                // --- VISUAL STATE (UP / DOWN)
+                const upvoteBtn = container.querySelector('.comment-react[data-type="upvote"]');
+                const downvoteBtn = container.querySelector('.comment-react[data-type="downvote"]');
+
+                const wasActive =
+                    (type === 'upvote' && upvoteBtn.classList.contains('bg-green-200')) ||
+                    (type === 'downvote' && downvoteBtn.classList.contains('bg-red-200'));
+
+                if (wasActive) {
+                    resetVoteStyles(upvoteBtn);
+                    resetVoteStyles(downvoteBtn);
+                    return;
+                }
+
+                if (type === 'upvote') {
+                    resetVoteStyles(downvoteBtn);
+                
+                    upvoteBtn.classList.remove('bg-gray-100', 'border-gray-200');
+                    upvoteBtn.classList.add('bg-green-200', 'border-green-300');
+                }
+
+                if (type === 'downvote') {
+                    resetVoteStyles(upvoteBtn);
+                
+                    downvoteBtn.classList.remove('bg-gray-100', 'border-gray-200');
+                    downvoteBtn.classList.add('bg-red-200', 'border-red-300');
                 }
             })
             .catch(err => console.error(err));

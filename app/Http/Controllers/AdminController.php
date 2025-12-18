@@ -5,8 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Models\Article;
 use App\Models\Role;
+use App\Mail\AccountBlockedMail;
+use App\Mail\AdminPromotionMail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 
 class AdminController extends Controller
 {
@@ -209,6 +212,9 @@ class AdminController extends Controller
         $user->status = 'blocked';
         $user->save();
 
+        // Send email notification
+        Mail::to($user->email)->send(new AccountBlockedMail($user));
+
         return response()->json([
             'success' => true,
             'message' => 'User blocked successfully',
@@ -252,6 +258,9 @@ class AdminController extends Controller
         }
         
         $user->roles()->attach($adminRole->id);
+        
+        // Send email notification
+        Mail::to($user->email)->send(new AdminPromotionMail($user));
         
         return response()->json([
             'success' => true,

@@ -12,6 +12,7 @@ use App\Http\Controllers\NewsCardController;
 use App\Http\Controllers\NewsCardCompactController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\SearchController;
+use App\Http\Controllers\TopicProposalController;
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -53,8 +54,9 @@ Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->nam
 
 // Tags
 Route::get('/tags', [TagController::class, 'index'])->name('tags.index');
-Route::get('/tags/{tag}', [TagController::class, 'show'])->name('tags.show');
+Route::get('/tags/propose', [TagController::class, 'create'])->name('tags.propose.form')->middleware('auth');
 Route::post('/tags/propose', [TagController::class, 'propose'])->name('tags.propose')->middleware('auth');
+Route::get('/tags/{tag}', [TagController::class, 'show'])->name('tags.show');
 Route::post('/tags/{tag}/follow', [TagController::class, 'follow'])->name('tags.follow')->middleware('auth');
 Route::delete('/tags/{tag}/follow', [TagController::class, 'unfollow'])->name('tags.unfollow')->middleware('auth');
 
@@ -66,6 +68,21 @@ Route::middleware('auth')->group(function () {
     Route::post('/comments/{comment}/reactions', [ReactionController::class, 'storeCommentReaction'])->name('comment-reactions.store');
     Route::post('/comments/{comment}/reactions/favorite', [ReactionController::class, 'favoriteComment'])->name('comment-reactions.favorite');
     Route::post('/comments/{comment}/reactions/unfavorite', [ReactionController::class, 'unfavoriteComment'])->name('comment-reactions.unfavorite');
+});
+
+// Topic Proposals
+Route::middleware(['auth'])->group(function () {
+    Route::get('/admin/topics', [TopicProposalController::class, 'index'])
+        ->name('admin.topics');
+
+    Route::put('/topics/{id}/approve', [TopicProposalController::class, 'approve'])
+        ->name('topics.approve');
+
+    Route::put('/topics/{id}/reject', [TopicProposalController::class, 'reject'])
+        ->name('topics.reject');
+
+    Route::delete('/tags/{id}', [TopicProposalController::class, 'deleteTag'])
+        ->name('admin.tags.delete');
 });
 
 
@@ -111,6 +128,8 @@ Route::post('/login', [LoginController::class, 'login'])->middleware('guest');
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout')->middleware('auth');
 Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register')->middleware('guest');
 Route::post('/register', [RegisterController::class, 'register'])->middleware('guest');
+Route::post('/password/reset', [UserController::class, 'sendPasswordReset'])->name('password.reset')->middleware('guest');
+Route::post('/password/change', [UserController::class, 'changePassword'])->name('password.change')->middleware('auth');
 
 // Google Auth
 Route::controller(GoogleController::class)->group(function () {
