@@ -25,11 +25,12 @@ class ReportPolicy
 
     public function delete(User $user): bool
     {
-        return ((auth()->id() === $user->id) || auth()->user()->isAdmin());
+        return $user->isAdmin();
     }
 
     public function update(User $user): bool
     {
-        return auth()->user()->isAdmin();
+        return $user->isAdmin();
     }
+    
 }
