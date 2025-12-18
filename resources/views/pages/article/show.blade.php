@@ -247,6 +247,8 @@
 </div>
 @endsection
 
+
+
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
@@ -393,7 +395,6 @@ document.addEventListener('DOMContentLoaded', function () {
                     downBtn.classList.toggle('text-red-500');
                     downBtn.classList.toggle('text-gray-400');
                 }
-
             })
             .catch(console.error);
         });

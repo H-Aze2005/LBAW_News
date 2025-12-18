@@ -25,12 +25,14 @@ class CommentPolicy
         if ($user->isAdmin()) {
             return true;
         }
-
     
         if ($user->id !== $comment->user_id) {
             return false;
         }
-
-        return $comment->reactions()->count() === 0;
+    
+        $hasReactions = $comment->reactions()->count() > 0;
+        $hasReplies = Comment::where('parent_comment_id', $comment->id)->count() > 0;
+        
+        return !$hasReactions && !$hasReplies;
     }
 }

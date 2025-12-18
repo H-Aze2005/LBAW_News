@@ -121,7 +121,9 @@
 
         @if($currentUser && $comment->status === 'visible' && $currentUser->id === $comment->user_id)
             <button class="text-sm text-yellow-600 edit-button" data-id="{{ $comment->id }}">Edit</button>
-            <button class="text-sm text-red-600 delete-button" data-id="{{ $comment->id }}">Delete</button>
+            @can('delete', $comment)
+                <button class="text-sm text-red-600 delete-button" data-id="{{ $comment->id }}">Delete</button>
+            @endcan
         @endif
     </div>
 
