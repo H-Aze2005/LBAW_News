@@ -24,11 +24,15 @@ class UserPolicy
 
     public function update(User $authUser, User $targetUser): bool
     {
-        return $authUser->id === $targetUser->id || $authUser->isAdmin();
+        return $authUser->id === $targetUser->id;
     }
 
     public function delete(User $authUser, User $targetUser): bool
     {
-        return $authUser->id === $targetUser->id || $authUser->isAdmin();
+        if ($authUser->isAdmin()) {
+            return true;
+        }
+
+        return $authUser->id === $targetUser->id;
     }
 }

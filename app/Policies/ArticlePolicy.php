@@ -21,7 +21,7 @@ class ArticlePolicy
 
     public function update(User $authUser, Article $targetArticle): bool
     {
-        return $authUser->id === $targetArticle->author_id || $authUser->isAdmin();
+        return $authUser->id === $targetArticle->author_id;
     }
 
     public function delete(User $user, Article $article): bool
