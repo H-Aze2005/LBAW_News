@@ -108,6 +108,8 @@ Route::middleware(['auth'])->prefix('admin')->group(function () {
     Route::post('/users/{user}/block', [AdminController::class, 'blockUser'])->name('admin.users.block');
     Route::post('/users/{user}/unblock', [AdminController::class, 'unblockUser'])->name('admin.users.unblock');
     Route::post('/users/{user}/promote-admin', [AdminController::class, 'promoteToAdmin'])->name('admin.users.promote');
+
+    Route::put('/users/{user}/delete', [AdminController::class, 'deleteUser'])->name('admin.users.delete');
     Route::get('/users/stats', [AdminController::class, 'userStats'])->name('admin.users.stats');
 });
 

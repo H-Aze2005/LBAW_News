@@ -19,13 +19,13 @@ class ArticlePolicy
         return Auth::check();
     }
 
-    public function update(User $user, Article $article): bool
+    public function update(User $authUser, Article $targetArticle): bool
     {
-        return ((auth()->id() === $user->id) || auth()->user()->isAdmin());
+        return $authUser->id === $targetArticle->author_id || $authUser->isAdmin();
     }
 
-    public function delete(User $user, Article $article): bool
+    public function delete(User $authUser, User $targetArticle): bool
     {
-        return ((auth()->id() === $user->id) || auth()->user()->isAdmin());
+        return $authUser->id === $targetArticle->author_id || $authUser->isAdmin();
     }
 }
