@@ -78,7 +78,7 @@
             </div>
 
             {{-- Tags --}}
-            <div class="flex gap-2 mb-2 flex-wrap">
+            <div class="flex gap-2 mb-2 ml-4 flex-wrap">
                 @foreach($article->tags as $tag)
                     @php
                         $isFollowed = in_array($tag->id, $followedTagIds);
