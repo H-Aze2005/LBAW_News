@@ -15,8 +15,33 @@ function closeShareModal(viewType, articleId) {
 }
 
 function copyToClipboard(link) {
+    // Get the article ID and view type from the button that triggered this
+    const activeModal = document.querySelector('[id^="share-modal-"]:not(.hidden)');
+    let articleId, viewType;
+    
+    if (activeModal) {
+        const modalId = activeModal.id;
+        const parts = modalId.split('-');
+        viewType = parts[2]; // 'full' or 'compact'
+        articleId = parts[3]; // article ID
+    }
+    
     navigator.clipboard.writeText(link).then(() => {
-        alert('Link copied to clipboard!');
+        // Close the share modal if we found one
+        if (articleId && viewType) {
+            closeShareModal(viewType, articleId);
+        }
+        
+        // Create and show a temporary "Copied!" message in the center with orange color
+        const message = document.createElement('div');
+        message.textContent = 'Link copied!';
+        message.className = 'fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-orange-500 text-2xl font-semibold z-50';
+        document.body.appendChild(message);
+        
+        // Remove the message after 2 seconds
+        setTimeout(() => {
+            message.remove();
+        }, 2000);
     }).catch(err => {
         console.error('Failed to copy link: ', err);
     });
