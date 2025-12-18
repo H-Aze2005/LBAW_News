@@ -92,7 +92,7 @@
             @endif
 
             {{-- Meta Info - Responsive Layout --}}
-            <div class="flex flex-wrap lg:flex-nowrap items-center gap-x-3 gap-y-1 text-gray-500 text-xs lg:text-sm">
+            <div class="flex flex-wrap lg:flex-nowrap items-center gap-x-3 gap-y-1 text-gray-500 text-xs lg:text-sm mt-4">
                 {{-- Vote Section --}}
                 <div class="flex items-center gap-1">
                     <button class="p-1 rounded
@@ -122,8 +122,14 @@
 
                 <span class="text-gray-400 hidden lg:inline">•</span>
 
-                <a href="{{ route('users.show', $article->author->id) }}" class="hover:text-orange-600 transition-colors truncate max-w-[120px] lg:max-w-none">
-                    {{ $article->author->name }}
+                {{-- Author with Profile Image --}}
+                <a href="{{ route('users.show', $article->author->id) }}" class="flex items-center gap-1.5 hover:text-orange-600 transition-colors truncate max-w-[150px] lg:max-w-none">
+                    <img 
+                        src="{{ $article->author->profileImage ? asset($article->author->profileImage->file_path) : asset('img/default_profile.png') }}" 
+                        alt="{{ $article->author->name }}"
+                        class="w-4 h-4 lg:w-5 lg:h-5 rounded-full object-cover flex-shrink-0"
+                    />
+                    <span class="truncate">{{ $article->author->name }}</span>
                 </a>
 
                 <span class="text-gray-400">•</span>
