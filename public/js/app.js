@@ -548,6 +548,18 @@ setupFieldAvailabilityCheck(
     5
 );
 
+// Setup email check for register modal
+setupFieldAvailabilityCheck(
+    'register-email',
+    'registerEmailAvailability',
+    '#registerModal button[type="submit"]',
+    '/api/check-email',
+    'email',
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+    'Invalid email format',
+    5
+);
+
 // Change Password Modal Logic
 document.addEventListener('DOMContentLoaded', function() {
     const changePasswordBtn = document.getElementById('change-password-btn');
@@ -713,3 +725,66 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 });
+
+// Typewriter animation for homepage
+const texts = ['Welcome to News Hive', 'Trust us with your news'];
+let textIndex = 0;
+let charIndex = 0;
+let isDeleting = false;
+const typingElement = document.getElementById('typing-text');
+const typingSpeed = 100;
+const deletingSpeed = 50;
+const pauseTime = 2000;
+
+function typeWriter() {
+  const currentText = texts[textIndex];
+  
+  if (!isDeleting && charIndex < currentText.length) {
+    typingElement.textContent += currentText.charAt(charIndex);
+    charIndex++;
+    setTimeout(typeWriter, typingSpeed);
+  } else if (isDeleting && charIndex > 0) {
+    typingElement.textContent = currentText.substring(0, charIndex - 1);
+    charIndex--;
+    setTimeout(typeWriter, deletingSpeed);
+  } else if (!isDeleting && charIndex === currentText.length) {
+    isDeleting = true;
+    setTimeout(typeWriter, pauseTime);
+  } else if (isDeleting && charIndex === 0) {
+    isDeleting = false;
+    textIndex = (textIndex + 1) % texts.length;
+    setTimeout(typeWriter, 500);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', typeWriter);
+
+tailwind.config = {
+  theme: {
+    extend: {
+      keyframes: {
+        typing: {
+          "0%": {
+            width: "0%",
+            visibility: "hidden"
+          },
+          "100%": {
+            width: "100%"
+          }
+        },
+        blink: {
+          "50%": {
+            borderColor: "transparent"
+          },
+          "100%": {
+            borderColor: "white"
+          }
+        }
+      },
+      animation: {
+        typing: "typing 2s steps(20) infinite alternate, blink .7s infinite"
+      }
+    },
+  },
+  plugins: [],
+}

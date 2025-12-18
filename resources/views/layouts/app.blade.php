@@ -369,8 +369,8 @@
             </div>
         </header>
 
-        <main class="flex-grow">
-            <section id="content">
+        <main class="flex-grow overflow-x-hidden max-w-full">
+            <section id="content" class="max-w-full">
                 @yield('content')
             </section>
         </main>
