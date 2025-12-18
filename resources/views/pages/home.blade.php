@@ -5,39 +5,38 @@
     <section class="mx-4 sm:mx-6 lg:mx-8">
         {{-- Header --}}
         <div class="flex gap-4 border-b mb-6 justify-between items-center">
-            <div class="mb-6 mt-6">
-                <h1 id="typing-text" class="overflow-hidden whitespace-nowrap border-r-4 border-r-white pr-5 text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold min-h-[2rem] sm:min-h-[2.5rem] md:min-h-[3rem] lg:min-h-[3.75rem] bg-gradient-to-l from-[#FFBC0A] via-[#FCB30B] via-[#F2900E] to-[#EC7D10] bg-clip-text text-transparent">
+            <div class="mb-6 mt-6 flex-1 min-w-0">
+                <h1 id="typing-text" class="overflow-hidden border-r-4 border-r-white pr-5 text-xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-bold min-h-[1.75rem] sm:min-h-[2rem] md:min-h-[2.5rem] lg:min-h-[3rem] xl:min-h-[3.75rem] bg-gradient-to-l from-[#FFBC0A] via-[#FCB30B] via-[#F2900E] to-[#EC7D10] bg-clip-text text-transparent whitespace-normal sm:whitespace-nowrap break-words">
                 </h1>
             </div>    
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 flex-shrink-0">
                 <!-- View Toggle -->
-                <div class="flex gap-2 border rounded-md p-1">
+                <div class="flex gap-1 sm:gap-2 border rounded-md p-1">
                     <button id="compact-view-btn" 
-                            class="p-2 rounded bg-gray-200 hover:bg-gray-100"
+                            class="p-1.5 sm:p-2 rounded bg-gray-200 hover:bg-gray-100"
                             title="Compact View">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                         </svg>
                     </button>
                     <button id="full-view-btn" 
-                            class="p-2 rounded hover:bg-gray-100"
+                            class="p-1.5 sm:p-2 rounded hover:bg-gray-100"
                             title="Full View">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
                         </svg>
                     </button>
                 </div>
                 <!-- Mobile Sidebar Toggle - Only visible on small screens -->
-                <div class="md:hidden flex gap-2 border rounded-md p-1">
+                <div class="md:hidden flex gap-1 sm:gap-2 border rounded-md p-1">
                     <button id="mobile-sidebar-btn" 
-                            class="p-2 rounded hover:bg-gray-100"
+                            class="p-1.5 sm:p-2 rounded hover:bg-gray-100"
                             title="Open Sidebar">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                         </svg>
                     </button>                
                 </div>
-
             </div>                    
         </div>
 
