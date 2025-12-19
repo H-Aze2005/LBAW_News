@@ -1,35 +1,66 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="max-w-xl mx-auto py-10">
-    <h1 class="text-2xl font-bold mb-6">Propose a new topic</h1>
-
-    <form id="proposal-form" class="space-y-4">
-        @csrf
-
-        <div>
-            <label class="block font-medium">Title</label>
-            <input name="title" required placeholder="Insert the tag name" class="w-full border rounded p-2">
+<section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="bg-white rounded-2xl shadow-lg p-8">
+        
+        <div class="mb-8 text-center">
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">
+                Propose a New Topic
+            </h1>
+            <p class="text-gray-600">
+                Suggest a new tag for the community. Our admins will review it.
+            </p>
         </div>
 
-        <div>
-            <label class="block font-medium">Description</label>
-            <textarea name="description" placeholder="Describe your tag to admins" class="w-full border rounded p-2"></textarea>
-        </div>
+        <form id="proposal-form" class="space-y-6">
+            @csrf
 
-        <div class="flex items-center gap-2">
-            <input type="hidden" name="requires_trust_score" value="0">
-            <input type="checkbox" name="requires_trust_score" value="1">
-            <label>Requires trust score</label>
-        </div>
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">
+                    Title
+                </label>
+                <input
+                    name="title"
+                    required
+                    placeholder="e.g. Artificial Intelligence"
+                    class="w-full rounded-xl border border-gray-300 px-4 py-2.5
+                           focus:outline-none focus:ring-2 focus:ring-orange-500
+                           focus:border-orange-500 transition"
+                >
+            </div>
 
-        <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded">
-            Submit proposal
-        </button>
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">
+                    Description
+                </label>
+                <textarea
+                    name="description"
+                    rows="4"
+                    placeholder="Briefly describe why this topic should exist"
+                    class="w-full rounded-xl border border-gray-300 px-4 py-2.5
+                           focus:outline-none focus:ring-2 focus:ring-orange-500
+                           focus:border-orange-500 transition resize-none"
+                ></textarea>
+            </div>
 
-        <p id="proposal-message" class="text-sm hidden"></p>
-    </form>
-</div>
+            <div class="flex flex-col items-center gap-3">
+                <button
+                    type="submit"
+                    class="inline-flex items-center gap-2
+                           bg-orange-500 hover:bg-orange-600
+                           text-white font-semibold
+                           px-6 py-2.5 rounded-full
+                           transition-colors shadow-md"
+                >
+                    Submit Proposal
+                </button>
+            
+                <p id="proposal-message" class="text-sm hidden"></p>
+            </div>
+        </form>
+    </div>
+</section>
 @endsection
 
 @push('scripts')
@@ -56,22 +87,18 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!res.ok) throw data;
             return data;
         })
-        .then(data => {
-            message.classList.remove('hidden', 'text-red-600');
-            message.classList.add('text-green-600');
-            message.textContent = 'Topic proposal submitted successfully !';
-
+        .then(() => {
+            message.className = "text-sm text-green-600";
+            message.textContent = "Topic proposal submitted successfully!";
+            message.classList.remove('hidden');
             form.reset();
         })
         .catch(err => {
-            message.classList.remove('hidden', 'text-green-600');
-            message.classList.add('text-red-600');
-
-            if (err.errors) {
-                message.textContent = Object.values(err.errors)[0][0];
-            } else {
-                message.textContent = 'Something went wrong.';
-            }
+            message.className = "text-sm text-red-600";
+            message.textContent = err?.errors
+                ? Object.values(err.errors)[0][0]
+                : "Something went wrong.";
+            message.classList.remove('hidden');
         });
     });
 });

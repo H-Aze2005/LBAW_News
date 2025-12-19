@@ -504,27 +504,54 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // --- COMMENTS EVENTS
     document.addEventListener('click', function(e) {
         const target = e.target;
 
-        // REPLY
-        if(target.classList.contains('reply-button')) {
-            const id = target.dataset.id;
-            parentInput.value = id;
-            contentInput.focus();
-            submitBtn.dataset.storeRoute = target.dataset.storeRoute || storeRouteTemplate;
+        // ----DROPDOWN ACTIONS
+
+        const toggle = target.closest('.comment-actions-toggle');
+
+        document.querySelectorAll('.comment-actions-menu').forEach(menu => {
+            menu.classList.add('hidden');
+        });
+
+
+        if (toggle) {
+            e.stopPropagation();
+            const menu = toggle.nextElementSibling;
+            if (menu) {
+                menu.classList.toggle('hidden');
+            }
             return;
         }
 
-        // OPEN EDIT
-        if(target.classList.contains('edit-button')) {
+        // ---- REPLY TO COMMENT
+        if (target.classList.contains('reply-button')) {
             const id = target.dataset.id;
-            const textP = document.querySelector(`p.comment-text[data-id="${id}"]`);
-            const textarea = document.querySelector(`textarea.edit-box[data-id="${id}"]`);
-            const saveBtn = document.querySelector(`button.save-edit[data-id="${id}"]`);
-            const cancelBtn = document.querySelector(`button.cancel-edit[data-id="${id}"]`);
-            if(textP && textarea && saveBtn && cancelBtn){
+            parentInput.value = id;
+            contentInput.focus();
+            submitBtn.dataset.storeRoute =
+                target.dataset.storeRoute || storeRouteTemplate;
+            return;
+        }
+
+        // --- EDIT COMMENT    
+        if (target.classList.contains('edit-button')) {
+            const id = target.dataset.id;
+            const textP = document.querySelector(
+                `p.comment-text[data-id="${id}"]`
+            );
+            const textarea = document.querySelector(
+                `textarea.edit-box[data-id="${id}"]`
+            );
+            const saveBtn = document.querySelector(
+                `button.save-edit[data-id="${id}"]`
+            );
+            const cancelBtn = document.querySelector(
+                `button.cancel-edit[data-id="${id}"]`
+            );
+
+            if (textP && textarea && saveBtn && cancelBtn) {
                 textP.classList.add('hidden');
                 textarea.classList.remove('hidden');
                 saveBtn.classList.remove('hidden');
@@ -533,14 +560,23 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        // CANCEL EDIT
-        if(target.classList.contains('cancel-edit')) {
+            // --- CANCEL EDIT
+        if (target.classList.contains('cancel-edit')) {
             const id = target.dataset.id;
-            const textP = document.querySelector(`p.comment-text[data-id="${id}"]`);
-            const textarea = document.querySelector(`textarea.edit-box[data-id="${id}"]`);
-            const saveBtn = document.querySelector(`button.save-edit[data-id="${id}"]`);
-            const cancelBtn = document.querySelector(`button.cancel-edit[data-id="${id}"]`);
-            if(textP && textarea && saveBtn && cancelBtn){
+            const textP = document.querySelector(
+                `p.comment-text[data-id="${id}"]`
+            );
+            const textarea = document.querySelector(
+                `textarea.edit-box[data-id="${id}"]`
+            );
+            const saveBtn = document.querySelector(
+                `button.save-edit[data-id="${id}"]`
+            );
+            const cancelBtn = document.querySelector(
+                `button.cancel-edit[data-id="${id}"]`
+            );
+
+            if (textP && textarea && saveBtn && cancelBtn) {
                 textP.classList.remove('hidden');
                 textarea.classList.add('hidden');
                 saveBtn.classList.add('hidden');
@@ -550,19 +586,21 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        // SAVE EDIT
-        if(target.classList.contains('save-edit')) {
+        // ---SAVE EDIT
+        if (target.classList.contains('save-edit')) {
             const id = target.dataset.id;
-            const textarea = document.querySelector(`textarea.edit-box[data-id="${id}"]`);
-            if(!textarea) return;
+            const textarea = document.querySelector(
+                `textarea.edit-box[data-id="${id}"]`
+            );
+            if (!textarea) return;
+
             const newText = textarea.value.trim();
-            if(newText.length === 0) {
+            if (newText.length === 0) {
                 alert('Comment cannot be empty');
                 return;
             }
 
-            const url = routeWithId(updateRouteTemplate, id);
-            fetch(url, {
+            fetch(routeWithId(updateRouteTemplate, id), {
                 method: "PUT",
                 headers: {
                     "Content-Type": "application/json",
@@ -572,13 +610,20 @@ document.addEventListener('DOMContentLoaded', function () {
             })
             .then(res => res.json())
             .then(data => {
-                if(data.success) {
-                    const textP = document.querySelector(`p.comment-text[data-id="${id}"]`);
-                    if(textP) textP.textContent = data.comment.content;
+                if (data.success) {
+                    const textP = document.querySelector(
+                        `p.comment-text[data-id="${id}"]`
+                    );
+                    if (textP) textP.textContent = data.comment.content;
+
                     textarea.classList.add('hidden');
                     target.classList.add('hidden');
-                    const cancelBtn = document.querySelector(`button.cancel-edit[data-id="${id}"]`);
-                    if(cancelBtn) cancelBtn.classList.add('hidden');
+
+                    const cancelBtn = document.querySelector(
+                        `button.cancel-edit[data-id="${id}"]`
+                    );
+                    if (cancelBtn) cancelBtn.classList.add('hidden');
+
                     textP.classList.remove('hidden');
                 } else {
                     alert('Could not update comment');
@@ -587,14 +632,17 @@ document.addEventListener('DOMContentLoaded', function () {
             .catch(err => console.error(err));
             return;
         }
-        // DELETE ---
-        if(target.classList.contains('delete-button')) {
+
+        // --- DELETE
+        if (target.classList.contains('delete-button')) {
             const id = target.dataset.id;
-            if(!confirm('Delete this comment?')) return;
-        
-            const container = document.querySelector(`.comment-container[data-comment-id="${id}"]`);
-            if(!container) return;
-        
+            if (!confirm('Delete this comment?')) return;
+
+            const container = document.querySelector(
+                `.comment-container[data-comment-id="${id}"]`
+            );
+            if (!container) return;
+
             fetch(routeWithId(deleteRouteTemplate, id), {
                 method: "DELETE",
                 headers: {
@@ -604,23 +652,7 @@ document.addEventListener('DOMContentLoaded', function () {
             })
             .then(res => res.json())
             .then(data => {
-                if(data.success){
-                    container.dataset.commentStatus = 'deleted'; 
-                
-                    container.querySelectorAll(
-                        '.comment-react, .edit-box, .save-edit, .cancel-edit, .reply-button, .edit-button, .delete-button, .comment-score'
-                    ).forEach(el => el.remove());
-                
-                    const textEl = container.querySelector('.comment-text');
-                    if(textEl){
-                        textEl.textContent = 'Comment deleted';
-                        textEl.classList.add('text-gray-400', 'italic');
-                    } else {
-                        const p = document.createElement('p');
-                        p.textContent = 'Comment deleted';
-                        p.classList.add('text-gray-400', 'italic');
-                        container.prepend(p);
-                    }
+                if (data.success) {
                     location.reload();
                 } else {
                     alert('Could not delete comment');
@@ -628,8 +660,8 @@ document.addEventListener('DOMContentLoaded', function () {
             })
             .catch(err => console.error(err));
         }
-
     });
+
 
     // --- SUBMIT NEW COMMENT
     if(submitBtn){

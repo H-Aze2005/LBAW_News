@@ -68,7 +68,11 @@ class TopicProposalController extends Controller
 
         Gate::authorize('reject-topic-proposal', $proposal);
 
-        $proposal->where('status', 'pending')->update([
+        if ($proposal->status !== 'pending') {
+            return response()->json(['error' => 'Already decided'], 422);
+        }
+
+        $proposal->update([
             'status' => 'rejected',
             'decision_date' => now(),
         ]);
