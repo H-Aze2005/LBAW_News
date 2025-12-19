@@ -141,6 +141,7 @@ Route::get('/api/check-email', [UserController::class, 'checkEmail']);
 Route::get('/main-features', [App\Http\Controllers\StaticPageController::class, 'mainFeatures'])->name('main.features');
 Route::get('/aboutUs', [App\Http\Controllers\StaticPageController::class, 'aboutUs'])->name('aboutUs');
 Route::get('/contacts', [App\Http\Controllers\StaticPageController::class, 'contacts'])->name('contacts');
+Route::post('/contacts', [App\Http\Controllers\StaticPageController::class, 'submitContactForm'])->name('contacts.submit');
 
 //File Storage
 Route::post('/file/upload', [FileController::class, 'upload']);

@@ -13,7 +13,30 @@
         <!-- Contact Form -->
         <div class="bg-white p-8 rounded-2xl shadow-lg">
             <h2 class="text-2xl font-semibold text-gray-800 mb-6">Send Us a Message</h2>
-            <form action="#" method="POST" class="space-y-6">
+            
+            @if(session('success'))
+                <div class="mb-6 p-4 bg-green-100 border border-green-400 text-green-700 rounded-xl">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            @if(session('error'))
+                <div class="mb-6 p-4 bg-red-100 border border-red-400 text-red-700 rounded-xl">
+                    {{ session('error') }}
+                </div>
+            @endif
+
+            @if($errors->any())
+                <div class="mb-6 p-4 bg-red-100 border border-red-400 text-red-700 rounded-xl">
+                    <ul class="list-disc list-inside">
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+            
+            <form action="{{ route('contacts.submit') }}" method="POST" class="space-y-6">
                 @csrf
                 
                 <!-- Name -->
@@ -23,6 +46,7 @@
                         type="text" 
                         id="name" 
                         name="name" 
+                        value="{{ old('name') }}"
                         required
                         class="w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:ring-2 focus:ring-orange-500 focus:outline-none"
                     >
@@ -35,6 +59,7 @@
                         type="email" 
                         id="email" 
                         name="email" 
+                        value="{{ old('email') }}"
                         required
                         class="w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:ring-2 focus:ring-orange-500 focus:outline-none"
                     >
@@ -50,12 +75,12 @@
                         class="w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:ring-2 focus:ring-orange-500 focus:outline-none"
                     >
                         <option value="">Select a topic</option>
-                        <option value="general">General Inquiry</option>
-                        <option value="support">Technical Support</option>
-                        <option value="feedback">Feedback</option>
-                        <option value="partnership">Partnership Opportunities</option>
-                        <option value="report">Report an Issue</option>
-                        <option value="other">Other</option>
+                        <option value="General Inquiry" {{ old('subject') == 'General Inquiry' ? 'selected' : '' }}>General Inquiry</option>
+                        <option value="Technical Support" {{ old('subject') == 'Technical Support' ? 'selected' : '' }}>Technical Support</option>
+                        <option value="Feedback" {{ old('subject') == 'Feedback' ? 'selected' : '' }}>Feedback</option>
+                        <option value="Partnership Opportunities" {{ old('subject') == 'Partnership Opportunities' ? 'selected' : '' }}>Partnership Opportunities</option>
+                        <option value="Report an Issue" {{ old('subject') == 'Report an Issue' ? 'selected' : '' }}>Report an Issue</option>
+                        <option value="Other" {{ old('subject') == 'Other' ? 'selected' : '' }}>Other</option>
                     </select>
                 </div>
 
@@ -68,7 +93,7 @@
                         rows="5" 
                         required
                         class="w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:ring-2 focus:ring-orange-500 focus:outline-none"
-                    ></textarea>
+                    >{{ old('message') }}</textarea>
                 </div>
 
                 <!-- Submit Button -->
