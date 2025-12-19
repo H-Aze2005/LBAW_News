@@ -734,3 +734,76 @@ tailwind.config = {
   },
   plugins: [],
 }
+
+
+// Contact Us form
+document.addEventListener('DOMContentLoaded', function() {
+    const nameInput = document.getElementById('name');
+    const emailInput = document.getElementById('email');
+    const nameError = document.getElementById('name-error');
+    const emailError = document.getElementById('email-error');
+    const form = nameInput.closest('form');
+
+    // Name validation
+    function validateName() {
+        const name = nameInput.value.trim();
+        const namePattern = /^[A-Za-zÀ-ÿ\s'-]{2,255}$/;
+        
+        if (name.length < 2) {
+            nameError.textContent = 'Name must be at least 2 characters long';
+            nameError.classList.remove('hidden');
+            nameInput.classList.add('border-red-500');
+            nameInput.classList.remove('border-gray-300');
+            return false;
+        } else if (!namePattern.test(name)) {
+            nameError.textContent = 'Name can only contain letters, spaces, hyphens, and apostrophes';
+            nameError.classList.remove('hidden');
+            nameInput.classList.add('border-red-500');
+            nameInput.classList.remove('border-gray-300');
+            return false;
+        } else {
+            nameError.classList.add('hidden');
+            nameInput.classList.remove('border-red-500');
+            nameInput.classList.add('border-gray-300');
+            return true;
+        }
+    }
+
+    // Email validation
+    function validateEmail() {
+        const email = emailInput.value.trim();
+        const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+        
+        if (!emailPattern.test(email)) {
+            emailError.textContent = 'Please enter a valid email address (e.g., name@example.com)';
+            emailError.classList.remove('hidden');
+            emailInput.classList.add('border-red-500');
+            emailInput.classList.remove('border-gray-300');
+            return false;
+        } else {
+            emailError.classList.add('hidden');
+            emailInput.classList.remove('border-red-500');
+            emailInput.classList.add('border-gray-300');
+            return true;
+        }
+    }
+
+    // Form submission validation
+    form.addEventListener('submit', function(e) {
+        const isNameValid = validateName();
+        const isEmailValid = validateEmail();
+        
+        if (!isNameValid || !isEmailValid) {
+            e.preventDefault();
+            
+            // Scroll to first error
+            if (!isNameValid) {
+                nameInput.focus();
+                nameInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } else if (!isEmailValid) {
+                emailInput.focus();
+                emailInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+    });
+});
