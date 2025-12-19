@@ -510,6 +510,26 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
+    function updateDeleteButtonVisibility(container, commentId, canDelete) {
+        const deleteBtn = container.querySelector(`.delete-button[data-id="${commentId}"]`);
+        
+        console.log('Update delete button:', commentId, canDelete, deleteBtn); // DEBUG
+        
+        if (deleteBtn && canDelete !== undefined) {
+            if (canDelete) {
+                deleteBtn.classList.remove('hidden'); // Show
+                console.log('Showing delete button'); // DEBUG
+            } else {
+                deleteBtn.classList.add('hidden'); // Hide
+                console.log('Hiding delete button'); // DEBUG
+            }
+        } else {
+            console.log('Button not found or canDelete undefined'); // DEBUG
+        }
+    }   
+
+    
+
     document.addEventListener('click', function(e) {
         const target = e.target;
 
