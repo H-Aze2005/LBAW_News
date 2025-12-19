@@ -315,7 +315,9 @@ BEGIN
       bio = NULL,
       profile_image_id = 1,
       profile_banner_id = 2,
-      status = 'deleted'
+      status = 'deleted',
+      google_id = NULL,
+      remember_token = NULL
   WHERE id = p_user_id;
 END;
 $$ LANGUAGE plpgsql;
