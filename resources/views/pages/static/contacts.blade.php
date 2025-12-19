@@ -46,10 +46,15 @@
                         type="text" 
                         id="name" 
                         name="name" 
-                        value="{{ old('name') }}"
+                        value="{{ old('name', Auth::check() ? Auth::user()->name : '') }}"
                         required
+                        minlength="2"
+                        maxlength="255"
+                        pattern="[A-Za-zÀ-ÿ\s'-]+"
+                        title="Please enter a valid name (letters, spaces, hyphens, and apostrophes only)"
                         class="w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:ring-2 focus:ring-orange-500 focus:outline-none"
                     >
+                    <p class="mt-1 text-sm text-red-600 hidden" id="name-error">Please enter a valid name (at least 2 characters)</p>
                 </div>
 
                 <!-- Email -->
@@ -59,10 +64,13 @@
                         type="email" 
                         id="email" 
                         name="email" 
-                        value="{{ old('email') }}"
+                        value="{{ old('email', Auth::check() ? Auth::user()->email : '') }}"
                         required
+                        pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
+                        title="Please enter a valid email address"
                         class="w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:ring-2 focus:ring-orange-500 focus:outline-none"
                     >
+                    <p class="mt-1 text-sm text-red-600 hidden" id="email-error">Please enter a valid email address</p>
                 </div>
 
                 <!-- Subject -->
