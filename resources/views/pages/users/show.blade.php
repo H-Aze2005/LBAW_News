@@ -118,9 +118,6 @@ $published = $user->articles->where('status', 'published');
                                         </svg>
                                         Edit Profile
                                     </a>
-                                @endif
-                                
-                                @can('delete', $user)
                                     <form method="POST" action="{{ route('users.destroy', $user->id)}}" 
                                         id="deleteAccountForm">
                                         @csrf
@@ -133,8 +130,7 @@ $published = $user->articles->where('status', 'published');
                                             Delete Account
                                         </button>
                                     </form>
-                                @endcan   
-                                   
+                                @endif   
                             </div>
 
                             {{-- Stats Section (Desktop) --}}
