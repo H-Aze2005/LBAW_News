@@ -51,6 +51,8 @@ class RegisterController extends Controller
             'status' => 'active',
             'is_google_auth' => false,
             'reputation' => 50, // Default reputation
+            'profile_image_id'=> 1, // Default profile image ID
+            'profile_banner_id'=> 2, // Default profile banner ID
             'created_at' => now(),
         ]);
     }
@@ -95,6 +97,8 @@ class RegisterController extends Controller
             'status' => 'active',
             'is_google_auth' => false,
             'reputation' => 50, // Default reputation
+            'profile_image_id'=> 1, // Default profile image ID
+            'profile_banner_id'=> 2, // Default profile banner ID
             'created_at' => now(),
         ]);
 

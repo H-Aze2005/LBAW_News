@@ -9,12 +9,12 @@
 
         <div>
             <label class="block font-medium">Title</label>
-            <input name="title" required class="w-full border rounded p-2">
+            <input name="title" required placeholder="Insert the tag name" class="w-full border rounded p-2">
         </div>
 
         <div>
             <label class="block font-medium">Description</label>
-            <textarea name="description" class="w-full border rounded p-2"></textarea>
+            <textarea name="description" placeholder="Describe your tag to admins" class="w-full border rounded p-2"></textarea>
         </div>
 
         <div class="flex items-center gap-2">

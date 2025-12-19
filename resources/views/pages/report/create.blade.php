@@ -47,7 +47,12 @@
 
             <textarea name="summary" id="summary" rows="4"
                       class="w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      required>{{ old('summary') }}</textarea>
+                      required
+                      placeholder="Provide a brief summary of the issue..."
+                      
+                      
+                      >{{ old('summary') }}
+                    </textarea>
 
             @error('summary')
                 <p class="text-red-500 text-sm mt-1">{{ $message }}</p>

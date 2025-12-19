@@ -313,8 +313,8 @@ BEGIN
       username = CONCAT('deleted_', id),
       email = CONCAT('deleted_', id, '@example.com'),
       bio = NULL,
-      profile_image_id = NULL,
-      profile_banner_id = NULL,
+      profile_image_id = 1,
+      profile_banner_id = 2,
       status = 'deleted'
   WHERE id = p_user_id;
 END;

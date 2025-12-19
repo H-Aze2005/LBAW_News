@@ -136,7 +136,7 @@
                                     name="location"
                                     value="{{ old('location', $user->location) }}"
                                     class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl"
-                                    placeholder="Porto, Portugal"
+                                    placeholder="Portugal"
                                 >
                             </div>
                         </div>
