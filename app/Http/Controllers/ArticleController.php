@@ -209,8 +209,7 @@ class ArticleController extends Controller
         
         $article->delete();
         
-        return redirect()->route('users.show', Auth::id())
-            ->with('success', 'Article deleted successfully!');
+        return redirect()->back()->with('success', 'Article deleted successfully!');
     }
 
     public function search(Request $request)

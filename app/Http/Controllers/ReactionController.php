@@ -6,6 +6,9 @@ use App\Models\Reaction;
 use App\Models\Article;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Models\Comment;
+use Illuminate\Support\Facades\Gate;
+
 
 class ReactionController extends Controller
 {
@@ -80,19 +83,22 @@ class ReactionController extends Controller
         $validated = $request->validate([
             'type' => 'required|in:upvote,downvote'
         ]);
-
+    
         $this->handleReaction($commentId, 'comment_id', $validated['type']);
-
+    
         $upvotes = Reaction::where('comment_id', $commentId)->where('type', 'upvote')->count();
         $downvotes = Reaction::where('comment_id', $commentId)->where('type', 'downvote')->count();
+        $comment = Comment::findOrFail($commentId);
 
         return response()->json([
             'success' => true,
             'score' => $upvotes - $downvotes,
             'upvotes' => $upvotes,
-            'downvotes' => $downvotes
+            'downvotes' => $downvotes,
+            'canDelete' => auth()->check() ? auth()->user()->can('delete', $comment) : false
         ]);
     }
+    
 
     public function destroyCommentReaction($commentId)
     {

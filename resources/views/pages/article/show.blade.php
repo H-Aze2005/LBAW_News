@@ -443,6 +443,7 @@ document.addEventListener('DOMContentLoaded', function () {
             })
             .then(res => res.json())
             .then(data => {
+                console.log('Response data:', data);
                 if (type === 'favorite') {
                     const svg = btn.querySelector('svg');
 
@@ -481,6 +482,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
                     downvoteBtn.classList.remove('text-red-500');
                     downvoteBtn.classList.add('text-gray-400');
+                    updateDeleteButtonVisibility(container, id, data.canDelete);
+
+                    
                     return;
                 }
 
@@ -499,10 +503,30 @@ document.addEventListener('DOMContentLoaded', function () {
                     upvoteBtn.classList.remove('text-green-600');
                     upvoteBtn.classList.add('text-gray-400');
                 }
+
+                updateDeleteButtonVisibility(container, id, data.canDelete);
             })
             .catch(err => console.error(err));
         });
     });
+
+    function updateDeleteButtonVisibility(container, commentId, canDelete) {
+        const deleteBtn = container.querySelector(`.delete-button[data-id="${commentId}"]`);
+        
+        console.log('Update delete button:', commentId, canDelete, deleteBtn); // DEBUG
+        
+        if (deleteBtn && canDelete !== undefined) {
+            if (canDelete) {
+                deleteBtn.classList.remove('hidden'); // Show
+                console.log('Showing delete button'); // DEBUG
+            } else {
+                deleteBtn.classList.add('hidden'); // Hide
+                console.log('Hiding delete button'); // DEBUG
+            }
+        } else {
+            console.log('Button not found or canDelete undefined'); // DEBUG
+        }
+    }
 
     // --- COMMENTS EVENTS
     document.addEventListener('click', function(e) {
