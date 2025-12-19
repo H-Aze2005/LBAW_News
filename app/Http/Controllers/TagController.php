@@ -37,7 +37,6 @@ class TagController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:255|unique:topic_proposal,title',
             'description' => 'nullable|string',
-            'requires_trust_score' => 'required|boolean',
         ]);
 
         $proposal = TopicProposal::create([
@@ -45,7 +44,7 @@ class TagController extends Controller
             'title' => $validated['title'],
             'description' => $validated['description'],
             'status' => 'pending',
-            'requires_trust_score' => $validated['requires_trust_score'],
+            'requires_trust_score' => true,
         ]);
 
         return response()->json([
