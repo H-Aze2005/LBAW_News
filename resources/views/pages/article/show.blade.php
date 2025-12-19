@@ -443,6 +443,7 @@ document.addEventListener('DOMContentLoaded', function () {
             })
             .then(res => res.json())
             .then(data => {
+                console.log('Response data:', data);
                 if (type === 'favorite') {
                     const svg = btn.querySelector('svg');
 
@@ -481,6 +482,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
                     downvoteBtn.classList.remove('text-red-500');
                     downvoteBtn.classList.add('text-gray-400');
+                    updateDeleteButtonVisibility(container, id, data.canDelete);
+
+                    
                     return;
                 }
 
@@ -499,6 +503,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     upvoteBtn.classList.remove('text-green-600');
                     upvoteBtn.classList.add('text-gray-400');
                 }
+
+                updateDeleteButtonVisibility(container, id, data.canDelete);
             })
             .catch(err => console.error(err));
         });

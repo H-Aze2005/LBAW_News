@@ -30,9 +30,10 @@ class CommentPolicy
             return false;
         }
     
-        $hasReactions = $comment->reactions()->count() > 0;
-        $hasReplies = Comment::where('parent_comment_id', $comment->id)->count() > 0;
-        
+        $hasReactions = $comment->reactions()->exists();
+        $hasReplies = Comment::where('parent_comment_id', $comment->id)->exists();
+    
         return !$hasReactions && !$hasReplies;
     }
+    
 }
