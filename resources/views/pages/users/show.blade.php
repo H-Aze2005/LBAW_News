@@ -200,10 +200,9 @@ $published = $user->articles->where('status', 'published');
                                 <h3 class="font-semibold mb-3 text-sm text-gray-600 uppercase">Followed Tags</h3>
                                 <div class="flex flex-col gap-2">
                                     @foreach($user->followedTags as $tag)
-                                        <a href="{{ route('tags.show', $tag->id) }}"
-                                            class="px-3 py-1 rounded-full bg-black text-white hover:bg-gray-800 text-sm text-center">
+                                        <div class="px-3 py-1 rounded-full bg-black text-white text-sm text-center">
                                             {{ $tag->name }}
-                                        </a>
+                                        </div>
                                     @endforeach
                                 </div>
                             </div>
