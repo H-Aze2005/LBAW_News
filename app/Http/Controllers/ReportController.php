@@ -6,9 +6,13 @@ use App\Models\Report;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use App\Models\Article;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use App\Mail\ReportSubmittedMail;
+
 class ReportController extends Controller
 {
 
@@ -213,7 +217,7 @@ class ReportController extends Controller
         abort(422, 'A report target is required.');
     }
 
-    Report::create([
+    $report = Report::create([
         'user_id' => Auth::id(),
         'summary' => $validated['summary'],
         'status' => 'pending',
@@ -221,16 +225,82 @@ class ReportController extends Controller
         'reported_user_id' => $validated['reported_user_id'] ?? null,
     ]);
 
-    if (!empty($validated['article_id'])) {
-        return redirect()
-            ->route('articles.show', $validated['article_id'])
-            ->with('success', 'Report submitted successfully.');
+    // Send email notification to the reported user/author
+    try {
+        $reporter = Auth::user();
+        $reporterName = $reporter ? $reporter->name : 'A community member';
+
+        if (!empty($validated['article_id'])) {
+            // Article report - notify article author
+            $article = Article::with('author')->find($validated['article_id']);
+            
+            if ($article && $article->author && $article->author->email) {
+                Log::info('Sending article report email', [
+                    'article_id' => $article->id,
+                    'article_title' => $article->title,
+                    'author_email' => $article->author->email,
+                    'reporter_name' => $reporterName
+                ]);
+
+                Mail::to($article->author->email)->send(
+                    new ReportSubmittedMail(
+                        null,
+                        $article,
+                        $validated['summary'],
+                        $reporterName,
+                        'article'
+                    )
+                );
+
+                Log::info('Article report email sent successfully');
+            }
+
+            return redirect()
+                ->route('articles.show', $validated['article_id'])
+                ->with('success', 'Report submitted successfully.');
+        }
+
+        if (!empty($validated['reported_user_id'])) {
+            // User report - notify reported user
+            $reportedUser = User::find($validated['reported_user_id']);
+            
+            if ($reportedUser && $reportedUser->email) {
+                Log::info('Sending user report email', [
+                    'reported_user_id' => $reportedUser->id,
+                    'reported_user_email' => $reportedUser->email,
+                    'reporter_name' => $reporterName
+                ]);
+
+                Mail::to($reportedUser->email)->send(
+                    new ReportSubmittedMail(
+                        $reportedUser,
+                        null,
+                        $validated['summary'],
+                        $reporterName,
+                        'user'
+                    )
+                );
+
+                Log::info('User report email sent successfully');
+            }
+
+            return redirect()
+                ->route('users.show', $validated['reported_user_id'])
+                ->with('success', 'Report submitted successfully.');
+        }
+
+    } catch (\Exception $e) {
+        Log::error('Failed to send report notification email', [
+            'error_message' => $e->getMessage(),
+            'error_code' => $e->getCode(),
+            'error_file' => $e->getFile(),
+            'error_line' => $e->getLine(),
+            'report_id' => $report->id
+        ]);
     }
 
-    return redirect()
-        ->route('users.show', $validated['reported_user_id'])
-        ->with('success', 'Report submitted successfully.');
-
+    // Fallback redirect
+    return redirect()->back()->with('success', 'Report submitted successfully.');
     }
 
     public function show($id)
