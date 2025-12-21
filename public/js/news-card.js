@@ -126,30 +126,48 @@ async function handleArticleReaction(event, articleId, type) {
         const data = await response.json();
 
         if (data.success) {
-            // Update score display
-            const scoreElement = document.getElementById(`article-score-${articleId}`);
-            if (scoreElement && data.score !== undefined) {
-                const score = data.score;
-                scoreElement.textContent = `Score: ${score}`;
-                
-                // Update color based on score
-                scoreElement.className = score > 0 
-                    ? 'text-orange-600 font-medium' 
-                    : score < 0 
-                        ? 'text-blue-600 font-medium' 
-                        : 'text-gray-600 font-medium';
-            }
+            // Update score display - find all score elements for this article
+            const scoreElements = document.querySelectorAll(`#article-score-${articleId}`);
+            
+            scoreElements.forEach(scoreElement => {
+                if (scoreElement && data.score !== undefined) {
+                    const score = data.score;
+                    
+                    // Check if this is a compact card (no "Score:" prefix) or full card
+                    const isCompact = !scoreElement.textContent.includes('Score:');
+                    scoreElement.textContent = isCompact ? score : `Score: ${score}`;
+                    
+                    // Update color based on score
+                    scoreElement.className = score > 0 
+                        ? 'text-orange-600 font-medium' 
+                        : score < 0 
+                            ? 'text-blue-600 font-medium' 
+                            : 'text-gray-600 font-medium';
+                }
+            });
 
-            // Update button states
-            const upvoteBtn = document.querySelector(`button[onclick*="handleArticleReaction"][onclick*="${articleId}"][onclick*="upvote"]`);
-            const downvoteBtn = document.querySelector(`button[onclick*="handleArticleReaction"][onclick*="${articleId}"][onclick*="downvote"]`);
+            // Update button states - find all buttons for this article
+            const upvoteBtns = document.querySelectorAll(`button[onclick*="handleArticleReaction"][onclick*="${articleId}"][onclick*="upvote"]`);
+            const downvoteBtns = document.querySelectorAll(`button[onclick*="handleArticleReaction"][onclick*="${articleId}"][onclick*="downvote"]`);
 
             if (type === 'upvote') {
-                upvoteBtn?.classList.toggle('text-green-600');
-                downvoteBtn?.classList.remove('text-red-600');
+                upvoteBtns.forEach(btn => {
+                    btn.classList.toggle('text-green-600');
+                    btn.classList.toggle('text-gray-500');
+                });
+                downvoteBtns.forEach(btn => {
+                    btn.classList.remove('text-red-600');
+                    btn.classList.add('text-gray-500');
+                });
             } else if (type === 'downvote') {
-                downvoteBtn?.classList.toggle('text-red-600');
-                upvoteBtn?.classList.remove('text-green-600');
+                downvoteBtns.forEach(btn => {
+                    btn.classList.toggle('text-red-600');
+                    btn.classList.toggle('text-gray-500');
+                });
+                upvoteBtns.forEach(btn => {
+                    btn.classList.remove('text-green-600');
+                    btn.classList.add('text-gray-500');
+                });
             }
         }
     } catch (error) {
