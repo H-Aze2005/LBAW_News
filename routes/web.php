@@ -118,11 +118,17 @@ Route::get('/users/{user}/following', [UserController::class, 'following'])->nam
 Route::get('/users/{user}/favorites', [UserController::class, 'favorites'])->name('users.favorites');
 
 // Authentication
-Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login')->middleware('guest');
+Route::get('/login', function() {
+    abort(404);
+})->name('login')->middleware('guest');
+
 Route::post('/login', [LoginController::class, 'login'])->middleware('guest');
+
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout')->middleware('auth');
-Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register')->middleware('guest');
-Route::post('/register', [RegisterController::class, 'register'])->middleware('guest');
+
+Route::get('/register', function() {
+    abort(404);
+})->name('register')->middleware('guest');
 Route::post('/password/reset', [UserController::class, 'sendPasswordReset'])->name('password.reset')->middleware('guest');
 Route::post('/password/change', [UserController::class, 'changePassword'])->name('password.change')->middleware('auth');
 
