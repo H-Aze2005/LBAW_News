@@ -1,7 +1,7 @@
 <!-- Username Setup Modal - shown when OAuth user logs in for the first time -->
 @php
     $needsUsername = auth()->check() && empty(auth()->user()->username);
-    $showModal = session('showUsernameModal') || $errors->has('username') || $needsUsername;
+    $showModal = session('showUsernameModal') || $needsUsername;
 @endphp
 <div id="usernameSetupModal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50" style="display: {{ $showModal ? 'flex' : 'none' }};">
     <div class="w-full max-w-md bg-white rounded-lg shadow-md p-8 relative">

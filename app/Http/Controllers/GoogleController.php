@@ -26,6 +26,7 @@ class GoogleController extends Controller
                 'name' => $google_user->getName(),
                 'email' => $google_user->getEmail(),
                 'google_id' => $google_user->getId(),
+                'profile_banner_id'=> 2,
             ]);
 
             Auth::login($new_user);
