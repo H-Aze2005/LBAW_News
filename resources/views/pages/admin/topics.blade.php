@@ -128,14 +128,29 @@
                             </div>
                         </td>
 
-                        <td class="px-6 py-4 text-center">
-                            <span class="px-2 py-1 text-xs rounded-full
-                                @if($proposal->status === 'pending') bg-yellow-100 text-yellow-800
-                                @elseif($proposal->status === 'approved') bg-green-100 text-green-800
-                                @else bg-red-100 text-red-800 @endif">
-                                {{ ucfirst($proposal->status) }}
-                            </span>
+                        <td class="px-6 py-4">
+                            <div class="grid grid-cols-2 gap-2 items-center justify-items-center">
+                                {{-- Status --}}
+                                <span class="px-2 py-1 text-xs rounded-full
+                                    @if($proposal->status === 'pending') bg-yellow-100 text-yellow-800
+                                    @elseif($proposal->status === 'approved') bg-green-100 text-green-800
+                                    @else bg-red-100 text-red-800 @endif">
+                                    {{ ucfirst($proposal->status) }}
+                                </span>
+                        
+                                {{-- Trust score needed --}}
+                                @if($proposal->requires_trust_score)
+                                    <span class="px-2 py-1 text-xs rounded-full bg-orange-100 text-orange-800">
+                                        Trust score: {{ $proposal->trust_score_needed }}
+                                    </span>
+                                @else
+                                    <span class="px-2 py-1 text-xs rounded-full bg-gray-100 text-gray-600">
+                                        No trust score
+                                    </span>
+                                @endif
+                            </div>
                         </td>
+                        
 
                         <td class="px-6 py-4 text-center text-sm text-gray-500">
                             {{ $proposal->created_at->format('Y-m-d') }}

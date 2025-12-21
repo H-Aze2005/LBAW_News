@@ -77,6 +77,7 @@ class ArticleController extends Controller
             'content' => 'required|string',
             'cover_img_id' => 'nullable|exists:image,id',
             'status' => 'required|in:draft,published',
+            'read_time' => 'nullable|integer|min:1',    
             'tags' => 'nullable|array',
             'tags.*' => 'exists:tag,id',
         ]);
@@ -108,6 +109,7 @@ class ArticleController extends Controller
             'content' => $validated['content'],
             'cover_img_id' => $coverImgId,
             'status' => $validated['status'],
+            'read_time' => $validated['read_time'] ?? null,   
             'created_at' => now(),
             'publish_date' => $validated['status'] === 'published' ? now() : null,
         ]);

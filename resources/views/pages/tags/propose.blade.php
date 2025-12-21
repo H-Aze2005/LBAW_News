@@ -44,6 +44,21 @@
                 ></textarea>
             </div>
 
+            <div class="flex items-center gap-2">
+                <input
+                    id="requires_trust_score"
+                    type="checkbox"
+                    name="requires_trust_score"
+                    value="1"
+                    class="h-4 w-4 rounded border-gray-300
+                           accent-orange-500
+                           focus:ring-orange-500">
+                <label for="requires_trust_score" class="text-sm text-gray-700">
+                    This topic requires trust score coverage
+                </label>
+            </div>
+            
+
             <div class="flex flex-col items-center gap-3">
                 <button
                     type="submit"
@@ -102,5 +117,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 });
+
 </script>
 @endpush

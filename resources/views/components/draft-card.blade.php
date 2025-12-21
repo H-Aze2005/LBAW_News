@@ -53,9 +53,13 @@
 
             {{-- Meta Info - Responsive Layout --}}
             <div class="flex flex-wrap lg:flex-nowrap items-center gap-x-3 gap-y-1 text-gray-500 text-xs lg:text-sm">
-                <span>{{ $article->read_time }} min read</span>
-
-                <span class="text-gray-400">•</span>
+                @if ($article->read_time)
+                    
+                    <span>{{ $article->read_time }} min read</span>
+                
+                    <span class="text-gray-400">•</span>
+                @endif
+                
 
                 {{-- Edit and Delete Actions --}}
                 <div class="flex items-center gap-2">

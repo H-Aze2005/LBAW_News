@@ -55,8 +55,10 @@
                         </span>
                         <span>•</span>
                         <span>{{ $timeAgo }}</span>
-                        <span>•</span>
-                        <span>{{ $article->read_time }} min read</span>
+                        @if ($article->read_time)
+                            <span>•</span>
+                            <span>{{ $article->read_time }} min read</span>  
+                        @endif
                     </a>
                 </div>
 
