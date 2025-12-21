@@ -107,16 +107,16 @@
                         <div class="flex justify-between">
                             <div class="flex items-center gap-1">
                                 <div class="w-3 h-3 rounded-full bg-yellow-400"></div>
-                                <span>Approved</span>
+                                <span>Rejected</span>
                             </div>
-                            <span class="font-semibold">{{ $approvedReports }}</span>
+                            <span class="font-semibold">{{$rejectedReports }}</span>
                         </div>
                         <div class="flex justify-between">
                             <div class="flex items-center gap-1">
                                 <div class="w-3 h-3 rounded-full bg-orange-500"></div>
-                                <span>Rejected</span>
+                                <span>Approved</span>
                             </div>
-                            <span class="font-semibold">{{ $rejectedReports }}</span>
+                            <span class="font-semibold">{{ $approvedReports }}</span>
                         </div>
                     </div>
                 </div>
