@@ -15,13 +15,13 @@
     </div>
 
     <div class="text-center px-4 relative z-10">
-        <!-- 404 Text -->
+        <!-- 403 Text -->
         <h1 class="text-9xl font-bold text-gray-900 mb-4">403</h1>
         
         <!-- Message -->
         <h2 class="text-3xl font-semibold text-gray-800 mb-4">Unauthorized Access</h2>
         <p class="text-gray-600 text-lg mb-8 max-w-md mx-auto">
-            Sorry, the page you dont have the permission to access the page you were looking for.
+            Sorry, you dont have the permission to access the page you were looking for.
         </p>
 
         <!-- Action Buttons -->
