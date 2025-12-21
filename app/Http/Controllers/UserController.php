@@ -16,6 +16,7 @@ use App\Mail\PasswordResetMail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use App\Services\RecentItemsService;
+use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
@@ -73,9 +74,23 @@ class UserController extends Controller
         Gate::authorize('update', $user);
 
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'username' => 'required|string|max:255|unique:users,username,' . $id,
-            'email' => 'required|email|unique:users,email,' . $id,
+            'name' => 'required|string|max:250',
+            'username' => [
+                'required',
+                'string',
+                'max:250',
+                'regex:/^[a-zA-Z0-9_]+$/',
+                Rule::unique('users', 'username')->ignore($user->id),
+            ],
+
+            'email' => [
+                'required',
+                'email',
+                'max:250',
+                Rule::unique('users', 'email')->ignore($user->id),
+            ],
+
+
             'bio' => 'nullable|string',
             'location' => 'nullable|string',
             'profile_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
