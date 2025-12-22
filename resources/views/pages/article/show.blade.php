@@ -80,7 +80,7 @@
             @endif
 
         {{-- Tags --}}
-        <div class="flex flex-wrap gap-2 pl-3">
+        <div class="flex flex-wrap gap-2 pl-3 mt-4">
             @foreach($article->tags as $tag)
                 @php
                     $isFollowed = in_array($tag->id, $followedTagIds);
@@ -94,17 +94,14 @@
                             : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
                         }}"
                     data-tag-id="{{ $tag->id }}"
-                    data-followed="{{ $isFollowed ? '1' : '0' }}"
-                >
+                    data-followed="{{ $isFollowed ? '1' : '0' }}">
                     {{ $tag->name }}
                 </button>
             @endforeach
         </div>
 
         {{-- Content --}}
-        <div class="p-6 prose prose-lg text-gray-700 whitespace-pre-wrap">
-            {{ $article->content }}
-        </div>
+        <div class="p-6 prose prose-lg text-gray-700 whitespace-pre-wrap">{{ $article->content }}</div>
 
         {{-- Trust Score Analysis --}}
         @if($article->trustAnalysis)
