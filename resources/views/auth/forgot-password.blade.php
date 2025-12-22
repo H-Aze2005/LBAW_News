@@ -18,7 +18,6 @@
                     name="email"
                     type="email"
                     required
-                    autofocus
                     inputmode="email"
                     autocomplete="email"
                     class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-orange-500 focus:border-orange-500 bg-white text-gray-900"
@@ -34,7 +33,7 @@
             </button>
 
             <div class="text-center">
-                <button type="button" onclick="toggleModal('forgotPasswordModal'); toggleModal('loginModal');" class="text-sm text-orange-500 hover:underline">
+                <button type="button" onclick="toggleModal('loginModal');" class="text-sm text-orange-500 hover:underline">
                     Back to Login
                 </button>
             </div>

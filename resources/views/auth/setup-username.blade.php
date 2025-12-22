@@ -21,7 +21,6 @@
                     name="username"
                     value="{{ old('username') }}"
                     required
-                    autofocus
                     autocomplete="username"
                     pattern="[a-zA-Z0-9_]+"
                     title="Username can only contain letters, numbers, and underscores"

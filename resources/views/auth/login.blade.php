@@ -15,7 +15,6 @@
                     type="email"
                     value="{{ old('email') }}"
                     required
-                    autofocus
                     inputmode="email"
                     autocomplete="email"
                     class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-orange-500 focus:border-orange-500 bg-white text-gray-900"
@@ -45,7 +44,7 @@
                     <input type="checkbox" id="remember" name="remember" value="1" @checked(old('remember')) class="rounded border-gray-300 text-orange-500 focus:ring-orange-500">
                     <span class="ml-2">Remember me</span>
                 </label>
-                <a href="#" onclick="event.preventDefault(); toggleModal('loginModal'); toggleModal('forgotPasswordModal');" class="text-sm text-orange-500 hover:underline">Forgot password?</a>
+                <a href="#" onclick="toggleModal('forgotPasswordModal');" class="text-sm text-orange-500 hover:underline">Forgot password?</a>
             </div>
 
             <button type="submit" class="w-full py-2 px-4 bg-black text-white font-medium rounded-md hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500">
@@ -69,7 +68,7 @@
             </a>
 
             <div class="text-center">
-                <button onclick="toggleModal('registerModal')" class="text-sm text-orange-500 hover:underline" onclick="toggleModal('registerModal'); toggleModal('loginModal')">
+                <button onclick="toggleModal('registerModal')" class="text-sm text-orange-500 hover:underline">
                     Don't have an account? Register
                 </button>
             </div>
