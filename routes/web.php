@@ -30,11 +30,14 @@ Route::get('/api/search', [SearchController::class, 'ajaxSearch'])->name('search
 // Articles
 Route::get('/articles', [ArticleController::class, 'index'])->name('articles.index');
 Route::get('/articles/search', [ArticleController::class, 'search'])->name('articles.search');
-Route::get('/articles/create', [ArticleController::class, 'create'])->name('articles.create')->middleware('auth');
-Route::post('/articles', [ArticleController::class, 'store'])->name('articles.store')->middleware('auth');
-Route::post('/articles/{article}/tags', [ArticleController::class, 'addTag'])->middleware('auth')->name('articles.addTag');
-Route::put('/articles/{article}', [ArticleController::class, 'update'])->name('articles.update')->middleware('auth');
-Route::resource('articles', ArticleController::class)->except(['index']);
+
+Route::middleware('auth')->group(function () {
+    Route::get('/articles/create', [ArticleController::class, 'create'])->name('articles.create');
+    Route::post('/articles', [ArticleController::class, 'store'])->name('articles.store');
+    Route::post('/articles/{article}/tags', [ArticleController::class, 'addTag'])->name('articles.addTag');
+});
+
+Route::resource('articles', ArticleController::class)->except(['index', 'create', 'store']);
 
 // News Cards (lightweight article listings)
 Route::get('/api/news-cards', [NewsCardController::class, 'index'])->name('news-cards.index');
