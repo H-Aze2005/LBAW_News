@@ -5,7 +5,7 @@
         </button>
         <h2 class="text-2xl font-bold text-gray-900 text-center mb-6">Login to Your Account</h2>
         <form method="POST" action="{{ route('login') }}" class="space-y-4">
-            @csrf
+            <input type="hidden" name="_token" value="{{ csrf_token() }}">
 
             <div>
                 <label for="email" class="block text-sm font-medium text-gray-700">E-mail</label>

@@ -103,9 +103,9 @@
         </div>
 
         {{-- Content --}}
-        <section class="p-6 prose prose-lg text-gray-700 whitespace-pre-wrap">
+        <div class="p-6 prose prose-lg text-gray-700 whitespace-pre-wrap">
             {{ $article->content }}
-        </section>
+        </div>
 
         {{-- Trust Score Analysis --}}
         @if($article->trustAnalysis)

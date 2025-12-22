@@ -9,7 +9,7 @@
         </p>
         
         <form method="POST" action="{{ route('password.reset') }}" class="space-y-4">
-            @csrf
+            <input type="hidden" name="_token" value="{{ csrf_token() }}">
 
             <div>
                 <label for="forgot-email" class="block text-sm font-medium text-gray-700">E-mail</label>
