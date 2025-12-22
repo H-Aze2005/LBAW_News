@@ -31,19 +31,19 @@
         <script src="{{ asset('js/report.js') }}" defer></script>
         @stack('scripts')
 
+    </head>
+    <body class="min-h-screen flex flex-col">
         @include('auth.login')
         @include('auth.register')
         @include('auth.setup-username')
         @include('auth.forgot-password')
         @include('auth.change-password')
-    </head>
-    <body class="min-h-screen flex flex-col">
         <x-navbar />
 
         <main class="flex-grow overflow-x-hidden max-w-full">
-            <section id="content" class="max-w-full">
+            <div id="content" class="max-w-full">
                 @yield('content')
-            </section>
+            </div>
         </main>
 
         <x-footer />

@@ -11,7 +11,7 @@
         </p>
         
         <form method="POST" action="{{ route('setup-username') }}" class="space-y-4">
-            @csrf
+            <input type="hidden" name="_token" value="{{ csrf_token() }}">
 
             <div>
                 <label for="username" class="block text-sm font-medium text-gray-700">Username</label>
@@ -21,7 +21,6 @@
                     name="username"
                     value="{{ old('username') }}"
                     required
-                    autofocus
                     autocomplete="username"
                     pattern="[a-zA-Z0-9_]+"
                     title="Username can only contain letters, numbers, and underscores"

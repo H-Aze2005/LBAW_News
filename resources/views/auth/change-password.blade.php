@@ -6,7 +6,7 @@
         <h2 class="text-2xl font-bold text-gray-900 text-center mb-6">Change Password</h2>
         
         <form id="change-password-form" class="space-y-4">
-            @csrf
+            <input type="hidden" name="_token" value="{{ csrf_token() }}">
             <div id="password-message" class="hidden p-3 rounded text-sm"></div>
             
             <div>
