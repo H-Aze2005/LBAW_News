@@ -3,7 +3,6 @@
 @section('content')
 <section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
     <div class="bg-white rounded-2xl shadow-lg p-8">
-        
         <div class="mb-8 text-center">
             <h1 class="text-3xl font-bold text-gray-800 mb-2">
                 Propose a New Topic
@@ -13,7 +12,11 @@
             </p>
         </div>
 
-        <form id="proposal-form" class="space-y-6">
+        <form
+            id="proposal-form"
+            class="space-y-6"
+            data-propose-url="{{ route('tags.propose') }}"
+        >
             @csrf
 
             <div>
@@ -57,7 +60,6 @@
                     This topic requires trust score coverage
                 </label>
             </div>
-            
 
             <div class="flex flex-col items-center gap-3">
                 <button
@@ -70,53 +72,10 @@
                 >
                     Submit Proposal
                 </button>
-            
+
                 <p id="proposal-message" class="text-sm hidden"></p>
             </div>
         </form>
     </div>
 </section>
 @endsection
-
-@push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-    const form = document.getElementById('proposal-form');
-    const message = document.getElementById('proposal-message');
-
-    form.addEventListener('submit', e => {
-        e.preventDefault();
-
-        const formData = new FormData(form);
-
-        fetch("{{ route('tags.propose') }}", {
-            method: "POST",
-            headers: {
-                'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                'Accept': 'application/json'
-            },
-            body: formData
-        })
-        .then(async res => {
-            const data = await res.json();
-            if (!res.ok) throw data;
-            return data;
-        })
-        .then(() => {
-            message.className = "text-sm text-green-600";
-            message.textContent = "Topic proposal submitted successfully!";
-            message.classList.remove('hidden');
-            form.reset();
-        })
-        .catch(err => {
-            message.className = "text-sm text-red-600";
-            message.textContent = err?.errors
-                ? Object.values(err.errors)[0][0]
-                : "Something went wrong.";
-            message.classList.remove('hidden');
-        });
-    });
-});
-
-</script>
-@endpush
