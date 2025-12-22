@@ -103,8 +103,8 @@
         </div>
 
         {{-- Content --}}
-        <section class="p-6 prose prose-lg text-gray-700">
-            {!! nl2br(e($article->content)) !!}
+        <section class="p-6 prose prose-lg text-gray-700 whitespace-pre-wrap">
+            {{ $article->content }}
         </section>
 
         {{-- Trust Score Analysis --}}
