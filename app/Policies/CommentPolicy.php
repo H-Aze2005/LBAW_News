@@ -30,7 +30,10 @@ class CommentPolicy
             return false;
         }
     
-        $hasReactions = $comment->reactions()->exists();
+        $hasReactions = $comment->reactions()
+            ->whereIn('type', ['upvote', 'downvote'])
+            ->count() > 0;
+            
         $hasReplies = Comment::where('parent_comment_id', $comment->id)->exists();
     
         return !$hasReactions && !$hasReplies;

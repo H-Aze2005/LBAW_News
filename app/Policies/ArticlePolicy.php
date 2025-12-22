@@ -34,7 +34,10 @@ class ArticlePolicy
             return false;
         }
     
-        $hasReactions = $article->reactions()->count() > 0;
+        $hasReactions = $article->reactions()
+            ->whereIn('type', ['upvote', 'downvote'])
+            ->count() > 0;
+            
         $hasComments = $article->comments()->where('status', '!=', 'deleted')->count() > 0;
         
         return !$hasReactions && !$hasComments;

@@ -222,39 +222,3 @@
     </div>
 </div>
 @endsection
-
-<script>
-document.addEventListener('click', async e => {
-    if (e.target.classList.contains('approve-btn') || e.target.classList.contains('reject-btn')) {
-        const url = e.target.dataset.url;
-
-        await fetch(url, {
-            method: 'PUT',
-            headers: {
-                'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                'Accept': 'application/json'
-            }
-        });
-
-        location.reload();
-    }
-    if (e.target.classList.contains('delete-tag-btn')) {
-        if (!confirm('Delete this tag permanently?')) return;
-
-        const url = e.target.dataset.url;
-        const tagId = e.target.dataset.id;
-
-        const res = await fetch(url, {
-            method: 'DELETE',
-            headers: {
-                'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                'Accept': 'application/json'
-            }
-        });
-
-        if (res.ok) {
-            document.getElementById(`tag-row-${tagId}`).remove();
-        }
-    }
-});
-</script>

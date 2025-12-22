@@ -29,6 +29,9 @@
         <script src="{{ asset('js/product-info.js') }}" defer></script>
         <script src="{{ asset('js/wordle.js') }}" defer></script>
         <script src="{{ asset('js/report.js') }}" defer></script>
+        <script src="{{ asset('js/article.js') }}" defer></script>
+        <script src="{{ asset('js/topicProposal.js') }}" defer></script>
+        <script src="{{ asset('js/favourites.js') }}" defer></script>
         @stack('scripts')
 
     </head>
