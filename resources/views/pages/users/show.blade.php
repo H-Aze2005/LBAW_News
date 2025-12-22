@@ -241,7 +241,7 @@ $published = $user->articles->where('status', 'published');
                                                     class="w-10 h-10 rounded-full object-cover">
                                                 <div class="flex-1 min-w-0">
                                                     <p class="font-medium text-sm truncate">{{ $recentProfile->name }}</p>
-                                                    <p class="text-xs text-gray-500 truncate">@{{ $recentProfile->username }}</p>
+                                                    <p class="text-xs text-gray-500 truncate">{{'@'. $recentProfile->username }}</p>
                                                 </div>
                                             </a>
                                         @endforeach
