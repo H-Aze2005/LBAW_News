@@ -95,6 +95,10 @@ class UserController extends Controller
             'location' => 'nullable|string',
             'profile_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'profile_banner' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+        ], [
+            'username.regex' => 'Username can only contain letters, numbers, and underscores.',
+            'username.unique' => 'This username is already taken.',
+            'email.unique' => 'This email is already taken.',
         ]);
 
         // Handle profile image upload
