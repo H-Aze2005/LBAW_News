@@ -129,6 +129,9 @@ Route::post('/logout', [LoginController::class, 'logout'])->name('logout')->midd
 Route::get('/register', function() {
     abort(404);
 })->name('register')->middleware('guest');
+
+Route::post('/register', [RegisterController::class, 'register'])->middleware('guest');
+
 Route::post('/password/reset', [UserController::class, 'sendPasswordReset'])->name('password.reset')->middleware('guest');
 Route::post('/password/change', [UserController::class, 'changePassword'])->name('password.change')->middleware('auth');
 
