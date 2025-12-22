@@ -41,9 +41,9 @@
         <x-navbar />
 
         <main class="flex-grow overflow-x-hidden max-w-full">
-            <section id="content" class="max-w-full">
+            <div id="content" class="max-w-full">
                 @yield('content')
-            </section>
+            </div>
         </main>
 
         <x-footer />

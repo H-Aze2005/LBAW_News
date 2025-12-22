@@ -26,9 +26,9 @@
         {{-- Header --}}
         <header class="p-6 border-b border-gray-200">
             <div class="flex items-center justify-between mb-2">
-                <h1 class="text-3xl font-bold text-gray-800">
+                <h2 class="text-3xl font-bold text-gray-800">
                     {{ $article->title }}
-                </h1>
+                </h2>
                 {{-- Report SVG --}}
                 
                 @if (Auth::check())
